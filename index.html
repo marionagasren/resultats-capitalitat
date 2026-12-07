@@ -157,8 +157,8 @@
     aside { position: static; min-height: 0; gap: 18px; padding: 4px; }
     .logo { max-width: 170px; }
     nav#tabs { flex-direction: row; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-    nav#tabs button { background: var(--card); padding: 8px 14px; border-radius: 999px; }
-    nav#tabs button .n, nav#tabs button.active .n { font-size: 15px; font-weight: 500; letter-spacing: 0; }
+    nav#tabs button { background: var(--card); padding: 8px 14px; border-radius: 999px; white-space: nowrap; flex: none; }
+    nav#tabs button .n, nav#tabs button.active .n, nav#tabs button.resum .n, nav#tabs button.resum.active .n { font-size: 15px; font-weight: 500; letter-spacing: 0; }
     nav#tabs button .s { display: none; }
     nav#tabs button.active { background: var(--ink); color: var(--shell); }
     .ctrl { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 0; }
@@ -169,6 +169,65 @@
     .scale-item, .scale-axis { grid-template-columns: minmax(0, 1fr) 84px; } .scale-item .lab { grid-column: 1 / -1; margin-bottom: -8px; }
     .scale-axis > span { display: none; }
   }
+
+  /* Filtres */
+  .fbar { background: var(--card); border-radius: 16px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+  .frow { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
+  .flab { font-size: 12px; font-weight: 600; width: 58px; flex: none; }
+  .fhint { font-size: 12px; color: var(--muted); }
+  .fdate { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+  .fdate input, .fsel select { font: inherit; font-size: 13px; color: var(--ink); background: var(--shell); border: 1px solid var(--hair); border-radius: 999px; padding: 6px 12px; min-height: 34px; }
+  .fdate.on input { border-color: var(--accent); }
+  .fdet summary { list-style: none; cursor: pointer; } .fdet summary::-webkit-details-marker { display: none; }
+  .fdet summary .flab::after { content: " ▾"; font-weight: 400; color: var(--muted); } .fdet[open] summary .flab::after { content: " ▴"; }
+  .fdet[open] summary .fhint { display: none; }
+  .fdet .fsels { margin: 4px 0 0 72px; }
+  @media (max-width: 700px) { .fdet .fsels { margin-left: 0; } .fdet summary .flab { width: auto; } }
+  .fsels { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+  .fsel { display: inline-flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--muted); }
+  .fsel select { max-width: 220px; padding-right: 28px; }
+  .fsel.on select { border-color: var(--accent); background: color-mix(in oklab, var(--accent-soft) 45%, var(--shell)); }
+  .fsel select:focus-visible, .fdate input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .fstat { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); border-top: 1px solid var(--hair); padding-top: 10px; }
+  .fstat b { color: var(--ink); font-weight: 600; }
+  .pill.clear { background: var(--shell); border: 1px solid var(--hair); color: var(--ink); }
+  .card.warn { background: color-mix(in oklab, var(--accent-soft) 50%, var(--card)); }
+  nav#tabs button.resum .n { font-size: 17px; }
+  nav#tabs button.resum.active .n { font-size: 34px; }
+  .goto { cursor: pointer; transition: transform .15s; } .goto:hover { transform: translateY(-2px); } .goto:focus-visible { outline: 2px solid var(--accent); }
+  .goto .kpi-foot b { color: var(--ink); font-weight: 600; }
+  .note-row { font-size: 12px; color: var(--muted); } .note-row b { color: var(--ink); }
+  /* Evolució */
+  .evo { display: flex; flex-direction: column; }
+  .esub { font-size: 12px; font-weight: 500; margin: 14px 0 8px; } .esub:first-child { margin-top: 0; }
+  .eplot { position: relative; height: 130px; margin: 6px 26px 6px 30px; }
+  .eplot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .eplot polyline { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+  .eplot .gl { position: absolute; left: 0; right: 0; height: 1px; background: var(--hair); }
+  .eplot .yl { position: absolute; left: -30px; width: 22px; text-align: right; font-size: 10px; color: var(--muted); transform: translateY(-50%); }
+  .eplot .dot { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--card); transform: translate(-50%, -50%); cursor: default; }
+  .eplot .dot::before { content: ""; position: absolute; inset: -8px; }
+  .eplot .lastv { position: absolute; transform: translate(10px, -130%); font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; }
+  .ebars { display: flex; height: 64px; align-items: flex-end; margin-left: 30px; margin-right: 26px; border-bottom: 1px solid var(--hair); }
+  .ebars .c { flex: 1; height: 100%; display: flex; justify-content: center; align-items: flex-end; cursor: default; }
+  .ebars .c i { display: block; width: min(14px, 60%); background: var(--ink); border-radius: 3px 3px 0 0; }
+  .ebars .c:hover i { background: var(--accent-ink); }
+  .xl { display: flex; margin: 4px 26px 0 30px; font-size: 10px; color: var(--muted); }
+  .xl span { flex: 1; text-align: center; white-space: nowrap; overflow: visible; }
+  /* Mapa */
+  .mapwrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+  .bcn { width: 100%; height: auto; max-height: 460px; display: block; }
+  .bcn path { stroke: var(--card); stroke-width: 3; stroke-linejoin: round; cursor: default; transition: opacity .15s; }
+  .bcn path:hover { opacity: .8; }
+  .mlab { font-size: 30px; font-weight: 600; fill: var(--ink); text-anchor: middle; dominant-baseline: middle; pointer-events: none; paint-order: stroke; stroke: var(--card); stroke-width: 5px; }
+  .mleg { display: flex; align-items: center; gap: 3px; font-size: 10px; color: var(--muted); margin-top: 8px; justify-content: center; }
+  .mleg i { width: 26px; height: 8px; border-radius: 2px; } .mleg span { margin: 0 4px; }
+  /* Comparativa */
+  .cmp3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+  .cmp3 h4 { font-size: 12px; font-weight: 600; margin: 0 0 10px; } .cmp3 h4 span { font-weight: 400; color: var(--muted); margin-left: 4px; }
+  .cmp3 .rows { grid-template-columns: minmax(80px, 42%) minmax(0, 1fr) auto; }
+  @media (max-width: 1100px) { .cmp3 { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) { .mapwrap { grid-template-columns: 1fr; } .flab { width: 100%; } .fsel { flex: 1 1 140px; } .fsel select { max-width: none; width: 100%; } }
 
   /* ── PDF / impressió ── */
   @page { size: A4; margin: 12mm; }
@@ -204,7 +263,9 @@
     ul.answers li { padding: 6px 18px 6px 0; break-inside: avoid; }
     .meta { margin-bottom: 10px; }
     .meta, .scale-item { break-inside: avoid; }
-    #tooltip, footer, .noprint { display: none !important; }
+    #tooltip, footer, .noprint, #filters { display: none !important; }
+    .goto .chip { display: none; }
+    .print-meta p + p { margin-top: 2px; }
   }
 </style>
 </head>
@@ -357,18 +418,6 @@ function card(title, chip, meta, body, cls = "") {
   return `<section class="card ${cls}"><div class="card-h"><h3>${esc(title)}</h3>${chip ? `<span class="chip">${esc(chip)}</span>` : ""}</div>${meta ? `<div class="meta">${meta}</div>` : ""}${body}</section>`;
 }
 
-function renderCounts(title, values, multi, total) {
-  const { rows, respondents } = countValues(values, multi);
-  const meta = `${respondents} de ${total} respostes${multi ? " · el % és sobre les persones que responen" : ""}`;
-  const wide = rows.length > 9 ? "w12" : "";
-  if (!rows.length) return card(title, multi ? "Múltiple" : "", meta, `<div class="empty">Encara no hi ha respostes.</div>`);
-  const max = Math.max(...rows.map(r => r.n));
-  return card(title, multi ? "Múltiple" : `n = ${respondents}`, meta, `<div class="rows">${rows.map(r => {
-    const t = `<b>${esc(r.label)}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, respondents)}`;
-    return `<div class="rl">${esc(r.label)}</div><div class="rt" data-tip="${esc(t)}"><div class="f" style="width:${100 * r.n / max}%"></div></div><div class="rv">${r.n}<em>${pct(r.n, respondents)}</em></div>`;
-  }).join("")}</div>`, wide);
-}
-
 function meanBar(mean) {
   return `${mean !== null ? `<div class="f" style="width:${mean * 10}%"></div>` : ""}${[2,4,6,8].map(g => `<div class="g" style="left:${g * 10}%"></div>`).join("")}`;
 }
@@ -394,16 +443,63 @@ function renderText(title, values, total) {
   return card(title, `${ans.length}`, meta, `<ul class="answers">${ans.map(a => `<li>${esc(a)}</li>`).join("")}</ul>`);
 }
 
-function perDay(times) {
-  const map = new Map();
-  times.forEach(t => { const k = t.toLocaleDateString("ca-ES", { day: "numeric", month: "numeric" }); map.set(k, (map.get(k) || 0) + 1); });
-  return [...map.entries()].reverse().slice(-10);
+const BCN = {"w":1000,"h":1147,"f":[{"n":"Ciutat Vella","d":"M746,589L753,596L765,583L804,622L816,610L839,632L835,635L832,632L830,634L831,637L825,638L817,646L815,657L825,661L823,663L816,658L814,662L822,665L823,668L812,662L809,664L803,673L800,682L800,688L803,693L795,697L788,706L782,727L781,740L785,749L790,750L792,745L794,747L771,795L757,839L753,837L757,836L764,809L767,798L765,797L769,794L780,771L772,766L765,778L760,785L765,790L764,791L757,785L755,779L757,781L765,769L768,746L762,745L760,761L756,760L756,757L753,756L755,743L753,742L753,739L767,741L768,737L759,737L759,734L762,733L760,733L760,727L769,728L770,722L765,721L767,717L765,719L769,711L764,709L760,711L758,726L751,723L755,725L751,723L755,725L755,722L752,720L755,721L755,719L752,717L755,718L756,715L752,714L756,715L756,712L752,711L756,711L757,708L753,708L757,708L766,703L764,700L766,700L768,691L763,689L768,688L763,672L761,673L760,669L753,664L747,666L755,694L744,713L736,709L735,705L745,688L740,673L715,714L717,715L716,717L744,733L738,743L701,720L702,713L700,711L657,708L630,679L636,629L640,625L668,628L689,602L703,602L712,593L726,586L734,577Z","c":[731,661]},{"n":"Eixample","d":"M766,506L765,559L740,583L734,577L726,586L712,593L703,602L689,602L668,628L640,625L636,629L630,679L657,708L555,707L512,664L513,638L516,612L524,576L526,575L527,572L608,545L648,505L655,512L681,485L662,466L701,427L759,485L752,492Z","c":[638,582]},{"n":"Sants-Montjuïc","d":"M546,698L555,707L670,708L700,711L702,713L701,720L713,728L710,729L708,747L710,747L710,751L708,750L707,767L725,776L726,774L731,777L723,795L721,794L722,790L704,781L689,806L692,807L691,809L708,817L701,832L675,820L669,832L687,848L652,919L632,908L575,953L573,951L574,939L572,939L573,931L571,931L571,925L567,925L566,930L566,925L561,924L553,998L531,999L523,1013L540,1021L532,1039L534,1039L533,1042L550,1049L587,970L595,956L603,954L609,948L619,954L619,957L628,960L627,954L637,956L633,961L648,963L648,965L643,965L642,971L644,971L645,969L645,972L641,971L636,986L642,988L643,986L642,992L642,989L635,989L608,1070L605,1070L606,1066L580,1065L581,1068L580,1070L578,1067L569,1102L566,1101L555,1120L498,1117L446,1119L418,1115L379,1104L360,1095L341,1079L321,1044L315,1036L295,1016L274,1003L431,933L484,907L471,888L454,854L460,851L459,848L461,833L458,828L461,826L459,823L469,813L473,804L463,794L451,761L444,748L438,740L409,719L404,709L395,702L400,703L447,668L494,645L514,627L512,664ZM699,899L669,1076L686,1146L685,1147L683,1146L674,1109L666,1077L676,1019L670,1017L671,1014L670,1017L675,1018L676,1011L674,1010L673,1006L675,984L675,983L680,983L682,972L678,971L683,941L679,937L677,939L682,906L680,906L681,904L682,902L683,903L740,786L743,785L744,782L745,784L746,796L744,798L704,880Z","c":[520,898]},{"n":"Les Corts","d":"M291,510L309,518L321,530L326,544L325,549L328,555L346,539L360,549L372,554L375,559L376,565L375,572L371,577L385,584L390,593L442,574L456,577L492,585L522,574L524,576L519,594L514,627L503,638L485,650L447,668L400,703L395,702L393,685L373,702L324,701L323,692L318,684L305,676L303,678L286,665L282,660L278,646L287,642L291,635L288,628L278,616L284,613L275,606L270,579L266,573L260,568L259,564L271,542L274,529L281,525L287,514L288,510Z","c":[375,617]},{"n":"Sarrià-Sant Gervasi","d":"M118,251L128,250L130,256L128,264L131,268L139,269L146,275L157,276L159,279L158,284L162,286L165,285L164,281L166,277L173,275L172,285L180,284L181,285L179,289L180,291L190,298L199,300L204,304L210,296L217,301L227,294L240,271L249,266L253,271L265,278L264,284L267,289L278,292L283,301L290,305L301,300L307,302L324,300L326,303L334,304L341,301L345,303L347,302L358,308L360,315L382,323L392,322L393,325L388,336L388,346L394,358L392,361L436,386L430,379L432,376L428,371L435,367L439,371L443,369L445,379L449,380L455,377L467,384L478,397L477,403L503,428L526,432L531,436L543,457L548,464L547,466L550,468L550,466L556,473L558,485L555,494L562,507L563,514L584,543L588,552L527,572L525,576L522,574L492,585L442,574L390,593L385,584L371,577L375,572L376,565L373,555L360,549L346,539L328,555L325,549L326,543L318,527L308,517L288,510L293,493L292,486L288,482L282,479L280,465L275,455L260,449L256,449L252,456L247,459L212,454L201,450L196,446L189,444L181,447L181,450L173,459L171,464L160,473L158,484L149,494L145,496L134,494L128,496L122,493L116,494L113,492L112,487L101,465L102,463L109,464L112,461L108,451L113,435L120,428L132,424L142,407L151,405L156,399L156,394L150,382L150,375L144,377L139,369L141,359L131,351L158,343L159,334L161,333L142,328L126,330L116,328L115,322L119,311L118,309L138,300L132,294L117,284L109,268L106,255L111,243L118,240L120,242L115,249ZM38,249L40,250L41,257L44,261L56,265L60,263L64,282L70,291L78,290L88,294L87,300L82,311L83,319L99,327L97,341L100,346L99,353L103,375L90,378L85,381L76,381L68,383L72,392L72,396L67,410L64,415L55,414L52,420L48,422L34,421L38,425L38,435L37,437L29,440L26,440L15,426L13,412L26,397L27,385L28,378L23,363L24,356L18,349L13,348L5,339L1,337L0,334L5,328L20,325L30,318L30,306L35,297L35,284L30,264L32,261L29,255L30,246Z","c":[338,431]},{"n":"Gràcia","d":"M478,339L485,341L488,345L490,353L486,359L499,365L502,358L509,355L521,365L528,360L543,354L553,354L552,364L566,365L561,383L567,390L571,391L586,405L594,400L598,393L608,409L614,412L619,411L621,413L620,415L634,437L681,485L655,512L648,505L608,545L588,552L584,543L563,514L562,507L555,494L558,485L556,473L550,466L550,468L547,466L548,464L543,457L530,435L526,432L504,429L477,403L478,397L467,384L455,377L449,380L445,379L442,369L438,370L442,366L448,371L455,367L442,347L445,346L458,347L469,350L466,345L472,334L471,329L476,332Z","c":[568,440]},{"n":"Horta-Guinardó","d":"M610,141L603,153L599,158L596,158L599,164L597,169L588,172L600,178L608,197L611,199L613,197L626,205L626,209L622,213L622,220L634,231L631,235L633,237L631,241L637,243L630,269L631,276L637,285L648,293L633,305L670,312L703,324L731,365L729,398L662,466L634,437L620,415L621,412L619,411L614,412L608,409L599,393L597,393L594,400L586,405L571,391L567,390L561,385L566,365L552,364L553,354L543,354L528,360L521,365L509,355L502,358L499,365L486,359L490,353L488,345L485,341L478,339L476,332L471,329L472,334L466,345L469,350L458,347L445,346L442,347L449,356L455,367L448,371L443,366L439,370L435,367L428,370L428,372L432,376L430,379L436,386L392,361L394,358L388,346L388,336L393,326L392,323L397,316L401,303L423,278L422,278L428,267L432,264L431,262L435,252L434,239L438,232L439,224L438,214L442,210L439,200L442,196L442,192L446,186L451,184L458,179L459,173L464,169L469,157L475,158L486,154L504,158L510,162L519,157L528,154L547,163L553,160L560,159L567,161L574,156L576,148L589,139L598,142L608,135Z","c":[559,297]},{"n":"Nou Barris","d":"M767,4L770,66L777,83L771,86L777,102L777,134L742,277L742,286L751,303L751,308L723,307L711,304L711,325L704,325L670,312L633,305L648,293L637,285L631,276L630,269L637,243L631,241L633,237L631,235L634,231L622,220L622,213L626,209L626,205L613,197L611,199L608,197L601,180L598,177L588,172L597,169L599,164L596,158L601,156L609,143L608,135L623,137L629,140L636,140L640,131L645,127L643,122L640,119L641,103L638,100L636,95L645,75L648,75L656,63L654,58L660,58L660,61L677,54L678,57L685,49L693,43L694,37L698,34L702,35L731,25L721,13L719,1L723,5L748,0L757,4Z","c":[699,167]},{"n":"Sant Andreu","d":"M770,47L774,63L782,76L836,131L876,186L886,206L895,247L902,264L886,267L877,270L876,273L879,286L878,289L880,290L882,298L882,306L880,309L849,291L840,289L831,292L825,300L817,333L815,346L815,349L813,348L802,392L804,401L797,408L790,400L789,403L778,414L746,382L729,398L731,364L704,325L711,325L711,304L723,307L751,308L751,303L742,286L742,277L777,134L777,102L771,86L777,83L770,69L769,47Z","c":[802,252]},{"n":"Sant Martí","d":"M882,312L880,316L879,315L875,324L883,328L890,328L892,326L895,333L903,340L908,351L905,354L919,366L920,365L942,389L944,387L957,411L962,416L960,419L995,439L991,451L991,453L990,454L990,451L988,457L989,458L987,459L987,458L985,463L988,464L994,455L997,447L999,445L1000,447L997,456L994,456L994,460L993,458L991,460L991,464L990,462L989,464L989,468L983,462L981,465L987,470L987,473L981,469L979,471L974,471L969,477L965,480L963,476L960,479L967,487L973,478L966,491L966,489L956,479L946,485L938,496L948,507L938,499L930,506L924,521L929,526L930,527L928,527L929,529L922,523L918,525L904,543L901,548L908,555L904,553L902,554L905,558L898,551L891,554L880,567L872,582L876,588L868,581L866,583L873,591L867,586L866,586L857,590L852,596L849,604L857,612L860,608L858,610L861,614L850,632L838,642L843,640L843,641L837,644L834,642L845,635L856,620L854,618L845,629L842,625L852,615L843,607L831,618L840,630L839,632L816,610L804,622L765,583L753,596L740,583L765,559L766,506L752,492L759,485L701,427L746,382L778,414L789,403L790,400L797,408L803,402L802,392L813,348L815,349L815,346L821,311L825,299L831,292L840,289L849,291L880,309L879,311Z","c":[846,460]}]};
+
+// ───────────────────────── Filtres i configuració extra ─────────────────────────
+// Preguntes que es poden fer servir com a filtre de perfil (número → etiqueta curta)
+const FILTERS = {
+  Ciutadania: { "2": "Activitats", "17": "Gènere", "18": "Edat", "19": "Naixement", "20": "Residència", "20a": "Districte", "21": "Estudis", "22": "Estudis d'arquitectura" },
+  Voluntariat: { "1": "Modalitat", "3": "Hores", "14": "Gènere", "15": "Edat", "16": "Naixement", "17": "Residència", "17a": "Districte" },
+  Mediacio: { "2": "Activitats", "15": "Edat", "16": "Gènere", "17": "On viu" },
+};
+// Pregunta de districte que es mostra com a mapa
+const MAPQ = { Ciutadania: "20a", Voluntariat: "17a" };
+// Ítem de «més interès per l'arquitectura», per a la comparativa
+const INTEREST = { Ciutadania: { q: "6", re: /interès/i }, Voluntariat: { q: "7", re: /interès/i } };
+// Dimensions de perfil comparables entre enquestes
+const COMPARE = [
+  { label: "Gènere", re: /identifiques|^ets\b/i },
+  { label: "Edat", re: /anys tens|edat/i },
+  { label: "Residència", re: /residència|on vius/i },
+];
+
+const normKey = v => String(v).trim().toLocaleLowerCase("ca").replace(/\s+/g, " ").replace(/[.\s]+$/, "");
+const nk = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+const pad2 = n => String(n).padStart(2, "0");
+const dayKey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+let period = { mode: "all", from: "", to: "" };
+const filters = { Ciutadania: {}, Voluntariat: {}, Mediacio: {} };
+
+function periodRange() {
+  const now = new Date(), start = new Date(now); start.setHours(0, 0, 0, 0);
+  if (period.mode === "today") return [start, null];
+  if (period.mode === "7") { start.setDate(start.getDate() - 6); return [start, null]; }
+  if (period.mode === "30") { start.setDate(start.getDate() - 29); return [start, null]; }
+  if (period.mode === "custom") {
+    const p = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+    const from = period.from ? p(period.from) : null;
+    const to = period.to ? p(period.to) : null; if (to) to.setHours(23, 59, 59, 999);
+    return [from, to];
+  }
+  return [null, null];
+}
+function inPeriod(d) {
+  if (period.mode === "all") return true;
+  if (!(d instanceof Date)) return false;
+  const [a, b] = periodRange();
+  return (!a || d >= a) && (!b || d <= b);
+}
+function periodText() {
+  const f = s => { const [y, m, d] = s.split("-"); return `${+d}/${+m}/${y}`; };
+  return { all: "Tot el període", today: "Avui", "7": "Últims 7 dies", "30": "Últims 30 dies",
+    custom: `${period.from ? "Des del " + f(period.from) : "Des de l'inici"} ${period.to ? "fins al " + f(period.to) : "fins avui"}` }[period.mode];
 }
 
-function renderSurvey(cfg, table) {
-  const [header, ...rows] = table;
+// ───────────────────────── Model de dades ─────────────────────────
+function buildModel(cfg, table) {
+  const [header = [], ...rows] = table;
   const data = rows.filter(r => r.some((v, i) => i > 0 && !isBlank(v)));
-  const total = data.length;
   const cols = header.map((h, i) => ({ i, ...parseHeader(h) })).filter(c => c.num);
   const groups = [];
   for (const c of cols) {
@@ -411,39 +507,162 @@ function renderSurvey(cfg, table) {
     if (!g) { g = { num: c.num, title: c.title, cols: [] }; groups.push(g); }
     g.cols.push(c);
   }
+  const g = num => groups.find(x => x.num === num);
+  const fopts = Object.entries(FILTERS[cfg.key] || {}).map(([num, label]) => {
+    const gr = g(num); if (!gr) return null;
+    const { rows: opts } = countValues(data.map(r => r[gr.cols[0].i]), false);
+    return opts.length ? { num, label, col: gr.cols[0].i, opts: opts.map(o => ({ key: normKey(o.label), label: o.label, n: o.n })) } : null;
+  }).filter(Boolean);
+  return { cfg, data, cols, groups, g, fopts };
+}
+function itemCol(m, q, re) {
+  const gr = m.g(q); const c = gr && gr.cols.find(c => c.item && re.test(c.item));
+  return c ? c.i : null;
+}
+function filteredRows(m) {
+  const act = Object.entries(filters[m.cfg.key] || {}).filter(([, v]) => v);
+  return m.data.filter(r => inPeriod(r[0]) && act.every(([num, key]) => {
+    const f = m.fopts.find(f => f.num === num);
+    return !f || (!isBlank(r[f.col]) && normKey(r[f.col]) === key);
+  }));
+}
+
+// ───────────────────────── Peces de gràfic ─────────────────────────
+function countRowsHtml(rows, respondents) {
+  const max = Math.max(1, ...rows.map(r => r.n));
+  return `<div class="rows">${rows.map(r => {
+    const t = `<b>${esc(r.label)}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, respondents)}`;
+    return `<div class="rl">${esc(r.label)}</div><div class="rt" data-tip="${esc(t)}"><div class="f" style="width:${100 * r.n / max}%"></div></div><div class="rv">${r.n}<em>${pct(r.n, respondents)}</em></div>`;
+  }).join("")}</div>`;
+}
+
+function renderCounts(title, values, multi, total) {
+  const { rows, respondents } = countValues(values, multi);
+  const meta = `${respondents} de ${total} respostes${multi ? " · el % és sobre les persones que responen" : ""}`;
+  if (!rows.length) return card(title, multi ? "Múltiple" : "", meta, `<div class="empty">Sense respostes${total ? " amb aquests filtres" : ""}.</div>`);
+  return card(title, multi ? "Múltiple" : `n = ${respondents}`, meta, countRowsHtml(rows, respondents), rows.length > 9 ? "w12" : "");
+}
+
+function renderMap(title, values, total) {
+  const { rows, respondents } = countValues(values, false);
+  const meta = `${respondents} de ${total} respostes · com més fosc, més persones`;
+  if (!rows.length) return card(title, "Mapa", meta, `<div class="empty">Sense respostes${total ? " amb aquests filtres" : ""}.</div>`);
+  const byName = new Map(rows.map(r => [nk(r.label), r]));
+  const max = Math.max(1, ...rows.map(r => r.n));
+  const shade = n => n ? `color-mix(in oklab, var(--accent-ink) ${Math.round(20 + 80 * n / max)}%, var(--accent-soft))` : "var(--card-2)";
+  const svg = `<svg class="bcn" viewBox="0 0 ${BCN.w} ${BCN.h}" role="img" aria-label="Mapa de districtes de Barcelona">
+    ${BCN.f.map(f => { const r = byName.get(nk(f.n)), n = r ? r.n : 0;
+      return `<path d="${f.d}" style="fill:${shade(n)}" data-tip="${esc(`<b>${f.n}</b>${n} ${n === 1 ? "persona" : "persones"}${n ? " · " + pct(n, respondents) : ""}`)}"></path>`; }).join("")}
+    ${BCN.f.map(f => { const r = byName.get(nk(f.n)); return r ? `<text class="mlab" x="${f.c[0]}" y="${f.c[1]}">${r.n}</text>` : ""; }).join("")}
+  </svg>`;
+  const legend = `<div class="mleg"><span>0</span><i style="background:var(--card-2)"></i>${[1, 2, 3, 4].map(k => `<i style="background:${shade(max * k / 4)}"></i>`).join("")}<span>${max}</span></div>`;
+  return card(title, "Mapa", meta, `<div class="mapwrap"><div>${svg}${legend}</div>${countRowsHtml(rows, respondents)}</div>`, "w12");
+}
+
+// Agrupa dates en dies consecutius (o setmanes si el període és llarg)
+function buckets(times) {
+  if (!times.length) return { list: [], unit: "dia", weekly: false };
+  const tmin = Math.min(...times), tmax = Math.max(...times), max = new Date(tmax);
+  const list = [];
+  if (tmax - tmin < 48 * 36e5) {          // menys de 2 dies: per hores
+    const d0 = new Date(tmin); d0.setMinutes(0, 0, 0);
+    for (const d = d0; d <= max; d.setHours(d.getHours() + 1)) {
+      const h = new Date(d); h.setMinutes(0, 0, 0);
+      if (!list.length || list[list.length - 1].start.getTime() !== h.getTime())
+        list.push({ start: h, label: `${h.getDate()}/${h.getMonth() + 1} ${h.getHours()}h` });
+    }
+    return { list, unit: "hora", weekly: false };
+  }
+  const min = new Date(tmin); min.setHours(0, 0, 0, 0);
+  const days = Math.round((new Date(max).setHours(0, 0, 0, 0) - min) / 864e5) + 1;
+  const weekly = days > 60;
+  const start = new Date(min); if (weekly) start.setDate(start.getDate() - (start.getDay() + 6) % 7);
+  for (const d = new Date(start); d <= max; d.setDate(d.getDate() + (weekly ? 7 : 1)))
+    list.push({ start: new Date(d), label: d.toLocaleDateString("ca-ES", { day: "numeric", month: "numeric" }) });
+  return { list, unit: weekly ? "setmana" : "dia", weekly };
+}
+function bucketOf(d, b) { let idx = 0; for (let i = 0; i < b.list.length; i++) { if (b.list[i].start <= d) idx = i; else break; } return idx; }
+function xLabels(b) {
+  const step = Math.ceil(b.list.length / 12);
+  return `<div class="xl">${b.list.map((x, i) => `<span>${i % step === 0 ? esc(x.label) : ""}</span>`).join("")}</div>`;
+}
+function barStrip(counts, b, unit) {
+  const max = Math.max(1, ...counts);
+  return `<div class="ebars">${counts.map((n, i) => `<div class="c" data-tip="${esc(`<b>${b.weekly ? "Setmana del " : ""}${b.list[i].label}${b.unit === "hora" ? "" : ""}</b>${n} respostes`)}"><i style="height:${n ? Math.max(4, 100 * n / max) : 0}%"></i></div>`).join("")}</div>`;
+}
+
+function renderEvolution(cfg, m, data) {
+  const dated = data.filter(r => r[0] instanceof Date);
+  if (!dated.length) return "";
+  const b = buckets(dated.map(r => r[0].getTime()));
+  const unit = b.unit;
+  const counts = b.list.map(() => 0);
+  const satCol = cfg.headline ? itemCol(m, cfg.headline.q, /satisfacció general/i) : null;
+  const sums = b.list.map(() => ({ s: 0, n: 0 }));
+  dated.forEach(r => {
+    const i = bucketOf(r[0], b); counts[i]++;
+    if (satCol !== null) { const v = r[satCol]; const x = typeof v === "number" ? v : Number(String(v).replace(",", ".")); if (!isBlank(v) && Number.isFinite(x) && x >= 0 && x <= 10) { sums[i].s += x; sums[i].n++; } }
+  });
+  let line = "";
+  if (satCol !== null && sums.some(s => s.n)) {
+    const pts = sums.map((s, i) => s.n ? { x: (i + 0.5) / b.list.length * 100, y: 100 - s.s / s.n * 10, v: s.s / s.n, n: s.n, i } : null);
+    const segs = []; let cur = [];
+    pts.forEach(p => { if (p) cur.push(p); else { if (cur.length) segs.push(cur); cur = []; } }); if (cur.length) segs.push(cur);
+    const lastP = pts.filter(Boolean).pop();
+    line = `<div class="esub">Satisfacció general · mitjana per ${unit} (0–10)</div>
+      <div class="eplot">
+        ${[0, 5, 10].map(v => `<div class="gl" style="top:${100 - v * 10}%"></div><span class="yl" style="top:${100 - v * 10}%">${v}</span>`).join("")}
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${segs.map(sg => `<polyline points="${sg.map(p => `${p.x},${p.y}`).join(" ")}" />`).join("")}</svg>
+        ${pts.filter(Boolean).map(p => `<span class="dot" style="left:${p.x}%;top:${p.y}%" data-tip="${esc(`<b>${b.weekly ? "Setmana del " : ""}${b.list[p.i].label}</b>Mitjana ${fmt1(p.v)} · ${p.n} valoracions`)}"></span>`).join("")}
+        <span class="lastv" style="left:${lastP.x}%;top:${lastP.y}%">${fmt1(lastP.v)}</span>
+      </div>`;
+  }
+  return card("Evolució", "per " + b.unit, `${dated.length} respostes amb data · ${esc(periodText().toLowerCase())}`,
+    `<div class="evo">${line}<div class="esub">Respostes per ${unit}</div>${barStrip(counts, b)}${xLabels(b)}</div>`, "w12");
+}
+
+function satisfactionOf(cfg, m, data) {
+  if (cfg.headline) {
+    const c = itemCol(m, cfg.headline.q, /satisfacció general/i);
+    if (c !== null) { const s = scaleStats(data.map(r => r[c])); return { kind: "scale", s }; }
+  }
+  if (cfg.extraKpi && cfg.key === "Mediacio") {
+    const gr = m.g(cfg.extraKpi.q); if (gr) {
+      const vals = data.map(r => r[gr.cols[0].i]).filter(v => !isBlank(v));
+      const yes = vals.filter(v => cfg.extraKpi.match.test(String(v).trim())).length;
+      return { kind: "yes", yes, n: vals.length };
+    }
+  }
+  return null;
+}
+
+// ───────────────────────── Vista d'una enquesta ─────────────────────────
+function renderSurveyView(m, data) {
+  const cfg = m.cfg, total = data.length, groups = m.groups;
   const times = data.map(r => r[0]).filter(t => t instanceof Date).sort((a, b) => b - a);
 
-  // KPI 1: respostes + línies per dia
-  const days = perDay(times);
-  const dmax = Math.max(1, ...days.map(d => d[1]));
-  let kpis = card("Respostes", times.length ? "en directe" : "", "", `
-    <div class="big">${total}<small>respostes</small></div>
-    ${days.length ? `<div class="vlines">${days.map(([d, n], i) => `<div class="c" data-tip="${esc(`<b>${d}</b>${n} respostes`)}"><div class="l ${i === days.length - 1 ? "acc" : ""}" style="height:${Math.max(4, 52 * n / dmax)}px"></div><span>${esc(d)}</span></div>`).join("")}</div>` : ""}
-    <div class="kpi-foot">${times.length ? "Última: " + esc(times[0].toLocaleString("ca-ES", { dateStyle: "medium", timeStyle: "short" })) : "Encara no n'hi ha"}</div>`, "w4");
-
-  // KPI 2: satisfacció general (targeta amb sol)
+  let kpis = card("Respostes", period.mode === "all" ? "en directe" : periodText(), "", `
+    <div class="big">${total}<small>${total === m.data.length ? "respostes" : `de ${m.data.length} respostes`}</small></div>
+    <div class="kpi-foot">${times.length ? "Última: " + esc(times[0].toLocaleString("ca-ES", { dateStyle: "medium", timeStyle: "short" })) : "Cap resposta"}</div>`, "w4");
   if (cfg.headline) {
-    const g = groups.find(g => g.num === cfg.headline.q);
-    const c = g && g.cols.find(c => c.item && c.item.toLowerCase().includes(cfg.headline.item));
-    if (c) {
-      const s = scaleStats(data.map(r => r[c.i]));
+    const c = itemCol(m, cfg.headline.q, /satisfacció general/i);
+    if (c !== null) {
+      const s = scaleStats(data.map(r => r[c]));
       kpis += card(cfg.headline.label, "0 – 10", "", `<div class="big">${s.mean !== null ? fmt1(s.mean) : "–"}<small>/ 10</small></div>
         <div class="kpi-foot">${s.n} valoracions${s.mean !== null ? ` · ${s.mean >= 7 ? "valoració alta" : s.mean >= 5 ? "valoració mitjana" : "valoració baixa"}` : ""}</div>`, "w4 sun");
     }
   }
-  // KPI 3: mitjana de totes les valoracions + distribució en línies
   const allScale = [];
   groups.filter(g => g.cols.some(c => c.item)).forEach(g => g.cols.forEach(c => data.forEach(r => allScale.push(r[c.i]))));
-  if (allScale.length) {
-    const s = scaleStats(allScale);
-    const m = Math.max(1, ...s.dist);
+  if (allScale.length || groups.some(g => g.cols.some(c => c.item))) {
+    const s = scaleStats(allScale), mx = Math.max(1, ...s.dist);
     kpis += card("Totes les valoracions 0–10", `${s.n}`, "", `<div class="big">${s.mean !== null ? fmt1(s.mean) : "–"}<small>mitjana</small></div>
-      <div class="vlines">${s.dist.map((n, i) => `<div class="c" data-tip="${esc(`<b>Nota ${i}</b>${n} puntuacions`)}"><div class="l ${i >= 7 ? "acc" : ""}" style="height:${n ? Math.max(4, 52 * n / m) : 2}px"></div><span>${i}</span></div>`).join("")}</div>`, "w4");
+      <div class="vlines">${s.dist.map((n, i) => `<div class="c" data-tip="${esc(`<b>Nota ${i}</b>${n} puntuacions`)}"><div class="l ${i >= 7 ? "acc" : ""}" style="height:${n ? Math.max(4, 52 * n / mx) : 2}px"></div><span>${i}</span></div>`).join("")}</div>`, "w4");
   }
   if (cfg.extraKpi) {
-    const g = groups.find(g => g.num === cfg.extraKpi.q);
-    if (g) {
-      const vals = data.map(r => r[g.cols[0].i]).filter(v => !isBlank(v));
+    const gr = m.g(cfg.extraKpi.q);
+    if (gr) {
+      const vals = data.map(r => r[gr.cols[0].i]).filter(v => !isBlank(v));
       const yes = vals.filter(v => cfg.extraKpi.match.test(String(v).trim())).length;
       kpis += card(cfg.extraKpi.label, "", "", `<div class="big">${vals.length ? Math.round(100 * yes / vals.length) : "–"}<small>%</small></div>
         <div class="kpi-foot">${yes} de ${vals.length} respostes</div>`, "w4");
@@ -451,23 +670,95 @@ function renderSurvey(cfg, table) {
   }
 
   let html = `<div class="grid"><div class="kpis">${kpis}</div>`;
-  if (!total) html += `<section class="card w12"><div class="empty">Aquesta enquesta encara no té respostes. Les gràfiques apareixeran automàticament quan n'arribin.</div></section>`;
+  if (!m.data.length) html += `<section class="card w12"><div class="empty">Aquesta enquesta encara no té respostes. Les gràfiques apareixeran automàticament quan n'arribin.</div></section>`;
+  else if (!total) html += `<section class="card w12"><div class="empty">Cap resposta compleix aquests filtres. Prova de treure'n algun.</div></section>`;
+  else {
+    if (total < 5 && total < m.data.length) html += `<section class="card w12 warn"><div class="empty">Només ${total} ${total === 1 ? "resposta compleix" : "respostes compleixen"} aquests filtres: interpreta els resultats amb prudència.</div></section>`;
+    html += renderEvolution(cfg, m, data);
+  }
 
-  for (const g of groups) {
+  if (total) for (const g of groups) {
     const sec = cfg.sections[g.num];
     if (sec) html += `<div class="sec"><h2>${esc(sec)}</h2></div>`;
     const isGrid = g.cols.some(c => c.item);
     const type = cfg.types[g.num] || (isGrid ? "grid" : "single");
     const values = data.map(r => r[g.cols[0].i]);
-    if (/[a-z]$/.test(g.num) && values.every(isBlank) && total) continue;
+    if (/[a-z]$/.test(g.num) && values.every(isBlank)) continue;
     const title = `${g.num}. ${g.title}`;
     if (isGrid) html += renderScaleGroup(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total);
     else if (type === "scale") html += renderScaleGroup(title, [{ label: "Valoració", values }], total, "");
     else if (type === "text") html += renderText(title, values, total);
+    else if (MAPQ[cfg.key] === g.num) html += renderMap(title, values, total);
     else html += renderCounts(title, values, type === "multi", total);
   }
   html += `</div>`;
-  return { html, total, last: times[0] || null };
+  return { html, total };
+}
+
+// ───────────────────────── Vista de resum ─────────────────────────
+function renderResum() {
+  const list = SURVEYS.map(cfg => ({ cfg, m: models[cfg.key] })).filter(x => x.m).map(x => ({ ...x, data: x.m.data.filter(r => inPeriod(r[0])) }));
+  const totalAll = list.reduce((a, x) => a + x.data.length, 0);
+
+  let kpis = list.map(({ cfg, m, data }) => {
+    const sat = satisfactionOf(cfg, m, data);
+    const times = data.map(r => r[0]).filter(t => t instanceof Date).sort((a, b) => b - a);
+    const satTxt = !sat ? "" : sat.kind === "scale" ? (sat.s.mean !== null ? `Satisfacció general <b>${fmt1(sat.s.mean)}</b> / 10` : "Encara sense valoracions")
+      : (sat.n ? `<b>${Math.round(100 * sat.yes / sat.n)}%</b> diu que li han agradat` : "Encara sense valoracions");
+    return `<section class="card w4 goto" data-goto="${cfg.key}" tabindex="0" role="link" aria-label="Obre ${esc(cfg.label)}">
+      <div class="card-h"><h3>${esc(cfg.label)}</h3><span class="chip">Obre →</span></div>
+      <div class="big">${data.length}<small>respostes</small></div>
+      <div class="kpi-foot">${satTxt}</div>
+      <div class="kpi-foot">${times.length ? "Última: " + esc(times[0].toLocaleString("ca-ES", { dateStyle: "medium", timeStyle: "short" })) : "Cap resposta en aquest període"}</div></section>`;
+  }).join("");
+
+  // Satisfacció comparada
+  const satRows = list.map(({ cfg, m, data }) => {
+    const sat = satisfactionOf(cfg, m, data);
+    if (!sat) return "";
+    if (sat.kind === "scale") return `<div class="scale-item"><div class="rl lab">${esc(cfg.label)}</div><div class="mbar" data-tip="${esc(`<b>${cfg.label}</b>Mitjana ${sat.s.mean !== null ? fmt1(sat.s.mean) : "–"} · ${sat.s.n} valoracions${distHtml(sat.s.dist)}`)}">${meanBar(sat.s.mean)}</div><div class="sv">${sat.s.mean !== null ? fmt1(sat.s.mean) : "–"}<small>n=${sat.s.n}</small></div></div>`;
+    return `<div class="scale-item"><div class="rl lab">${esc(cfg.label)}</div><div class="note-row">Escala diferent (sí / no): <b>${sat.n ? Math.round(100 * sat.yes / sat.n) + "%" : "–"}</b> diu que li han agradat les activitats</div><div class="sv">${sat.n ? Math.round(100 * sat.yes / sat.n) : "–"}<small>% sí · n=${sat.n}</small></div></div>`;
+  }).join("");
+  const intRows = list.filter(x => INTEREST[x.cfg.key]).map(({ cfg, m, data }) => {
+    const c = itemCol(m, INTEREST[cfg.key].q, INTEREST[cfg.key].re); if (c === null) return "";
+    const s = scaleStats(data.map(r => r[c]));
+    return `<div class="scale-item"><div class="rl lab">${esc(cfg.label)}</div><div class="mbar" data-tip="${esc(`<b>${cfg.label}</b>Mitjana ${s.mean !== null ? fmt1(s.mean) : "–"} · ${s.n} valoracions${distHtml(s.dist)}`)}">${meanBar(s.mean)}</div><div class="sv">${s.mean !== null ? fmt1(s.mean) : "–"}<small>n=${s.n}</small></div></div>`;
+  }).join("");
+  const axis = `<div class="scale-axis"><span></span><div>${[0, 2, 4, 6, 8, 10].map(n => `<span style="left:${n * 10}%">${n}</span>`).join("")}</div><span></span></div>`;
+
+  // Evolució: una franja per enquesta, amb el mateix eix de dates
+  const allTimes = list.flatMap(x => x.data.map(r => r[0]).filter(t => t instanceof Date).map(t => t.getTime()));
+  let evo = "";
+  if (allTimes.length) {
+    const b = buckets(allTimes);
+    evo = card("Respostes al llarg del temps", "per " + b.unit, `${esc(periodText())} · cada franja té la seva pròpia escala`,
+      `<div class="evo">${list.map(({ cfg, data }) => {
+        const counts = b.list.map(() => 0);
+        data.forEach(r => { if (r[0] instanceof Date) counts[bucketOf(r[0], b)]++; });
+        return `<div class="esub">${esc(cfg.label)} · ${data.length} respostes</div>${barStrip(counts, b)}`;
+      }).join("")}${xLabels(b)}</div>`, "w12");
+  }
+
+  // Perfil comparat
+  const prof = COMPARE.map(dim => {
+    const cols = list.map(({ cfg, m, data }) => {
+      const gr = m.groups.find(g => parseInt(g.num) >= cfg.profileFrom && dim.re.test(g.title));
+      if (!gr) return `<div><h4>${esc(cfg.label)}</h4><div class="empty">No es pregunta.</div></div>`;
+      const { rows, respondents } = countValues(data.map(r => r[gr.cols[0].i]), false);
+      return `<div><h4>${esc(cfg.label)} <span>n=${respondents}</span></h4>${rows.length ? countRowsHtml(rows, respondents) : `<div class="empty">Sense respostes.</div>`}</div>`;
+    }).join("");
+    return card(`Perfil · ${dim.label}`, "Comparativa", "Cada enquesta fa la pregunta a la seva manera; els % són sobre les persones que responen a cada una", `<div class="cmp3">${cols}</div>`, "w12");
+  }).join("");
+
+  const html = `<div class="grid"><div class="kpis">${kpis}</div>
+    <div class="sec"><h2>Valoració</h2></div>
+    ${card("Satisfacció general", "0 – 10", "Ciutadania i Voluntariat puntuen de 0 a 10; Mediació respon sí o no", satRows + axis, "")}
+    ${card("Més interès per l'arquitectura", "0 – 10", "Fins a quin punt participar els ha fet tenir més interès per l'arquitectura (Mediació no ho pregunta)", intRows + axis, "")}
+    <div class="sec"><h2>Participació</h2></div>
+    ${evo || card("Respostes al llarg del temps", "", "", `<div class="empty">Cap resposta en aquest període.</div>`, "w12")}
+    <div class="sec"><h2>Perfil de les persones participants</h2></div>
+    ${prof}</div>`;
+  return { html, total: totalAll };
 }
 
 // Via 1: descarrega el full sencer en .xlsx — dades exactes (funciona des d'una web https).
@@ -523,30 +814,110 @@ async function loadGviz() {
 
 
 
-// ───────────────────────── Navegació i càrrega ─────────────────────────
-const VALID = SURVEYS.map(s => s.key);
+// ───────────────────────── Navegació, filtres i càrrega ─────────────────────────
+const VIEWS = [{ key: "Resum", label: "Resum general" }, ...SURVEYS.map(s => ({ key: s.key, label: s.label }))];
+const VALID = VIEWS.map(v => v.key);
 let current = VALID.includes(location.hash.slice(1)) ? location.hash.slice(1) : "Ciutadania";
-let rendered = {}, mode = "xlsx";
+let models = {}, mode = "xlsx", lastView = null, loaded = false;
 
 function drawTabs() {
-  document.getElementById("tabs").innerHTML = SURVEYS.map(s => {
-    const r = rendered[s.key];
-    const n = r ? r.total : "…";
-    return `<button data-key="${s.key}" class="${s.key === current ? "active" : ""}" aria-current="${s.key === current}">
-      <span class="n">${esc(s.label)}</span><span class="s">${s.key === current ? `${n} respostes` : `<i>${n}</i> respostes`}</span></button>`;
+  document.getElementById("tabs").innerHTML = VIEWS.map(v => {
+    const n = !loaded ? "…" : v.key === "Resum" ? SURVEYS.reduce((a, s) => a + (models[s.key] ? models[s.key].data.length : 0), 0) : (models[v.key] ? models[v.key].data.length : 0);
+    const sub = v.key === "Resum" ? "les tres enquestes" : "respostes";
+    return `<button data-key="${v.key}" class="${v.key === current ? "active" : ""} ${v.key === "Resum" ? "resum" : ""}" aria-current="${v.key === current}">
+      <span class="n">${esc(v.label)}</span><span class="s">${v.key === current ? `${n} ${sub}` : `<i>${n}</i> ${sub}`}</span></button>`;
   }).join("");
 }
-function drawMain() {
-  const r = rendered[current];
-  if (!r) return;
-  document.getElementById("main").innerHTML = r.html + `<footer>Dades en directe del full de respostes de les enquestes${mode === "gviz" ? " · via alternativa: Google pot ometre els «No ho sé» de les preguntes 0–10" : ""}.</footer>`;
+
+function activeFilterText() {
+  const parts = [];
+  if (period.mode !== "all") parts.push(periodText());
+  if (current !== "Resum" && models[current]) {
+    const m = models[current];
+    Object.entries(filters[current]).forEach(([num, key]) => {
+      if (!key) return; const f = m.fopts.find(f => f.num === num); const o = f && f.opts.find(o => o.key === key);
+      if (f && o) parts.push(`${f.label}: ${o.label}`);
+    });
+  }
+  return parts;
 }
-document.getElementById("tabs").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  current = b.dataset.key; try { history.replaceState(null, "", "#" + current); } catch (_) {}
-  drawTabs(); drawMain();
+
+let fdetState = null;
+function fdetOpen() { return fdetState !== null ? fdetState : innerWidth > 700; }
+function nActive() { return Object.values(filters[current] || {}).filter(Boolean).length; }
+function drawFilters() {
+  const box = document.getElementById("filters"); if (!box) return;
+  const m = models[current];
+  const pills = [["all", "Tot"], ["today", "Avui"], ["7", "7 dies"], ["30", "30 dies"]];
+  const sels = current === "Resum" || !m ? "" : m.fopts.map(f => {
+    const val = filters[current][f.num] || "";
+    return `<label class="fsel ${val ? "on" : ""}"><span>${esc(f.label)}</span>
+      <select data-f="${f.num}"><option value="">Tots</option>${f.opts.map(o => `<option value="${esc(o.key)}" ${o.key === val ? "selected" : ""}>${esc(o.label)} (${o.n})</option>`).join("")}</select></label>`;
+  }).join("");
+  box.innerHTML = `<section class="fbar">
+    <div class="frow"><span class="flab">Període</span>
+      <div class="rail" role="group" aria-label="Període">${pills.map(([k, l]) => `<button class="pill ${period.mode === k ? "on" : ""}" data-period="${k}">${l}</button>`).join("")}</div>
+      <label class="fdate ${period.mode === "custom" ? "on" : ""}">Des de <input type="date" id="pfrom" value="${period.from}"></label>
+      <label class="fdate ${period.mode === "custom" ? "on" : ""}">fins a <input type="date" id="pto" value="${period.to}"></label>
+    </div>
+    ${sels ? `<details class="fdet" ${fdetOpen() ? "open" : ""}><summary class="frow"><span class="flab">Perfil</span><span class="fhint">${nActive() ? `${nActive()} filtre${nActive() > 1 ? "s" : ""} actiu${nActive() > 1 ? "s" : ""}` : "Filtra per edat, gènere, residència…"}</span></summary><div class="fsels">${sels}</div></details>` : current === "Resum" ? `<div class="frow"><span class="flab">Perfil</span><span class="fhint">Els filtres de perfil es fan dins de cada enquesta, perquè cada una pregunta coses diferents.</span></div>` : ""}
+    <div class="fstat" id="fstat"></div>
+  </section>`;
+}
+
+function drawStat() {
+  const el = document.getElementById("fstat"); if (!el || !lastView) return;
+  const parts = activeFilterText();
+  const all = current === "Resum" ? SURVEYS.reduce((a, s) => a + (models[s.key] ? models[s.key].data.length : 0), 0) : (models[current] ? models[current].data.length : 0);
+  el.innerHTML = parts.length
+    ? `<span>Mostrant <b>${lastView.total}</b> de ${all} respostes · ${esc(parts.join(" · "))}</span><button class="pill clear" id="fclear">✕ Treu els filtres</button>`
+    : `<span>Mostrant totes les respostes (${all})</span>`;
+}
+
+function drawContent() {
+  const content = document.getElementById("content"); if (!content) return;
+  if (!loaded) return;
+  if (current === "Resum") lastView = renderResum();
+  else if (models[current]) lastView = renderSurveyView(models[current], filteredRows(models[current]));
+  else lastView = { html: `<div class="grid"><div class="status error">No s'ha trobat la pestanya d'aquesta enquesta al full.</div></div>`, total: 0 };
+  content.innerHTML = lastView.html + `<footer>Dades en directe del full de respostes de les enquestes${mode === "gviz" ? " · via alternativa: Google pot ometre els «No ho sé» de les preguntes 0–10" : ""}. Mapa de districtes: Ajuntament de Barcelona (dades obertes).</footer>`;
+  drawStat();
+}
+
+function drawMain() {
+  const main = document.getElementById("main");
+  if (!document.getElementById("content")) main.innerHTML = `<div id="filters"></div><div id="content"></div>`;
+  drawFilters(); drawContent();
+}
+
+function go(key) {
+  if (!VALID.includes(key)) return;
+  current = key; try { history.replaceState(null, "", "#" + current); } catch (_) {}
+  drawTabs(); drawMain(); scrollTo({ top: 0 });
+}
+document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.key); });
+addEventListener("hashchange", () => go(location.hash.slice(1)));
+
+const mainEl = document.getElementById("main");
+mainEl.addEventListener("click", e => {
+  const p = e.target.closest("[data-period]");
+  if (p) { period.mode = p.dataset.period; if (period.mode !== "custom") { period.from = ""; period.to = ""; } drawFilters(); drawContent(); return; }
+  if (e.target.closest("#fclear")) { period = { mode: "all", from: "", to: "" }; if (filters[current]) filters[current] = {}; drawFilters(); drawContent(); return; }
+  const g = e.target.closest("[data-goto]"); if (g) go(g.dataset.goto);
 });
-addEventListener("hashchange", () => { const h = location.hash.slice(1); if (VALID.includes(h)) { current = h; drawTabs(); drawMain(); } });
+mainEl.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("fdet")) fdetState = e.target.open; }, true);
+mainEl.addEventListener("keydown", e => { const g = e.target.closest("[data-goto]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(g.dataset.goto); } });
+mainEl.addEventListener("change", e => {
+  const s = e.target.closest("select[data-f]");
+  if (s) { filters[current][s.dataset.f] = s.value; s.closest(".fsel").classList.toggle("on", !!s.value); drawContent(); return; }
+  if (e.target.id === "pfrom" || e.target.id === "pto") {
+    period = { mode: "custom", from: document.getElementById("pfrom").value, to: document.getElementById("pto").value };
+    if (!period.from && !period.to) period.mode = "all";
+    document.querySelectorAll("[data-period]").forEach(b => b.classList.toggle("on", b.dataset.period === period.mode));
+    document.querySelectorAll(".fdate").forEach(l => l.classList.toggle("on", period.mode === "custom"));
+    drawContent();
+  }
+});
 
 async function load() {
   const upd = document.getElementById("updated");
@@ -554,18 +925,15 @@ async function load() {
   try {
     let tables; mode = "xlsx";
     try { tables = await loadXlsx(); } catch (e) { console.warn("xlsx:", e); tables = await loadGviz(); mode = "gviz"; }
-    rendered = {};
-    for (const cfg of SURVEYS) {
-      const table = tables[cfg.key];
-      rendered[cfg.key] = (table && table.length) ? renderSurvey(cfg, table)
-        : { html: `<div class="grid"><div class="status error">No s'ha trobat la pestanya «${esc(cfg.sheet)}» al full.</div></div>`, total: 0, last: null };
-    }
+    models = {};
+    for (const cfg of SURVEYS) { const t = tables[cfg.key]; if (t && t.length) models[cfg.key] = buildModel(cfg, t); }
+    loaded = true;
     drawTabs(); drawMain();
     upd.textContent = "Actualitzat a les " + new Date().toLocaleTimeString("ca-ES", { hour: "2-digit", minute: "2-digit" });
   } catch (err) {
     console.error(err);
     upd.textContent = "Error en actualitzar";
-    if (!Object.keys(rendered).length)
+    if (!loaded)
       document.getElementById("main").innerHTML = `<div class="grid"><div class="status error">No s'han pogut llegir les respostes (${esc(err.message)}).<br>
         <span style="color:var(--muted)">Comprova que el full estigui compartit com a «Qualsevol persona amb l'enllaç pot veure».</span></div></div>`;
   }
@@ -580,14 +948,13 @@ function setAuto(on) {
 autoBtn.addEventListener("click", () => setAuto(!autoBtn.classList.contains("on")));
 document.getElementById("refresh").addEventListener("click", load);
 document.getElementById("pdf").addEventListener("click", () => {
-  const cfg = SURVEYS.find(s => s.key === current), r = rendered[current];
+  const v = VIEWS.find(v => v.key === current);
   const now = new Date();
   const d = now.toLocaleDateString("ca-ES", { day: "numeric", month: "long", year: "numeric" });
-  const pm = document.getElementById("printmeta");
-  pm.innerHTML = `<h1>${esc(cfg.label)}</h1><p>${r ? r.total : 0} respostes · Informe generat el ${esc(d)} a les ${esc(now.toLocaleTimeString("ca-ES", { hour: "2-digit", minute: "2-digit" }))}</p>`;
+  const parts = activeFilterText();
+  document.getElementById("printmeta").innerHTML = `<h1>${esc(v.label)}</h1><p>${lastView ? lastView.total : 0} respostes · Informe generat el ${esc(d)} a les ${esc(now.toLocaleTimeString("ca-ES", { hour: "2-digit", minute: "2-digit" }))}</p>${parts.length ? `<p>Filtres aplicats: ${esc(parts.join(" · "))}</p>` : ""}`;
   const oldTitle = document.title;
-  const pad = n => String(n).padStart(2, "0");
-  document.title = `Resultats Capitalitat - ${cfg.label} - ${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  document.title = `Resultats Capitalitat - ${v.label} - ${dayKey(now)}`;
   const restore = () => { document.title = oldTitle; removeEventListener("afterprint", restore); };
   addEventListener("afterprint", restore);
   try { window.print(); } catch (e) { restore(); }
