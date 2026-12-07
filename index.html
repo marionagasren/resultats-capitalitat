@@ -674,7 +674,6 @@ function renderSurveyView(m, data) {
   else if (!total) html += `<section class="card w12"><div class="empty">Cap resposta compleix aquests filtres. Prova de treure'n algun.</div></section>`;
   else {
     if (total < 5 && total < m.data.length) html += `<section class="card w12 warn"><div class="empty">Només ${total} ${total === 1 ? "resposta compleix" : "respostes compleixen"} aquests filtres: interpreta els resultats amb prudència.</div></section>`;
-    html += renderEvolution(cfg, m, data);
   }
 
   if (total) for (const g of groups) {
