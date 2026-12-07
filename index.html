@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<title>Resultats de les enquestes · Capital Mundial de l'Arquitectura</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f6f6f4;
+    --surface-1: #ffffff;
+    --border: #e4e4e0;
+    --grid: #ececea;
+    --track: #f0f0ee;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --series-1: #257de0;
+    --series-1-soft: #cce3fd;
+    --series-2: #f47230;
+    --accent: #191919;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #111111;
+      --surface-1: #191919;
+      --border: #2e2e2e;
+      --grid: #2a2a2a;
+      --track: #242424;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --series-1: #338ced;
+      --series-1-soft: #1757ac;
+      --series-2: #e76624;
+      --accent: #efefef;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--text-primary);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    background: var(--surface-1); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .head-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--text-secondary); font-size: 13px; }
+  .actions { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text-secondary); }
+  button.refresh {
+    font: inherit; font-size: 13px; padding: 7px 14px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+  }
+  button.refresh:hover { border-color: var(--text-secondary); }
+  nav.tabs { display: flex; gap: 4px; margin-top: 14px; }
+  nav.tabs button {
+    font: inherit; font-weight: 600; background: none; border: none; cursor: pointer;
+    padding: 10px 16px; color: var(--text-secondary); border-bottom: 3px solid transparent;
+  }
+  nav.tabs button .count {
+    font-weight: 500; font-size: 12px; margin-left: 6px; padding: 1px 8px; border-radius: 10px;
+    background: var(--track); color: var(--text-secondary);
+  }
+  nav.tabs button.active { color: var(--text-primary); border-bottom-color: var(--accent); }
+  main { padding: 24px 0 60px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .kpi .label { font-size: 13px; color: var(--text-secondary); }
+  .kpi .value { font-size: 30px; font-weight: 650; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi .value small { font-size: 15px; font-weight: 500; color: var(--text-secondary); }
+  .kpi .note { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  h2.section {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary);
+    margin: 34px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; min-width: 0; }
+  .card.wide { grid-column: 1 / -1; }
+  .card h3 { font-size: 15px; margin: 0 0 4px; font-weight: 620; }
+  .card .meta { font-size: 12px; color: var(--text-secondary); margin-bottom: 14px; }
+  .empty { color: var(--text-secondary); font-size: 13px; font-style: italic; }
+
+  /* Bars */
+  .bars { display: grid; grid-template-columns: minmax(120px, 38%) 1fr auto; gap: 8px 12px; align-items: center; }
+  .bars.scale { grid-template-columns: minmax(160px, 44%) 1fr auto; }
+  .bar-label { font-size: 13px; line-height: 1.3; }
+  .bar-track { position: relative; height: 18px; cursor: default; }
+  .bar-track .bg { position: absolute; inset: 0; background: var(--track); border-radius: 4px; }
+  .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--series-1); border-radius: 4px; min-width: 2px; }
+  .bar-track:hover .bar-fill { filter: brightness(1.1); }
+  .bar-val { font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .bar-val .pct { color: var(--text-secondary); margin-left: 6px; }
+  .ticks { display: contents; }
+  .tick-row { grid-column: 2; position: relative; height: 14px; font-size: 11px; color: var(--text-secondary); }
+  .tick-row span { position: absolute; transform: translateX(-50%); }
+  .gridline { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--surface-1); opacity: .9; }
+
+  /* Text answers */
+  details.texts summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+  ul.answers { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
+  ul.answers li { padding: 9px 12px; border-left: 3px solid var(--series-1-soft); background: var(--track); border-radius: 0 6px 6px 0; margin-bottom: 6px; font-size: 14px; }
+
+  #tooltip {
+    position: fixed; pointer-events: none; z-index: 100; display: none;
+    background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+    box-shadow: 0 4px 16px rgba(0,0,0,.14); border-radius: 8px; padding: 9px 12px; font-size: 12.5px; max-width: 300px;
+  }
+  #tooltip b { display: block; margin-bottom: 4px; font-size: 13px; }
+  #tooltip .dist { display: flex; gap: 2px; align-items: flex-end; height: 40px; margin-top: 6px; }
+  #tooltip .dist div { width: 14px; background: var(--series-1); border-radius: 2px 2px 0 0; }
+  #tooltip .dist-l { display: flex; gap: 2px; font-size: 10px; color: var(--text-secondary); }
+  #tooltip .dist-l span { width: 14px; text-align: center; }
+  .status { padding: 60px 0; text-align: center; color: var(--text-secondary); }
+  .status.error { color: #dc3c3d; }
+  .toggle { font-size: 12px; color: var(--text-secondary); display: flex; gap: 6px; align-items: center; cursor: pointer; }
+</style>
+<script>
+  // Mostra qualsevol error a la pàgina (per poder-lo diagnosticar).
+  window.__errs = [];
+  function __showErr(msg) {
+    window.__errs.push(msg);
+    var u = document.getElementById("updated"); if (u) u.textContent = "Error";
+    var m = document.getElementById("main");
+    if (m) m.innerHTML = '<div class="status error" style="text-align:left;white-space:pre-wrap;font:13px monospace">S\'ha produït un error. Fes-ne una captura:\n\n' +
+      window.__errs.join("\n").replace(/[&<>]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; }) + '</div>';
+  }
+  window.addEventListener("error", function (e) { __showErr((e.message || "error") + (e.lineno ? " (línia " + e.lineno + ")" : "")); });
+  window.addEventListener("unhandledrejection", function (e) { __showErr("Promesa: " + (e.reason && e.reason.message || e.reason)); });
+  window.addEventListener("load", function () {
+    setTimeout(function () {
+      var u = document.getElementById("updated");
+      if (u && u.textContent.indexOf("Carregant") === 0 && !window.__started)
+        __showErr("El codi de la pàgina no s'ha arrencat . Torna a carregar la pàgina.");
+    }, 4000);
+  });
+</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="head-top">
+      <div>
+        <h1>Valoració de la Capitalitat · Resultats de les enquestes</h1>
+        <div class="sub">Capital Mundial de l'Arquitectura · dades en directe des del full de respostes</div>
+      </div>
+      <div class="actions">
+        <span id="updated">Carregant…</span>
+        <label class="toggle"><input type="checkbox" id="auto" checked> Auto (5 min)</label>
+        <button class="refresh" id="refresh">↻ Actualitza</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+</header>
+<main class="wrap" id="main"><div class="status">Carregant respostes…</div></main>
+<div id="tooltip"></div>
+
+<script>
+// ───────────────────────── Configuració ─────────────────────────
+const SHEET_ID = "1mSdImYuG57E2XST0CLxDutrdod1rpB6s3SCK7vtKsA8";
+
+// Tipus de pregunta per número: multi (resposta múltiple), single (una opció),
+// text (resposta oberta), scale (0-10 sola). Les preguntes amb [ítem] es detecten
+// automàticament com a graella de valoració 0-10.
+const SURVEYS = [
+  {
+    key: "Ciutadania", sheet: "Ciutadania", label: "Ciutadania",
+    profileFrom: 17,
+    headline: { q: "3", item: "satisfacció general", label: "Satisfacció general amb les activitats" },
+    sections: { "1": "Participació", "3": "Valoració de les activitats", "6": "Impacte i aprenentatges", "11": "Projecte de les mitgeres", "15": "Accessibilitat", "17": "Perfil de les persones participants" },
+    types: { "1":"multi","2":"single","4":"text","5":"text","7":"text","8":"multi","9":"multi","10":"text","11":"single","12":"multi","14":"single","15":"single","15a":"multi","16":"scale","17":"single","18":"single","19":"single","19a":"single","20":"single","20a":"single","20b":"single","20c":"single","21":"single","22":"single","22a":"text" },
+  },
+  {
+    key: "Voluntariat", sheet: "Voluntariat", label: "Voluntariat",
+    profileFrom: 14,
+    headline: { q: "4", item: "satisfacció general", label: "Satisfacció general amb l'experiència" },
+    extraKpi: { q: "13", match: /^s[ií]/i, label: "Repetiria l'experiència" },
+    sections: { "1": "Participació", "4": "Satisfacció amb el voluntariat", "7": "Impacte i aprenentatges", "9": "Oportunitats", "13": "Continuïtat", "14": "Perfil de les persones voluntàries" },
+    types: { "1":"single","2":"multi","3":"single","5":"text","6":"text","9":"single","10":"multi","11":"multi","12":"text","13":"single","13a":"text","14":"single","15":"single","16":"single","16a":"single","17":"single","17a":"single","17b":"single","17c":"single" },
+  },
+  {
+    key: "Mediacio", sheet: "Mediació", label: "Mediació",
+    profileFrom: 15,
+    extraKpi: { q: "3", match: /^s[ií]/i, label: "Els han agradat les activitats" },
+    sections: { "1": "Participació", "3": "Valoració", "6": "Aprenentatges i descobriments", "10": "Accessibilitat i suports", "15": "Perfil de les persones participants" },
+    types: { "1":"multi","2":"single","3":"single","4":"single","5":"text","6":"multi","7":"multi","8":"multi","9":"multi","10":"single","11":"multi","12":"single","13":"single","14":"text","15":"single","16":"single","17":"single" },
+  },
+];
+
+// Ordres lògics per a respostes ordinals (la resta s'ordena per freqüència)
+const ORDINAL_HINTS = [
+  /^1 activitat|^una/i, /^de 2 a 4/i, /^de 5 a 9/i, /^10 activitats/i,
+  /^menys de 18|^menys/i, /^de 18 a 29|^de 16|^de 18/i, /^de 30 a 65/i, /^més de 65/i,
+];
+const DONT_KNOW = /^no ho s[ée]/i;
+
+// ───────────────────────── Utilitats ─────────────────────────
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmt1 = n => n.toLocaleString("ca-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+const isBlank = v => v === null || v === undefined || String(v).trim() === "";
+
+function parseHeader(h) {
+  const clean = String(h || "").replace(/\s+/g, " ").trim();
+  const m = clean.match(/^(\d+[a-z]?)\.\s*(.*)$/i);
+  const num = m ? m[1].toLowerCase() : null;
+  let rest = m ? m[2] : clean;
+  let item = null;
+  const im = rest.match(/\[([^\]]+)\]\s*$/);
+  if (im) { item = im[1].trim(); rest = rest.slice(0, im.index).trim(); }
+  // títol curt: primera frase de la pregunta (sense la instrucció "Valora cada aspecte…")
+  let title = rest.replace(/Valora cada aspecte.*$/i, "").replace(/Pots marcar més d.una resposta/i, "")
+                  .replace(/No cal que responguis.*$/i, "").trim();
+  return { num, title, item, raw: clean };
+}
+
+function splitMulti(v) {
+  // separa per comes seguides d'una opció que comença en majúscula
+  return String(v).split(/,\s+(?=[A-ZÀ-ÖØ-Ý¿¡"«])/).map(s => s.trim().replace(/\.$/, "")).filter(Boolean);
+}
+
+function countValues(values, multi) {
+  const map = new Map();
+  let respondents = 0;
+  for (const v of values) {
+    if (isBlank(v)) continue;
+    respondents++;
+    const parts = multi ? splitMulti(v) : [String(v).trim()];
+    for (const p of parts) {
+      const k = p.toLocaleLowerCase("ca").replace(/\s+/g, " ").replace(/[.\s]+$/, "");
+      if (!map.has(k)) map.set(k, { label: p.replace(/[.\s]+$/, ""), n: 0 });
+      map.get(k).n++;
+    }
+  }
+  let rows = [...map.values()];
+  const ordIdx = r => ORDINAL_HINTS.findIndex(re => re.test(r.label));
+  const allOrdinal = rows.length > 1 && rows.every(r => ordIdx(r) >= 0);
+  rows.sort(allOrdinal ? (a, b) => ordIdx(a) - ordIdx(b) : (a, b) => b.n - a.n || a.label.localeCompare(b.label, "ca"));
+  return { rows, respondents };
+}
+
+function scaleStats(values) {
+  const nums = []; let dk = 0, answered = 0;
+  for (const v of values) {
+    if (isBlank(v)) continue;
+    answered++;
+    const n = typeof v === "number" ? v : Number(String(v).replace(",", "."));
+    if (Number.isFinite(n) && n >= 0 && n <= 10) nums.push(n);
+    else if (DONT_KNOW.test(String(v).trim())) dk++;
+  }
+  const dist = Array(11).fill(0);
+  nums.forEach(n => dist[Math.round(n)]++);
+  const mean = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
+  return { mean, n: nums.length, dk, answered, dist };
+}
+
+// ───────────────────────── Tooltip ─────────────────────────
+const tip = document.getElementById("tooltip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = "block"; moveTip(e); }
+function moveTip(e) {
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  if (x + w > innerWidth - 8) x = e.clientX - w - pad;
+  if (y + h > innerHeight - 8) y = e.clientY - h - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+document.addEventListener("mouseover", e => {
+  const t = e.target.closest("[data-tip]");
+  if (t) showTip(e, t.dataset.tip);
+});
+document.addEventListener("mousemove", e => { if (tip.style.display === "block") moveTip(e); });
+document.addEventListener("mouseout", e => { if (e.target.closest("[data-tip]")) hideTip(); });
+
+function distHtml(dist) {
+  const max = Math.max(1, ...dist);
+  return `<div class="dist">${dist.map(d => `<div style="height:${Math.max(d ? 3 : 0, 40 * d / max)}px"></div>`).join("")}</div>
+          <div class="dist-l">${dist.map((_, i) => `<span>${i}</span>`).join("")}</div>`;
+}
+
+// ───────────────────────── Renderitzadors ─────────────────────────
+function renderCounts(q, values, multi, total) {
+  const { rows, respondents } = countValues(values, multi);
+  const meta = `${respondents} de ${total} respostes${multi ? " · resposta múltiple (el % és sobre les persones que responen)" : ""}`;
+  if (!rows.length) return card(q.title, meta, `<div class="empty">Encara no hi ha respostes.</div>`);
+  const max = Math.max(...rows.map(r => r.n));
+  const body = `<div class="bars">${rows.map(r => {
+    const t = `<b>${esc(r.label)}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, respondents)} de les respostes`;
+    return `<div class="bar-label">${esc(r.label)}</div>
+      <div class="bar-track" data-tip="${esc(t)}"><div class="bg"></div><div class="bar-fill" style="width:${100 * r.n / max}%"></div></div>
+      <div class="bar-val">${r.n}<span class="pct">${pct(r.n, respondents)}</span></div>`;
+  }).join("")}</div>`;
+  return card(q.title, meta, body, rows.length > 8);
+}
+
+function renderScaleGroup(title, items, total) {
+  // items: [{label, values}]
+  const stats = items.map(it => ({ label: it.label, ...scaleStats(it.values) }));
+  const nMax = Math.max(0, ...stats.map(s => s.answered));
+  const meta = `Mitjana sobre 10 · ${nMax} de ${total} respostes · passa el ratolí per veure la distribució`;
+  if (!stats.some(s => s.n)) return card(title, meta, `<div class="empty">Encara no hi ha valoracions.</div>`, true);
+  const ticks = [0, 2, 4, 6, 8, 10];
+  const body = `<div class="bars scale">${stats.map(s => {
+    const t = `<b>${esc(s.label)}</b>Mitjana: ${s.mean !== null ? fmt1(s.mean) : "–"} · ${s.n} valoracions${s.dk ? ` · ${s.dk} «No ho sé»` : ""}${distHtml(s.dist)}`;
+    return `<div class="bar-label">${esc(s.label)}</div>
+      <div class="bar-track" data-tip="${esc(t)}"><div class="bg"></div>
+        ${s.mean !== null ? `<div class="bar-fill" style="width:${10 * s.mean}%"></div>` : ""}
+        ${[2,4,6,8].map(g => `<div class="gridline" style="left:${g * 10}%"></div>`).join("")}
+      </div>
+      <div class="bar-val"><b>${s.mean !== null ? fmt1(s.mean) : "–"}</b><span class="pct">n=${s.n}${s.dk ? ` · ${s.dk} NS` : ""}</span></div>`;
+  }).join("")}
+    <div class="tick-row">${ticks.map(t => `<span style="left:${t * 10}%">${t}</span>`).join("")}</div></div>`;
+  return card(title, meta, body, true);
+}
+
+function renderText(q, values, total) {
+  const ans = values.filter(v => !isBlank(v)).map(v => String(v).trim());
+  const meta = `${ans.length} de ${total} persones han respost`;
+  if (!ans.length) return card(q.title, meta, `<div class="empty">Encara no hi ha respostes.</div>`);
+  return card(q.title, meta, `<ul class="answers">${ans.map(a => `<li>${esc(a)}</li>`).join("")}</ul>`);
+}
+
+function card(title, meta, body, wide) {
+  return `<div class="card${wide ? " wide" : ""}"><h3>${esc(title)}</h3><div class="meta">${meta}</div>${body}</div>`;
+}
+
+function renderSurvey(cfg, table) {
+  const [header, ...rows] = table;
+  const data = rows.filter(r => r.some((v, i) => i > 0 && !isBlank(v)));
+  const total = data.length;
+  const cols = header.map((h, i) => ({ i, ...parseHeader(h) })).filter(c => c.num);
+
+  // agrupa columnes per número de pregunta
+  const groups = [];
+  for (const c of cols) {
+    let g = groups.find(g => g.num === c.num);
+    if (!g) { g = { num: c.num, title: c.title, cols: [] }; groups.push(g); }
+    g.cols.push(c);
+  }
+
+  // KPIs
+  const times = data.map(r => r[0]).filter(t => t instanceof Date).sort((a, b) => b - a);
+  let kpis = `<div class="kpi"><div class="label">Respostes rebudes</div><div class="value">${total}</div>
+    <div class="note">${times.length ? "Última: " + times[0].toLocaleString("ca-ES", { dateStyle: "medium", timeStyle: "short" }) : "Encara no n'hi ha"}</div></div>`;
+  if (cfg.headline) {
+    const g = groups.find(g => g.num === cfg.headline.q);
+    const c = g && g.cols.find(c => c.item && c.item.toLowerCase().includes(cfg.headline.item));
+    if (c) {
+      const s = scaleStats(data.map(r => r[c.i]));
+      kpis += `<div class="kpi"><div class="label">${esc(cfg.headline.label)}</div>
+        <div class="value">${s.mean !== null ? fmt1(s.mean) : "–"}<small> / 10</small></div><div class="note">${s.n} valoracions</div></div>`;
+    }
+  }
+  // Mitjana global de totes les graelles de valoració
+  const allScale = [];
+  groups.filter(g => g.cols.some(c => c.item)).forEach(g => g.cols.forEach(c => data.forEach(r => allScale.push(r[c.i]))));
+  if (allScale.length) {
+    const s = scaleStats(allScale);
+    kpis += `<div class="kpi"><div class="label">Mitjana de totes les valoracions 0–10</div>
+      <div class="value">${s.mean !== null ? fmt1(s.mean) : "–"}<small> / 10</small></div><div class="note">${s.n} puntuacions individuals</div></div>`;
+  }
+  if (cfg.extraKpi) {
+    const g = groups.find(g => g.num === cfg.extraKpi.q);
+    if (g) {
+      const vals = data.map(r => r[g.cols[0].i]).filter(v => !isBlank(v));
+      const yes = vals.filter(v => cfg.extraKpi.match.test(String(v).trim())).length;
+      kpis += `<div class="kpi"><div class="label">${esc(cfg.extraKpi.label)}</div>
+        <div class="value">${vals.length ? pct(yes, vals.length) : "–"}</div><div class="note">${yes} de ${vals.length} respostes</div></div>`;
+    }
+  }
+
+  let html = `<div class="kpis">${kpis}</div>`;
+  if (!total) html += `<div class="card wide"><div class="empty">Aquesta enquesta encara no té respostes. Les gràfiques apareixeran automàticament quan n'arribin.</div></div>`;
+
+  let open = false;
+  for (const g of groups) {
+    const base = parseInt(g.num);
+    const sec = cfg.sections[g.num];
+    if (sec) {
+      if (open) html += `</div>`;
+      html += `<h2 class="section">${esc(sec)}</h2><div class="grid">`;
+      open = true;
+    } else if (!open) { html += `<div class="grid">`; open = true; }
+
+    const isGrid = g.cols.some(c => c.item);
+    const type = cfg.types[g.num] || (isGrid ? "grid" : "single");
+    const values = data.map(r => r[g.cols[0].i]);
+    // amaga sub-preguntes condicionals (15a, 19a…) del perfil si no tenen cap resposta
+    if (/[a-z]$/.test(g.num) && values.every(isBlank) && total) continue;
+
+    if (isGrid) html += renderScaleGroup(`${g.num}. ${g.title}`, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total);
+    else if (type === "scale") html += renderScaleGroup(`${g.num}. ${g.title}`, [{ label: "Valoració", values }], total);
+    else if (type === "text") html += renderText({ title: `${g.num}. ${g.title}` }, values, total);
+    else html += renderCounts({ title: `${g.num}. ${g.title}` }, values, type === "multi", total);
+  }
+  if (open) html += `</div>`;
+  return { html, total };
+}
+
+// ───────────────────────── Càrrega i navegació ─────────────────────────
+let current = location.hash.slice(1) || "Ciutadania";
+let rendered = {};
+
+function drawTabs() {
+  document.getElementById("tabs").innerHTML = SURVEYS.map(s =>
+    `<button data-key="${s.key}" class="${s.key === current ? "active" : ""}">${s.label}<span class="count">${rendered[s.key] ? rendered[s.key].total : "…"}</span></button>`).join("");
+}
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  current = b.dataset.key; try { location.hash = current; } catch (e) {} drawTabs(); drawMain();
+});
+function drawMain() {
+  const r = rendered[current];
+  if (r) document.getElementById("main").innerHTML = r.html;
+}
+
+// Via 1: descarrega el full sencer en .xlsx — dades exactes (funciona des d'una web https).
+const EXPORT_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=xlsx`;
+async function loadXlsx() {
+  if (typeof XLSX === "undefined") throw new Error("no s'ha pogut carregar la llibreria XLSX");
+  const res = await fetch(EXPORT_URL, { cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const wb = XLSX.read(await res.arrayBuffer(), { type: "array", cellDates: true });
+  const norm = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const out = {};
+  for (const cfg of SURVEYS) {
+    const name = wb.SheetNames.find(n => n === cfg.sheet) || wb.SheetNames.find(n => norm(n) === norm(cfg.sheet));
+    out[cfg.key] = name ? XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: null }) : null;
+  }
+  return out;
+}
+
+// Via 2 (obert com a fitxer local): API de visualització de Google via JSONP.
+let jsonpSeq = 0;
+function gvizSheet(sheet) {
+  return new Promise((resolve, reject) => {
+    const cb = "__gviz" + (++jsonpSeq);
+    const sc = document.createElement("script");
+    const timeout = setTimeout(() => { cleanup(); reject(new Error("temps d'espera esgotat")); }, 20000);
+    function cleanup() { clearTimeout(timeout); delete window[cb]; sc.remove(); }
+    window[cb] = resp => {
+      cleanup();
+      if (resp.status === "error") return reject(new Error((resp.errors || []).map(e => e.detailed_message || e.message).join("; ")));
+      const t = resp.table;
+      const header = t.cols.map(c => c.label);
+      const rows = (t.rows || []).map(r => t.cols.map((c, i) => {
+        const cell = r.c && r.c[i];
+        if (!cell || cell.v === null || cell.v === undefined) return null;
+        if (typeof cell.v === "string") {
+          const m = cell.v.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)$/);
+          if (m) return new Date(+m[1], +m[2], +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+        }
+        return cell.v;
+      }));
+      resolve([header, ...rows]);
+    };
+    sc.onerror = () => { cleanup(); reject(new Error("no s'ha pogut connectar amb Google")); };
+    sc.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cb}&headers=1&sheet=${encodeURIComponent(sheet)}&t=${Date.now()}`;
+    document.head.appendChild(sc);
+  });
+}
+async function loadGviz() {
+  const out = {};
+  await Promise.all(SURVEYS.map(async cfg => { out[cfg.key] = await gvizSheet(cfg.sheet); }));
+  return out;
+}
+
+async function load() {
+  window.__started = true;
+  const upd = document.getElementById("updated");
+  upd.textContent = "Actualitzant…";
+  try {
+    let tables, mode = "xlsx";
+    try { tables = await loadXlsx(); }
+    catch (e) { console.warn("xlsx:", e); tables = await loadGviz(); mode = "gviz"; }
+    rendered = {};
+    for (const cfg of SURVEYS) {
+      const table = tables[cfg.key];
+      if (!table || !table.length) { rendered[cfg.key] = { html: `<div class="status error">No s'ha trobat la pestanya «${esc(cfg.sheet)}» al full.</div>`, total: 0 }; continue; }
+      rendered[cfg.key] = renderSurvey(cfg, table);
+      if (mode === "gviz") rendered[cfg.key].html += `<p class="sub" style="margin-top:28px">Nota: s'ha fet servir la via de lectura alternativa i Google pot ometre les respostes «No ho sé» de les preguntes de puntuació 0–10. Les mitjanes no es veuen afectades.</p>`;
+    }
+    if (!SURVEYS.some(s => s.key === current)) current = "Ciutadania";
+    drawTabs(); drawMain();
+    upd.textContent = "Actualitzat a les " + new Date().toLocaleTimeString("ca-ES", { hour: "2-digit", minute: "2-digit" });
+  } catch (err) {
+    console.error(err);
+    upd.textContent = "Error en actualitzar";
+    if (!Object.keys(rendered).length)
+      document.getElementById("main").innerHTML = `<div class="status error">No s'han pogut llegir les respostes (${esc(err.message)}).<br>[versió 3]<br>
+        <span style="color:var(--text-secondary)">Comprova que el full estigui compartit com a «Qualsevol persona amb l'enllaç pot veure» i que tens connexió a internet.</span></div>`;
+  }
+}
+
+let timer = null;
+function setAuto() { clearInterval(timer); if (document.getElementById("auto").checked) timer = setInterval(load, 5 * 60 * 1000); }
+document.getElementById("auto").addEventListener("change", setAuto);
+document.getElementById("refresh").addEventListener("click", load);
+drawTabs(); load(); setAuto();
+</script>
+</body>
+</html>
