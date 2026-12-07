@@ -50,9 +50,16 @@
 
   /* Lateral */
   aside { position: sticky; top: 28px; align-self: start; display: flex; flex-direction: column; gap: 36px; padding: 8px 12px 8px 8px; min-height: calc(100vh - 140px); }
-  .clock { font-size: 34px; font-weight: 300; letter-spacing: -0.03em; line-height: 1; display: flex; align-items: flex-start; gap: 6px; }
-  .clock .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--bad); color: #fff; font-size: 9px; font-weight: 600; display: grid; place-items: center; margin-top: 2px; }
-  .greet { color: var(--muted); margin-top: 12px; font-size: 15px; line-height: 1.35; }
+  .logo { display: block; width: 100%; max-width: 230px; height: auto; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .logo { filter: invert(1); } }
+  :root[data-theme="dark"] .logo { filter: invert(1); }
+  .dl { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500;
+    background: var(--ink); color: var(--shell); padding: 10px 16px; border-radius: 999px; min-height: 24px; margin-top: 6px; }
+  .dl:hover { opacity: .88; } .dl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .dl-hint { font-size: 11px; color: var(--muted); padding-left: 4px; max-width: 220px; }
+  .print-meta { display: none; }
+  .kpis { display: contents; }
+  .greet { color: var(--muted); margin-top: 22px; font-size: 15px; line-height: 1.35; }
   .greet b { color: var(--ink); font-weight: 500; display: block; }
   nav#tabs { display: flex; flex-direction: column; gap: 22px; }
   nav#tabs button { all: unset; cursor: pointer; display: block; color: var(--faint); transition: color .2s; border-radius: 8px; }
@@ -148,6 +155,7 @@
   @media (max-width: 900px) {
     .shell { grid-template-columns: 1fr; border-radius: 0; margin: 0; padding: 18px; }
     aside { position: static; min-height: 0; gap: 18px; padding: 4px; }
+    .logo { max-width: 170px; }
     nav#tabs { flex-direction: row; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
     nav#tabs button { background: var(--card); padding: 8px 14px; border-radius: 999px; }
     nav#tabs button .n, nav#tabs button.active .n { font-size: 15px; font-weight: 500; letter-spacing: 0; }
@@ -161,14 +169,51 @@
     .scale-item, .scale-axis { grid-template-columns: minmax(0, 1fr) 84px; } .scale-item .lab { grid-column: 1 / -1; margin-bottom: -8px; }
     .scale-axis > span { display: none; }
   }
+
+  /* ── PDF / impressió ── */
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    :root, :root[data-theme="dark"] { color-scheme: light;
+      --bg: #fff; --shell: #fff; --card: #f4f2ee; --card-2: #efece6; --ink: #1c1b19; --muted: #6f6b65; --faint: #b9b4ac; --hair: #e4e0d8;
+      --accent: #e39a68; --accent-soft: #f6d9c1; --accent-ink: #b4683a; --tick: #ddd8cf; --sun-1: #fde7d2; --sun-2: #f4f2ee; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; font-size: 11px; }
+    .logo { filter: none !important; max-width: 170px; }
+    .shell { display: block; margin: 0; padding: 0; box-shadow: none; border-radius: 0; max-width: none; }
+    aside { position: static; min-height: 0; padding: 0 0 14px; margin-bottom: 14px; border-bottom: 1px solid var(--hair);
+      display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 6px 28px; }
+    aside > div:first-child { display: contents; }
+    .greet { margin: 0; }
+    nav#tabs, .ctrl { display: none !important; }
+    .print-meta { display: block; grid-column: 1 / -1; }
+    .print-meta h1 { font-size: 30px; font-weight: 300; letter-spacing: -0.03em; margin: 8px 0 0; }
+    .print-meta p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
+    main { display: block; }
+    .grid { display: block; }
+    .grid > .card, .grid > .sec { margin-bottom: 8px; }
+    .kpis { display: flex; gap: 8px; margin-bottom: 8px; break-inside: avoid; }
+    .kpis > .card { flex: 1 1 0; }
+    .card:has(ul.answers) { break-inside: auto !important; page-break-inside: auto !important; }
+    .card { break-inside: avoid; page-break-inside: avoid; padding: 12px 14px 14px; border-radius: 12px; grid-column: span 12 !important; }
+    .card.w4 { grid-column: span 4 !important; }
+    .big { font-size: 40px; margin-top: 10px; }
+    .sun .kpi-foot { margin-top: 40px; }
+    .sec { break-after: avoid; page-break-after: avoid; padding-top: 14px; }
+    .sec h2 { font-size: 18px; }
+    ul.answers { max-height: none; overflow: visible; }
+    ul.answers li { padding: 6px 18px 6px 0; break-inside: avoid; }
+    .meta { margin-bottom: 10px; }
+    .meta, .scale-item { break-inside: avoid; }
+    #tooltip, footer, .noprint { display: none !important; }
+  }
 </style>
 </head>
 <body>
 <div class="shell">
   <aside>
     <div>
-      <div class="clock"><span id="clock">--:--</span><span class="dot" id="newdot" hidden></span></div>
-      <div class="greet">Valoració de la Capitalitat<b>Capital Mundial de l'Arquitectura</b></div>
+      <img class="logo" src="logo.png" alt="Barcelona 2026 · Capital Mundial de l'Arquitectura" width="905" height="420">
+      <div class="greet">Resultats de les enquestes<b>Valoració de la Capitalitat</b></div>
     </div>
     <nav id="tabs" aria-label="Enquestes"></nav>
     <div class="ctrl">
@@ -177,7 +222,10 @@
         <button class="pill on" id="auto" aria-pressed="true" title="Actualitza cada 5 minuts">Auto · 5 min</button>
       </div>
       <span id="updated">Carregant…</span>
+      <button class="dl" id="pdf"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z"/><path d="M7.25 7.689V2a.75.75 0 0 1 1.5 0v5.689l1.97-1.969a.749.749 0 1 1 1.06 1.06l-3.25 3.25a.749.749 0 0 1-1.06 0L4.22 6.78a.749.749 0 1 1 1.06-1.06l1.97 1.969Z"/></svg>Descarrega PDF</button>
+      <span class="dl-hint">S'obrirà la finestra d'impressió: tria «Desa com a PDF».</span>
     </div>
+    <div class="print-meta" id="printmeta"></div>
   </aside>
   <main id="main"><div class="grid"><div class="status">Carregant respostes…</div></div></main>
 </div>
@@ -328,7 +376,7 @@ function meanBar(mean) {
 function renderScaleGroup(title, items, total, cls = "w12") {
   const stats = items.map(it => ({ label: it.label, ...scaleStats(it.values) }));
   const nMax = Math.max(0, ...stats.map(s => s.answered));
-  const meta = `La barra arriba fins a la nota mitjana (escala de 0 a 10) · ${nMax} de ${total} respostes · passa el ratolí per veure totes les notes`;
+  const meta = `La barra arriba fins a la nota mitjana (escala de 0 a 10) · ${nMax} de ${total} respostes<span class="noprint"> · passa el ratolí per veure totes les notes</span>`;
   if (!stats.some(s => s.n)) return card(title, "0 – 10", meta, `<div class="empty">Encara no hi ha valoracions.</div>`, cls);
   const body = stats.map(s => {
     const t = `<b>${esc(s.label)}</b>Mitjana ${s.mean !== null ? fmt1(s.mean) : "–"} · ${s.n} valoracions${s.dk ? ` · ${s.dk} «No ho sé»` : ""}${distHtml(s.dist)}`;
@@ -402,7 +450,7 @@ function renderSurvey(cfg, table) {
     }
   }
 
-  let html = `<div class="grid">${kpis}`;
+  let html = `<div class="grid"><div class="kpis">${kpis}</div>`;
   if (!total) html += `<section class="card w12"><div class="empty">Aquesta enquesta encara no té respostes. Les gràfiques apareixeran automàticament quan n'arribin.</div></section>`;
 
   for (const g of groups) {
@@ -492,11 +540,6 @@ function drawMain() {
   const r = rendered[current];
   if (!r) return;
   document.getElementById("main").innerHTML = r.html + `<footer>Dades en directe del full de respostes de les enquestes${mode === "gviz" ? " · via alternativa: Google pot ometre els «No ho sé» de les preguntes 0–10" : ""}.</footer>`;
-  const last = r.last;
-  document.getElementById("clock").textContent = last ? last.toLocaleTimeString("ca-ES", { hour: "2-digit", minute: "2-digit" }) : "--:--";
-  const today = last && last.toDateString() === new Date().toDateString();
-  const dot = document.getElementById("newdot");
-  dot.hidden = !today; dot.title = "Hi ha respostes d'avui";
 }
 document.getElementById("tabs").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -518,7 +561,7 @@ async function load() {
         : { html: `<div class="grid"><div class="status error">No s'ha trobat la pestanya «${esc(cfg.sheet)}» al full.</div></div>`, total: 0, last: null };
     }
     drawTabs(); drawMain();
-    upd.textContent = "Actualitzat a les " + new Date().toLocaleTimeString("ca-ES", { hour: "2-digit", minute: "2-digit" }) + " · l'hora gran és l'última resposta";
+    upd.textContent = "Actualitzat a les " + new Date().toLocaleTimeString("ca-ES", { hour: "2-digit", minute: "2-digit" });
   } catch (err) {
     console.error(err);
     upd.textContent = "Error en actualitzar";
@@ -536,6 +579,19 @@ function setAuto(on) {
 }
 autoBtn.addEventListener("click", () => setAuto(!autoBtn.classList.contains("on")));
 document.getElementById("refresh").addEventListener("click", load);
+document.getElementById("pdf").addEventListener("click", () => {
+  const cfg = SURVEYS.find(s => s.key === current), r = rendered[current];
+  const now = new Date();
+  const d = now.toLocaleDateString("ca-ES", { day: "numeric", month: "long", year: "numeric" });
+  const pm = document.getElementById("printmeta");
+  pm.innerHTML = `<h1>${esc(cfg.label)}</h1><p>${r ? r.total : 0} respostes · Informe generat el ${esc(d)} a les ${esc(now.toLocaleTimeString("ca-ES", { hour: "2-digit", minute: "2-digit" }))}</p>`;
+  const oldTitle = document.title;
+  const pad = n => String(n).padStart(2, "0");
+  document.title = `Resultats Capitalitat - ${cfg.label} - ${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const restore = () => { document.title = oldTitle; removeEventListener("afterprint", restore); };
+  addEventListener("afterprint", restore);
+  try { window.print(); } catch (e) { restore(); }
+});
 drawTabs(); load(); setAuto(true);
 }
 </script>
