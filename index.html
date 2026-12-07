@@ -98,6 +98,8 @@
   /* KPI */
   .big { font-size: clamp(44px, 5vw, 60px); font-weight: 300; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; margin-top: 18px; display: flex; align-items: flex-start; gap: 4px; }
   .big small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-top: 6px; }
+  .rate { margin-top: 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; font-size: 12px; color: var(--muted); }
+  .rate b { color: var(--ink); font-weight: 500; }
   .kpi-foot { font-size: 12px; color: var(--muted); margin-top: 10px; }
   .badge { font-size: 10px; font-weight: 600; border-radius: 999px; padding: 2px 7px; }
   .badge.good { color: var(--good); background: var(--good-bg); } .badge.bad { color: var(--bad); background: var(--bad-bg); }
@@ -241,6 +243,7 @@ const SHEET_ID = "1mSdImYuG57E2XST0CLxDutrdod1rpB6s3SCK7vtKsA8";
 const SURVEYS = [
   {
     key: "Ciutadania", sheet: "Ciutadania", label: "Ciutadania",
+    invites: 3234, // correus enviats per respondre l'enquesta
     profileFrom: 17,
     headline: { q: "3", item: "satisfacció general", label: "Satisfacció general amb les activitats" },
     sections: { "1": "Participació", "3": "Valoració de les activitats", "6": "Impacte i aprenentatges", "11": "Projecte de les mitgeres", "15": "Accessibilitat", "17": "Perfil de les persones participants" },
@@ -417,7 +420,8 @@ function renderSurvey(cfg, table) {
   const days = perDay(times);
   const dmax = Math.max(1, ...days.map(d => d[1]));
   let kpis = card("Respostes", times.length ? "en directe" : "", "", `
-    <div class="big">${total}<small>respostes</small></div>
+    <div class="big">${total}<small>${cfg.invites ? `de ${cfg.invites.toLocaleString("ca-ES")} correus enviats` : "respostes"}</small></div>
+    ${cfg.invites ? `<div class="rate"><div class="rt" data-tip="${esc(`<b>Taxa de resposta</b>${total} respostes de ${cfg.invites.toLocaleString("ca-ES")} correus enviats`)}"><div class="f" style="width:${Math.min(100, Math.max(0.6, 100 * total / cfg.invites))}%"></div></div><span><b>${(100 * total / cfg.invites).toLocaleString("ca-ES", { maximumFractionDigits: 1 })}%</b> taxa de resposta</span></div>` : ""}
     ${days.length ? `<div class="vlines">${days.map(([d, n], i) => `<div class="c" data-tip="${esc(`<b>${d}</b>${n} respostes`)}"><div class="l ${i === days.length - 1 ? "acc" : ""}" style="height:${Math.max(4, 52 * n / dmax)}px"></div><span>${esc(d)}</span></div>`).join("")}</div>` : ""}
     <div class="kpi-foot">${times.length ? "Última: " + esc(times[0].toLocaleString("ca-ES", { dateStyle: "medium", timeStyle: "short" })) : "Encara no n'hi ha"}</div>`, "w4");
 
