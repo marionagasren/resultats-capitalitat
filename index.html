@@ -6,108 +6,133 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <title>Resultats de les enquestes · Capital Mundial de l'Arquitectura</title>
 <style>
+  /* VOICE: sobri i funcional, com una pàgina de repositori.
+     IDEA: el tauler es comporta com una pàgina de GitHub: capçalera amb ruta, pestanyes subratllades, caixes amb vora.
+     PICTURE: les barres de valoració, en el blau d'enllaç de GitHub.
+     COLOUR and TYPE: blanc, gris #f6f8fa, vores #d1d9e0, blau #0969da, accent taronja de pestanya #fd8c73; tipografia del sistema.
+     LAYOUT: caixa blava de xifres clau a dalt, després apartats amb títol i graella de dues columnes. */
   :root {
     color-scheme: light;
-    --page: #f6f6f4;
+    --page: #ffffff;
     --surface-1: #ffffff;
-    --border: #e4e4e0;
-    --grid: #ececea;
-    --track: #f0f0ee;
-    --text-primary: #191919;
-    --text-secondary: #666666;
-    --series-1: #257de0;
-    --series-1-soft: #cce3fd;
-    --series-2: #f47230;
-    --accent: #191919;
+    --subtle: #f6f8fa;
+    --border: #d1d9e0;
+    --border-muted: #d1d9e0b3;
+    --track: #eff2f5;
+    --text-primary: #1f2328;
+    --text-secondary: #59636e;
+    --link: #0969da;
+    --series-1: #0969da;
+    --series-1-soft: #b6e3ff;
+    --accent-box: #ddf4ff;
+    --accent-box-border: #b6e3ff;
+    --tab-underline: #fd8c73;
+    --counter: #818b981f;
+    --btn: #f6f8fa;
+    --btn-hover: #eff2f5;
+    --danger: #d1242f;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:where(:not([data-theme="light"])) {
       color-scheme: dark;
-      --page: #111111;
-      --surface-1: #191919;
-      --border: #2e2e2e;
-      --grid: #2a2a2a;
-      --track: #242424;
-      --text-primary: #efefef;
-      --text-secondary: #9c9c9c;
-      --series-1: #338ced;
-      --series-1-soft: #1757ac;
-      --series-2: #e76624;
-      --accent: #efefef;
+      --page: #0d1117; --surface-1: #0d1117; --subtle: #151b23; --border: #3d444d; --border-muted: #3d444db3;
+      --track: #212830; --text-primary: #f0f6fc; --text-secondary: #9198a1; --link: #4493f8;
+      --series-1: #4493f8; --series-1-soft: #1f6feb66; --accent-box: #388bfd1a; --accent-box-border: #388bfd66;
+      --tab-underline: #f78166; --counter: #656c7633; --btn: #212830; --btn-hover: #262c36; --danger: #f85149;
     }
   }
-  * { box-sizing: border-box; }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d1117; --surface-1: #0d1117; --subtle: #151b23; --border: #3d444d; --border-muted: #3d444db3;
+    --track: #212830; --text-primary: #f0f6fc; --text-secondary: #9198a1; --link: #4493f8;
+    --series-1: #4493f8; --series-1-soft: #1f6feb66; --accent-box: #388bfd1a; --accent-box-border: #388bfd66;
+    --tab-underline: #f78166; --counter: #656c7633; --btn: #212830; --btn-hover: #262c36; --danger: #f85149;
+  }
+  * { box-sizing: border-box; min-width: 0; }
   body {
-    margin: 0; background: var(--page); color: var(--text-primary);
-    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    margin: 0; background: var(--page); color: var(--text-primary); overflow-x: clip;
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
   }
-  header {
-    background: var(--surface-1); border-bottom: 1px solid var(--border);
-    position: sticky; top: 0; z-index: 10;
+  header { background: var(--subtle); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0 8px; flex-wrap: wrap; }
+  .crumb { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+  .crumb .logo { width: 32px; height: 32px; flex: none; }
+  .crumb .owner { padding: 3px 8px; border-radius: 6px; color: var(--text-primary); }
+  .crumb .sep { color: var(--text-secondary); }
+  .crumb .repo { font-weight: 600; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+  @media (max-width: 600px) { .wrap { padding: 0 16px; } }
+  .actions { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); flex-wrap: wrap; }
+  .btn, button.refresh {
+    font: inherit; font-size: 14px; font-weight: 500; padding: 5px 12px; min-height: 32px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--btn); color: var(--text-primary); display: inline-flex; align-items: center; gap: 6px;
   }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-  .head-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; flex-wrap: wrap; }
-  h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
-  .sub { color: var(--text-secondary); font-size: 13px; }
-  .actions { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text-secondary); }
-  button.refresh {
-    font: inherit; font-size: 13px; padding: 7px 14px; border-radius: 8px; cursor: pointer;
-    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
-  }
-  button.refresh:hover { border-color: var(--text-secondary); }
-  nav.tabs { display: flex; gap: 4px; margin-top: 14px; }
+  .btn:hover, button.refresh:hover { background: var(--btn-hover); }
+  .btn:focus-visible, nav.tabs button:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+  .toggle { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; min-height: 32px; background: var(--btn); color: var(--text-primary); font-size: 13px; }
+  nav.tabs { display: flex; gap: 4px; overflow-x: auto; }
   nav.tabs button {
-    font: inherit; font-weight: 600; background: none; border: none; cursor: pointer;
-    padding: 10px 16px; color: var(--text-secondary); border-bottom: 3px solid transparent;
+    font: inherit; font-size: 14px; background: none; border: none; cursor: pointer; color: var(--text-primary);
+    padding: 8px 4px 12px; border-bottom: 2px solid transparent; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
   }
-  nav.tabs button .count {
-    font-weight: 500; font-size: 12px; margin-left: 6px; padding: 1px 8px; border-radius: 10px;
-    background: var(--track); color: var(--text-secondary);
+  nav.tabs button svg { fill: var(--text-secondary); }
+  nav.tabs button:hover span.lbl { background: var(--btn-hover); }
+  nav.tabs button span.lbl { padding: 4px 6px; border-radius: 6px; }
+  nav.tabs button .count, .counter {
+    font-size: 12px; font-weight: 500; padding: 0 6px; line-height: 18px; border-radius: 2em; background: var(--counter); color: var(--text-primary); margin-left: 4px;
   }
-  nav.tabs button.active { color: var(--text-primary); border-bottom-color: var(--accent); }
-  main { padding: 24px 0 60px; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 28px; }
-  .kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
-  .kpi .label { font-size: 13px; color: var(--text-secondary); }
-  .kpi .value { font-size: 30px; font-weight: 650; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
-  .kpi .value small { font-size: 15px; font-weight: 500; color: var(--text-secondary); }
-  .kpi .note { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
-  h2.section {
-    font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary);
-    margin: 34px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
-  }
+  nav.tabs button.active { font-weight: 600; border-bottom-color: var(--tab-underline); }
+  main.wrap { padding-top: 32px; padding-bottom: 60px; }
+  @media (max-width: 600px) { header { position: static; } .crumb { font-size: 15px; } }
+  .title-row { display: flex; align-items: center; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid var(--border-muted); margin-bottom: 24px; flex-wrap: wrap; }
+  .title-row h1 { font-size: 20px; font-weight: 600; margin: 0; }
+  .label-pill { font-size: 12px; font-weight: 500; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 2em; padding: 0 7px; line-height: 18px; }
+  .sub { color: var(--text-secondary); font-size: 12px; }
+  /* Caixa blava tipus «Quick setup» amb les xifres clau */
+  .kpis { background: var(--accent-box); border: 1px solid var(--accent-box-border); border-radius: 6px; padding: 24px 28px; margin-bottom: 8px; }
+  .kpis h2 { font-size: 20px; font-weight: 400; margin: 0 0 16px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 12px 16px; }
+  .kpi .label { font-size: 12px; color: var(--text-secondary); }
+  .kpi .value { font-size: clamp(24px, 3vw, 32px); font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi .value small { font-size: 14px; font-weight: 400; color: var(--text-secondary); }
+  .kpi .note { font-size: 12px; color: var(--text-secondary); }
+  h2.section { font-size: 20px; font-weight: 400; margin: 32px 0 12px; }
+  h2.section::before { content: "…"; color: var(--text-secondary); margin-right: 2px; }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
-  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; min-width: 0; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 24px 28px; }
+  @media (max-width: 600px) { .card, .kpis { padding: 16px; } }
   .card.wide { grid-column: 1 / -1; }
-  .card h3 { font-size: 15px; margin: 0 0 4px; font-weight: 620; }
-  .card .meta { font-size: 12px; color: var(--text-secondary); margin-bottom: 14px; }
-  .empty { color: var(--text-secondary); font-size: 13px; font-style: italic; }
+  .card .qicon { width: 40px; height: 40px; border-radius: 6px; background: var(--subtle); display: grid; place-items: center; margin-bottom: 12px; }
+  .card .qicon svg { fill: var(--text-secondary); }
+  .card h3 { font-size: 16px; margin: 0 0 4px; font-weight: 600; }
+  .card .meta { font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; }
+  .empty { color: var(--text-secondary); font-size: 14px; }
 
-  /* Bars */
   .bars { display: grid; grid-template-columns: minmax(120px, 38%) 1fr auto; gap: 8px 12px; align-items: center; }
   .bars.scale { grid-template-columns: minmax(160px, 44%) 1fr auto; }
+  @media (max-width: 520px) { .bars, .bars.scale { grid-template-columns: minmax(0, 1fr) auto; } .bar-label { grid-column: 1 / -1; margin-top: 4px; } .tick-row { display: none; } }
   .bar-label { font-size: 13px; line-height: 1.3; }
-  .bar-track { position: relative; height: 18px; cursor: default; }
+  .bar-track { position: relative; height: 16px; cursor: default; }
   .bar-track .bg { position: absolute; inset: 0; background: var(--track); border-radius: 4px; }
   .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--series-1); border-radius: 4px; min-width: 2px; }
-  .bar-track:hover .bar-fill { filter: brightness(1.1); }
+  .bar-track:hover .bar-fill { filter: brightness(1.12); }
   .bar-val { font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
   .bar-val .pct { color: var(--text-secondary); margin-left: 6px; }
-  .ticks { display: contents; }
   .tick-row { grid-column: 2; position: relative; height: 14px; font-size: 11px; color: var(--text-secondary); }
   .tick-row span { position: absolute; transform: translateX(-50%); }
   .gridline { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--surface-1); opacity: .9; }
 
-  /* Text answers */
-  details.texts summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
-  ul.answers { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
-  ul.answers li { padding: 9px 12px; border-left: 3px solid var(--series-1-soft); background: var(--track); border-radius: 0 6px 6px 0; margin-bottom: 6px; font-size: 14px; }
+  ul.answers { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; }
+  ul.answers li { padding: 8px 16px; border-top: 1px solid var(--border-muted); font-size: 14px; }
+  ul.answers li:first-child { border-top: 0; }
+  ul.answers li:nth-child(odd) { background: var(--subtle); }
 
   #tooltip {
     position: fixed; pointer-events: none; z-index: 100; display: none;
     background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
-    box-shadow: 0 4px 16px rgba(0,0,0,.14); border-radius: 8px; padding: 9px 12px; font-size: 12.5px; max-width: 300px;
+    box-shadow: 0 8px 24px rgba(37,41,46,.2); border-radius: 6px; padding: 8px 12px; font-size: 12px; max-width: 300px;
   }
   #tooltip b { display: block; margin-bottom: 4px; font-size: 13px; }
   #tooltip .dist { display: flex; gap: 2px; align-items: flex-end; height: 40px; margin-top: 6px; }
@@ -115,8 +140,10 @@
   #tooltip .dist-l { display: flex; gap: 2px; font-size: 10px; color: var(--text-secondary); }
   #tooltip .dist-l span { width: 14px; text-align: center; }
   .status { padding: 60px 0; text-align: center; color: var(--text-secondary); }
-  .status.error { color: #dc3c3d; }
-  .toggle { font-size: 12px; color: var(--text-secondary); display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .status.error { color: var(--danger); }
+  footer { border-top: 1px solid var(--border-muted); padding: 24px 0 40px; color: var(--text-secondary); font-size: 12px; }
+  footer a { color: var(--link); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
 </style>
 <script>
   // Mostra qualsevol error a la pàgina (per poder-lo diagnosticar).
@@ -142,21 +169,22 @@
 <body>
 <header>
   <div class="wrap">
-    <div class="head-top">
-      <div>
-        <h1>Valoració de la Capitalitat · Resultats de les enquestes</h1>
-        <div class="sub">Capital Mundial de l'Arquitectura · dades en directe des del full de respostes</div>
+    <div class="topbar">
+      <div class="crumb">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="14" width="8" height="16" rx="1.5" fill="var(--text-primary)"/><rect x="12" y="6" width="8" height="24" rx="1.5" fill="var(--text-primary)"/><rect x="22" y="2" width="8" height="28" rx="1.5" fill="var(--series-1)"/></svg>
+        <span class="owner">Capitalitat</span><span class="sep">/</span><span class="repo">resultats-enquestes</span>
       </div>
       <div class="actions">
         <span id="updated">Carregant…</span>
-        <label class="toggle"><input type="checkbox" id="auto" checked> Auto (5 min)</label>
-        <button class="refresh" id="refresh">↻ Actualitza</button>
+        <label class="toggle"><input type="checkbox" id="auto" checked> Auto · 5 min</label>
+        <button class="refresh" id="refresh"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z"/></svg>Actualitza</button>
       </div>
     </div>
     <nav class="tabs" id="tabs"></nav>
   </div>
 </header>
 <main class="wrap" id="main"><div class="status">Carregant respostes…</div></main>
+<footer><div class="wrap">Valoració de la Capitalitat · Capital Mundial de l'Arquitectura · Dades en directe del full de respostes de les enquestes.</div></footer>
 <div id="tooltip"></div>
 
 <script>
@@ -197,6 +225,14 @@ const ORDINAL_HINTS = [
   /^menys de 18|^menys/i, /^de 18 a 29|^de 16|^de 18/i, /^de 30 a 65/i, /^més de 65/i,
 ];
 const DONT_KNOW = /^no ho s[ée]/i;
+
+const ICONS = {
+  Ciutadania: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.5a3.5 3.5 0 1 1 5.898 2.549 5.508 5.508 0 0 1 3.034 4.084.75.75 0 1 1-1.482.235 4 4 0 0 0-7.9 0 .75.75 0 0 1-1.482-.236A5.507 5.507 0 0 1 3.102 8.05 3.493 3.493 0 0 1 2 5.5ZM11 4a3.001 3.001 0 0 1 2.22 5.018 5.01 5.01 0 0 1 2.56 3.012.749.749 0 0 1-.885.954.752.752 0 0 1-.549-.514 3.507 3.507 0 0 0-2.522-2.372.75.75 0 0 1-.574-.73v-.352a.75.75 0 0 1 .416-.672A1.5 1.5 0 0 0 11 5.5.75.75 0 0 1 11 4Zm-5.5-.5a2 2 0 1 0-.001 3.999A2 2 0 0 0 5.5 3.5Z"/></svg>',
+  Voluntariat: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m8 14.25.345.666a.75.75 0 0 1-.69 0l-.008-.004-.018-.01a7.152 7.152 0 0 1-.31-.17 22.055 22.055 0 0 1-3.434-2.414C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.045 5.231-3.885 6.818a22.066 22.066 0 0 1-3.744 2.584l-.018.01-.006.003h-.002ZM4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.58 20.58 0 0 0 8 13.393a20.58 20.58 0 0 0 3.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 0 1-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5Z"/></svg>',
+  Mediacio: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 1h8.5c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 10.25 10H7.061l-2.574 2.573A1.458 1.458 0 0 1 2 11.543V10h-.25A1.75 1.75 0 0 1 0 8.25v-5.5C0 1.784.784 1 1.75 1ZM1.5 2.75v5.5c0 .138.112.25.25.25h1a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h3.5a.25.25 0 0 0 .25-.25v-5.5a.25.25 0 0 0-.25-.25h-8.5a.25.25 0 0 0-.25.25Zm13 2a.25.25 0 0 0-.25-.25h-.5a.75.75 0 0 1 0-1.5h.5c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 14.25 12H14v1.543a1.458 1.458 0 0 1-2.487 1.03L9.22 12.28a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215l2.22 2.22v-2.19a.75.75 0 0 1 .75-.75h1a.25.25 0 0 0 .25-.25Z"/></svg>',
+  chart: '<svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 1.75V13.5h13.75a.75.75 0 0 1 0 1.5H.75a.75.75 0 0 1-.75-.75V1.75a.75.75 0 0 1 1.5 0Zm14.28 2.53-5.25 5.25a.75.75 0 0 1-1.06 0L7 7.06 4.28 9.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.25-3.25a.75.75 0 0 1 1.06 0L10 7.94l4.72-4.72a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042Z"/></svg>',
+  text: '<svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2.75C1 1.784 1.784 1 2.75 1h10.5c.966 0 1.75.784 1.75 1.75v7.5A1.75 1.75 0 0 1 13.25 12H9.06l-2.573 2.573A1.458 1.458 0 0 1 4 13.543V12H2.75A1.75 1.75 0 0 1 1 10.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h4.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg>',
+};
 
 // ───────────────────────── Utilitats ─────────────────────────
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -320,12 +356,12 @@ function renderScaleGroup(title, items, total) {
 function renderText(q, values, total) {
   const ans = values.filter(v => !isBlank(v)).map(v => String(v).trim());
   const meta = `${ans.length} de ${total} persones han respost`;
-  if (!ans.length) return card(q.title, meta, `<div class="empty">Encara no hi ha respostes.</div>`);
-  return card(q.title, meta, `<ul class="answers">${ans.map(a => `<li>${esc(a)}</li>`).join("")}</ul>`);
+  if (!ans.length) return card(q.title, meta, `<div class="empty">Encara no hi ha respostes.</div>`, false, "text");
+  return card(q.title, meta, `<ul class="answers">${ans.map(a => `<li>${esc(a)}</li>`).join("")}</ul>`, false, "text");
 }
 
-function card(title, meta, body, wide) {
-  return `<div class="card${wide ? " wide" : ""}"><h3>${esc(title)}</h3><div class="meta">${meta}</div>${body}</div>`;
+function card(title, meta, body, wide, icon) {
+  return `<div class="card${wide ? " wide" : ""}"><div class="qicon">${ICONS[icon || "chart"]}</div><h3>${esc(title)}</h3><div class="meta">${meta}</div>${body}</div>`;
 }
 
 function renderSurvey(cfg, table) {
@@ -373,7 +409,8 @@ function renderSurvey(cfg, table) {
     }
   }
 
-  let html = `<div class="kpis">${kpis}</div>`;
+  let html = `<div class="title-row">${ICONS[cfg.key]}<h1>${esc(cfg.label)}</h1><span class="label-pill">Enquesta</span><span class="sub">${cols.length} columnes · ${groups.length} preguntes</span></div>
+    <div class="kpis"><h2>Resum — ${esc(cfg.label.toLowerCase())}</h2><div class="kpi-row">${kpis}</div></div>`;
   if (!total) html += `<div class="card wide"><div class="empty">Aquesta enquesta encara no té respostes. Les gràfiques apareixeran automàticament quan n'arribin.</div></div>`;
 
   let open = false;
@@ -407,7 +444,7 @@ let rendered = {};
 
 function drawTabs() {
   document.getElementById("tabs").innerHTML = SURVEYS.map(s =>
-    `<button data-key="${s.key}" class="${s.key === current ? "active" : ""}">${s.label}<span class="count">${rendered[s.key] ? rendered[s.key].total : "…"}</span></button>`).join("");
+    `<button data-key="${s.key}" class="${s.key === current ? "active" : ""}">${ICONS[s.key]}<span class="lbl">${s.label}</span><span class="count">${rendered[s.key] ? rendered[s.key].total : "…"}</span></button>`).join("");
 }
 document.getElementById("tabs").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
