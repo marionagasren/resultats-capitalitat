@@ -115,17 +115,16 @@
   .rv em { font-style: normal; color: var(--muted); margin-left: 6px; }
 
   /* Valoracions 0–10: regle tipus termòstat */
-  .scale-item { display: grid; grid-template-columns: minmax(150px, 34%) minmax(0, 1fr) 76px; gap: 18px; align-items: center; padding: 10px 0; border-top: 1px solid var(--hair); }
+  .scale-item { display: grid; grid-template-columns: minmax(150px, 34%) minmax(0, 1fr) 96px; gap: 18px; align-items: center; padding: 12px 0; border-top: 1px solid var(--hair); }
   .scale-item:first-of-type { border-top: 0; }
-  .ruler { display: flex; align-items: flex-end; justify-content: space-between; height: 34px; cursor: default; position: relative; }
-  .ruler i { width: 2px; height: 24px; background: var(--tick); border-radius: 2px; }
-  .ruler i.on { background: var(--accent); }
-  .ruler i.major { height: 34px; }
-  .ruler b { position: absolute; bottom: -16px; font-size: 9px; font-weight: 500; color: var(--accent-ink); transform: translateX(-50%); }
+  .mbar { position: relative; height: 12px; border-radius: 999px; background: var(--tick); cursor: default; }
+  .mbar .f { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--accent); }
+  .mbar .g { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--card); }
+  .mbar:hover .f { background: var(--accent-ink); }
   .sv { font-size: 30px; font-weight: 300; letter-spacing: -0.03em; text-align: right; line-height: 1; font-variant-numeric: tabular-nums; }
   .sv small { display: block; font-size: 10.5px; letter-spacing: 0; color: var(--muted); margin-top: 4px; }
-  .scale-axis { display: grid; grid-template-columns: minmax(150px, 34%) minmax(0, 1fr) 76px; gap: 18px; font-size: 10px; color: var(--muted); margin-top: 8px; }
-  .scale-axis div { display: flex; justify-content: space-between; }
+  .scale-axis { display: grid; grid-template-columns: minmax(150px, 34%) minmax(0, 1fr) 96px; gap: 18px; font-size: 10px; color: var(--muted); margin-top: 8px; }
+  .scale-axis div { position: relative; height: 14px; } .scale-axis div span { position: absolute; transform: translateX(-50%); } .scale-axis div span:first-child { transform: none; } .scale-axis div span:last-child { transform: translateX(-100%); }
 
   /* Respostes obertes (com la llista d'avisos) */
   ul.answers { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow: auto; }
@@ -159,8 +158,8 @@
   }
   @media (max-width: 560px) {
     .rows { grid-template-columns: minmax(0, 1fr) auto; } .rl { grid-column: 1 / -1; margin-bottom: -6px; }
-    .scale-item, .scale-axis { grid-template-columns: minmax(0, 1fr) 64px; } .scale-item .lab { grid-column: 1 / -1; margin-bottom: -8px; }
-    .scale-axis > span { display: none; } .ruler i:nth-child(odd):not(.major) { display: none; }
+    .scale-item, .scale-axis { grid-template-columns: minmax(0, 1fr) 84px; } .scale-item .lab { grid-column: 1 / -1; margin-bottom: -8px; }
+    .scale-axis > span { display: none; }
   }
 </style>
 </head>
@@ -322,26 +321,21 @@ function renderCounts(title, values, multi, total) {
   }).join("")}</div>`, wide);
 }
 
-function ruler(mean) {
-  const N = 40; let out = "";
-  for (let i = 0; i <= N; i++) {
-    const v = i / N * 10;
-    out += `<i class="${mean !== null && v <= mean + 1e-9 ? "on" : ""} ${i % 4 === 0 ? "major" : ""}"></i>`;
-  }
-  return out;
+function meanBar(mean) {
+  return `${mean !== null ? `<div class="f" style="width:${mean * 10}%"></div>` : ""}${[2,4,6,8].map(g => `<div class="g" style="left:${g * 10}%"></div>`).join("")}`;
 }
 
 function renderScaleGroup(title, items, total, cls = "w12") {
   const stats = items.map(it => ({ label: it.label, ...scaleStats(it.values) }));
   const nMax = Math.max(0, ...stats.map(s => s.answered));
-  const meta = `Mitjana sobre 10 · ${nMax} de ${total} respostes · passa el ratolí per veure la distribució`;
+  const meta = `La barra arriba fins a la nota mitjana (escala de 0 a 10) · ${nMax} de ${total} respostes · passa el ratolí per veure totes les notes`;
   if (!stats.some(s => s.n)) return card(title, "0 – 10", meta, `<div class="empty">Encara no hi ha valoracions.</div>`, cls);
   const body = stats.map(s => {
     const t = `<b>${esc(s.label)}</b>Mitjana ${s.mean !== null ? fmt1(s.mean) : "–"} · ${s.n} valoracions${s.dk ? ` · ${s.dk} «No ho sé»` : ""}${distHtml(s.dist)}`;
     return `<div class="scale-item"><div class="rl lab">${esc(s.label)}</div>
-      <div class="ruler" data-tip="${esc(t)}">${ruler(s.mean)}</div>
-      <div class="sv">${s.mean !== null ? fmt1(s.mean) : "–"}<small>n=${s.n}${s.dk ? ` · ${s.dk} NS` : ""}</small></div></div>`;
-  }).join("") + `<div class="scale-axis"><span></span><div>${[0,2,4,6,8,10].map(n => `<span>${n}</span>`).join("")}</div><span></span></div>`;
+      <div class="mbar" data-tip="${esc(t)}">${meanBar(s.mean)}</div>
+      <div class="sv">${s.mean !== null ? fmt1(s.mean) : "–"}<small>${s.n ? `${Math.round(100 * s.dist.slice(7).reduce((a, b) => a + b, 0) / s.n)}% notes ≥ 7` : ""}</small></div></div>`;
+  }).join("") + `<div class="scale-axis"><span></span><div>${[0,2,4,6,8,10].map(n => `<span style="left:${n * 10}%">${n}</span>`).join("")}</div><span></span></div>`;
   return card(title, "0 – 10", meta, body, cls);
 }
 
