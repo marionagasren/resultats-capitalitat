@@ -98,13 +98,15 @@
   /* KPI */
   .big { font-size: clamp(44px, 5vw, 60px); font-weight: 300; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; margin-top: 18px; display: flex; align-items: flex-start; gap: 4px; }
   .big small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-top: 6px; }
+  .src { display: block; font-size: 11px; line-height: 1.35; color: var(--muted); margin-top: 2px; }
+  .card .meta:has(.src) { margin-bottom: 0; }
   .kpi-foot { font-size: 12px; color: var(--muted); margin-top: 10px; }
   .badge { font-size: 10px; font-weight: 600; border-radius: 999px; padding: 2px 7px; }
   .badge.good { color: var(--good); background: var(--good-bg); } .badge.bad { color: var(--bad); background: var(--bad-bg); }
   .sun::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: -55%; height: 95%; border-radius: 50%;
     background: radial-gradient(circle at 50% 30%, var(--sun-1), var(--sun-2) 70%); z-index: 0; }
   .sun > * { position: relative; z-index: 1; }
-  .sun .kpi-foot { margin-top: 70px; }
+  .sun .kpi-foot { margin-top: 52px; }
   .vlines { display: flex; align-items: flex-end; gap: 4px; height: 70px; margin-top: 18px; }
   .vlines .c { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
   .vlines .l { width: 2px; background: var(--ink); border-radius: 2px; min-height: 2px; }
@@ -648,7 +650,8 @@ function renderSurveyView(m, data) {
     const c = itemCol(m, cfg.headline.q, /satisfacció general/i);
     if (c !== null) {
       const s = scaleStats(data.map(r => r[c]));
-      kpis += card(cfg.headline.label, "0 – 10", "", `<div class="big">${s.mean !== null ? fmt1(s.mean) : "–"}<small>/ 10</small></div>
+      const hc = m.g(cfg.headline.q).cols.find(x => x.i === c);
+      kpis += card(cfg.headline.label, "0 – 10", `<span class="src">Pregunta ${esc(cfg.headline.q)} · ítem «${esc(hc.item)}»</span>`, `<div class="big">${s.mean !== null ? fmt1(s.mean) : "–"}<small>/ 10</small></div>
         <div class="kpi-foot">${s.n} valoracions${s.mean !== null ? ` · ${s.mean >= 7 ? "valoració alta" : s.mean >= 5 ? "valoració mitjana" : "valoració baixa"}` : ""}</div>`, "w4 sun");
     }
   }
@@ -656,7 +659,9 @@ function renderSurveyView(m, data) {
   groups.filter(g => g.cols.some(c => c.item)).forEach(g => g.cols.forEach(c => data.forEach(r => allScale.push(r[c.i]))));
   if (allScale.length || groups.some(g => g.cols.some(c => c.item))) {
     const s = scaleStats(allScale), mx = Math.max(1, ...s.dist);
-    kpis += card("Totes les valoracions 0–10", `${s.n}`, "", `<div class="big">${s.mean !== null ? fmt1(s.mean) : "–"}<small>mitjana</small></div>
+    const qs = groups.filter(g => g.cols.some(c => c.item)).map(g => `${g.num} (${g.cols.filter(c => c.item).length} ítems)`);
+    const qtxt = qs.length > 1 ? qs.slice(0, -1).join(", ") + " i " + qs[qs.length - 1] : qs[0];
+    kpis += card("Totes les valoracions 0–10", `${s.n}`, `<span class="src">Mitjana de totes les notes de les preguntes ${esc(qtxt)}. No hi compten els «No ho sé».</span>`, `<div class="big">${s.mean !== null ? fmt1(s.mean) : "–"}<small>mitjana</small></div>
       <div class="vlines">${s.dist.map((n, i) => `<div class="c" data-tip="${esc(`<b>Nota ${i}</b>${n} puntuacions`)}"><div class="l ${i >= 7 ? "acc" : ""}" style="height:${n ? Math.max(4, 52 * n / mx) : 2}px"></div><span>${i}</span></div>`).join("")}</div>`, "w4");
   }
   if (cfg.extraKpi) {
