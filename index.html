@@ -322,6 +322,21 @@
   .dl i { width: 10px; height: 10px; border-radius: 3px; }
   .dl b { font-weight: 600; font-variant-numeric: tabular-nums; }
   .dl em { font-style: normal; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
+  /* Columnes */
+  .vchart { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(10px, 2.4vw, 28px); margin-top: 22px; align-items: start; }
+  .vcol { display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: default; }
+  .vtrack { position: relative; width: min(64px, 100%); height: 250px; border-radius: 999px; background: var(--card-2); box-shadow: inset 0 0 0 1px var(--hair); overflow: visible; }
+  .vfill { position: absolute; left: 0; right: 0; bottom: 0; height: var(--h); border-radius: 999px; transform-origin: bottom;
+    background: linear-gradient(to top, var(--accent-soft), var(--accent)); animation: vgrow 1.1s cubic-bezier(.2,.7,.2,1) var(--d) both; }
+  .vcol.top .vfill { background: linear-gradient(to top, var(--accent), var(--accent-ink)); box-shadow: 0 10px 24px -10px var(--accent); }
+  .vcol:hover .vfill { filter: brightness(1.04) saturate(1.1); }
+  .vval { position: absolute; left: 50%; bottom: calc(var(--h) + 8px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; line-height: 1.1; white-space: nowrap; animation: dfade .5s calc(var(--d) + .7s) both; }
+  .vval b { font-size: 20px; font-weight: 300; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .vval span { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .vlab { font-size: 12.5px; line-height: 1.3; text-align: center; color: var(--ink); text-wrap: balance; max-width: 150px; overflow-wrap: break-word; hyphens: auto; }
+  @keyframes vgrow { from { transform: scaleY(0); } }
+  @media (prefers-reduced-motion: reduce) { .vfill, .vval { animation: none; } }
+  @media (max-width: 700px) { .vchart { grid-template-columns: repeat(min(var(--n), 3), minmax(0, 1fr)); gap: 22px 12px; } .vtrack { height: 170px; width: min(52px, 100%); } .vval b { font-size: 16px; } .vlab { font-size: 11px; } }
   /* Comparativa */
   .cmp3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
   .cmp3 h4 { font-size: 12px; font-weight: 600; margin: 0 0 10px; } .cmp3 h4 span { font-weight: 400; color: var(--muted); margin-left: 4px; }
@@ -671,6 +686,23 @@ function renderCounts(title, values, multi, total) {
   return card(title, multi ? "Múltiple" : `n = ${respondents}`, meta, countRowsHtml(rows, respondents), rows.length > 9 ? "w12" : "");
 }
 
+// Gràfic de columnes per a preguntes destacades
+const COLQ = { Ciutadania: ["1"] };
+function renderColumns(title, values, total) {
+  const { rows, respondents } = countValues(values, true);
+  const meta = `${respondents} de ${total} respostes · el % és sobre les persones que responen`;
+  if (!rows.length) return card(title, "Múltiple", meta, `<div class="empty">Sense respostes${total ? " amb aquests filtres" : ""}.</div>`, "w12");
+  const max = Math.max(1, ...rows.map(r => r.n));
+  const cols = rows.map((r, i) => {
+    const h = Math.max(3, 76 * r.n / max);
+    const tip = esc(`<b>${r.label}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, respondents)}`);
+    return `<div class="vcol${i === 0 ? " top" : ""}" style="--h:${h.toFixed(1)}%;--d:${(i * 0.08).toFixed(2)}s" data-tip="${tip}">
+      <div class="vtrack"><div class="vfill"></div><div class="vval"><b>${pct(r.n, respondents)}</b><span>${r.n}</span></div></div>
+      <div class="vlab">${esc(r.label)}</div></div>`;
+  }).join("");
+  return card(title, "Múltiple", meta, `<div class="vchart" style="--n:${rows.length}">${cols}</div>`, "w12");
+}
+
 // Preguntes de sí/no, gènere i edat: gràfic d'anell
 const DONUTQ = { Ciutadania: ["11", "14", "15", "17", "18", "22"], Voluntariat: ["12"], Mediacio: ["10", "12", "15", "16"] };
 const DONUT_ORDER = ["si", "no", "nocap", "dona", "home"];
@@ -968,6 +1000,7 @@ function renderSurveyView(m, data) {
     else if (MAPQ[cfg.key] === g.num) html += renderMap(title, values, total);
     else if ((WORLDQ[cfg.key] || []).includes(g.num)) html += renderWorld(title, values, total);
     else if ((CATQ[cfg.key] || []).includes(g.num)) html += renderCat(title, values, total);
+    else if ((COLQ[cfg.key] || []).includes(g.num)) html += renderColumns(title, values, total);
     else if (type !== "multi" && (DONUTQ[cfg.key] || []).includes(g.num)) html += renderDonutQ(title, values, total);
     else html += renderCounts(title, values, type === "multi", total);
   }
