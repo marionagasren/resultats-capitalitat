@@ -975,72 +975,7 @@ function renderSurveyView(m, data) {
   return { html, total };
 }
 
-// ───────────────────────── Vista de resum ─────────────────────────
-function renderResum() {
-  const list = SURVEYS.map(cfg => ({ cfg, m: models[cfg.key] })).filter(x => x.m).map(x => ({ ...x, data: x.m.data.filter(r => inPeriod(r[0])) }));
-  const totalAll = list.reduce((a, x) => a + x.data.length, 0);
-
-  let kpis = list.map(({ cfg, m, data }) => {
-    const sat = satisfactionOf(cfg, m, data);
-    const times = data.map(r => r[0]).filter(t => t instanceof Date).sort((a, b) => b - a);
-    const satTxt = !sat ? "" : sat.kind === "scale" ? (sat.s.mean !== null ? `${esc(cfg.headline.label)} <b>${fmt1(sat.s.mean)}</b> / ${sat.s.hi}` : "Encara sense valoracions")
-      : (sat.n ? `<b>${Math.round(100 * sat.yes / sat.n)}%</b> diu que li han agradat` : "Encara sense valoracions");
-    return `<section class="card w4 goto" data-goto="${cfg.key}" tabindex="0" role="link" aria-label="Obre ${esc(cfg.label)}">
-      <div class="card-h"><h3>${esc(cfg.label)}</h3><span class="chip">Obre →</span></div>
-      <div class="big">${data.length}<small>respostes</small></div>
-      <div class="kpi-foot">${satTxt}</div>
-      <div class="kpi-foot">${times.length ? "Última: " + esc(times[0].toLocaleString("ca-ES", { dateStyle: "medium", timeStyle: "short" })) : "Cap resposta en aquest període"}</div></section>`;
-  }).join("");
-
-  // Satisfacció comparada
-  const satRows = list.map(({ cfg, m, data }) => {
-    const sat = satisfactionOf(cfg, m, data);
-    if (!sat) return "";
-    if (sat.kind === "scale" && sat.s.hi !== 10) return `<div class="scale-item"><div class="rl lab">${esc(cfg.label)}</div><div class="note-row">Escala diferent (${sat.s.lo} a ${sat.s.hi}): ${esc(cfg.headline.label.toLowerCase())}, mitjana <b>${sat.s.mean !== null ? fmt1(sat.s.mean) : "–"}</b> / ${sat.s.hi}</div><div class="sv">${sat.s.mean !== null ? fmt1(sat.s.mean) : "–"}<small>/ ${sat.s.hi} · n=${sat.s.n}</small></div></div>`;
-    if (sat.kind === "scale") return `<div class="scale-item"><div class="rl lab">${esc(cfg.label)}</div><div class="mbar" data-tip="${esc(`<b>${cfg.label}</b>Mitjana ${sat.s.mean !== null ? fmt1(sat.s.mean) : "–"} · ${sat.s.n} valoracions${distHtml(sat.s.dist)}`)}">${meanBar(sat.s.mean)}</div><div class="sv">${sat.s.mean !== null ? fmt1(sat.s.mean) : "–"}<small>n=${sat.s.n}</small></div></div>`;
-    return `<div class="scale-item"><div class="rl lab">${esc(cfg.label)}</div><div class="note-row">Escala diferent (sí / no): <b>${sat.n ? Math.round(100 * sat.yes / sat.n) + "%" : "–"}</b> diu que li han agradat les activitats</div><div class="sv">${sat.n ? Math.round(100 * sat.yes / sat.n) : "–"}<small>% sí · n=${sat.n}</small></div></div>`;
-  }).join("");
-  const intRows = list.filter(x => INTEREST[x.cfg.key]).map(({ cfg, m, data }) => {
-    const c = itemCol(m, INTEREST[cfg.key].q, INTEREST[cfg.key].re); if (c === null) return "";
-    const s = scaleStats(data.map(r => r[c]));
-    return `<div class="scale-item"><div class="rl lab">${esc(cfg.label)}</div><div class="mbar" data-tip="${esc(`<b>${cfg.label}</b>Mitjana ${s.mean !== null ? fmt1(s.mean) : "–"} · ${s.n} valoracions${distHtml(s.dist)}`)}">${meanBar(s.mean)}</div><div class="sv">${s.mean !== null ? fmt1(s.mean) : "–"}<small>n=${s.n}</small></div></div>`;
-  }).join("");
-  const axis = `<div class="scale-axis"><span></span><div>${[0, 2, 4, 6, 8, 10].map(n => `<span style="left:${n * 10}%">${n}</span>`).join("")}</div><span></span></div>`;
-
-  // Evolució: una franja per enquesta, amb el mateix eix de dates
-  const allTimes = list.flatMap(x => x.data.map(r => r[0]).filter(t => t instanceof Date).map(t => t.getTime()));
-  let evo = "";
-  if (allTimes.length) {
-    const b = buckets(allTimes);
-    evo = card("Respostes al llarg del temps", "per " + b.unit, `${esc(periodText())} · cada franja té la seva pròpia escala`,
-      `<div class="evo">${list.map(({ cfg, data }) => {
-        const counts = b.list.map(() => 0);
-        data.forEach(r => { if (r[0] instanceof Date) counts[bucketOf(r[0], b)]++; });
-        return `<div class="esub">${esc(cfg.label)} · ${data.length} respostes</div>${barStrip(counts, b)}`;
-      }).join("")}${xLabels(b)}</div>`, "w12");
-  }
-
-  // Perfil comparat
-  const prof = COMPARE.map(dim => {
-    const cols = list.map(({ cfg, m, data }) => {
-      const gr = m.groups.find(g => parseInt(g.num) >= cfg.profileFrom && dim.re.test(g.title));
-      if (!gr) return `<div><h4>${esc(cfg.label)}</h4><div class="empty">No es pregunta.</div></div>`;
-      const { rows, respondents } = countValues(data.map(r => r[gr.cols[0].i]), false);
-      return `<div><h4>${esc(cfg.label)} <span>n=${respondents}</span></h4>${rows.length ? countRowsHtml(rows, respondents) : `<div class="empty">Sense respostes.</div>`}</div>`;
-    }).join("");
-    return card(`Perfil · ${dim.label}`, "Comparativa", "Cada enquesta fa la pregunta a la seva manera; els % són sobre les persones que responen a cada una", `<div class="cmp3">${cols}</div>`, "w12");
-  }).join("");
-
-  const html = `<div class="grid"><div class="kpis">${kpis}</div>
-    <div class="sec"><h2>Valoració</h2></div>
-    ${card("Satisfacció general", "0 – 10", "Ciutadania puntua de 0 a 10; Voluntariat valora de 1 a 5 si s'ha sentit part del projecte; Mediació respon sí o no", satRows + axis, "")}
-    ${card("Més interès per l'arquitectura", "0 – 10", "Fins a quin punt participar els ha fet tenir més interès per l'arquitectura (Voluntariat i Mediació no ho pregunten)", intRows + axis, "")}
-    <div class="sec"><h2>Participació</h2></div>
-    ${evo || card("Respostes al llarg del temps", "", "", `<div class="empty">Cap resposta en aquest període.</div>`, "w12")}
-    <div class="sec"><h2>Perfil de les persones participants</h2></div>
-    ${prof}</div>`;
-  return { html, total: totalAll };
-}
+// ───────────────────────── Càrrega de dades ─────────────────────────
 
 // Via 1: descarrega el full sencer en .xlsx — dades exactes (funciona des d'una web https).
 const EXPORT_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=xlsx`;
@@ -1096,13 +1031,12 @@ async function loadGviz() {
 
 
 // ───────────────────────── Navegació, filtres i càrrega ─────────────────────────
-const VIEWS = [{ key: "Resum", label: "Resum general" }, ...SURVEYS.map(s => ({ key: s.key, label: s.label }))];
+const VIEWS = SURVEYS.map(s => ({ key: s.key, label: s.label }));
 const VALID = VIEWS.map(v => v.key);
 let current = VALID.includes(location.hash.slice(1)) ? location.hash.slice(1) : "Ciutadania";
 let models = {}, mode = "xlsx", lastView = null, loaded = false;
 
 const NAVINFO = {
-  Resum: { d: "Les tres enquestes juntes", ic: '<path d="M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z"/>' },
   Ciutadania: { d: "Públic de les activitats", ic: '<circle cx="6" cy="5.5" r="2.2"/><path d="M2 13c.4-2.3 2-3.6 4-3.6s3.6 1.3 4 3.6"/><circle cx="11.3" cy="6" r="1.7"/><path d="M11 9.5c1.6.1 2.7 1.2 3 3"/>' },
   Voluntariat: { d: "Persones voluntàries", ic: '<path d="M8 13.5S2.5 10.4 2.5 6.4A2.9 2.9 0 0 1 8 5a2.9 2.9 0 0 1 5.5 1.4c0 4-5.5 7.1-5.5 7.1z"/>' },
   Mediacio: { d: "Activitats de mediació", ic: '<path d="M2.5 3.5h8v5.5H6L3.5 11V9h-1zM10.5 6h3v5.5h-1V13L10 11.5H7.5V9.5"/>' },
@@ -1114,8 +1048,7 @@ function drawTabs() {
       <span class="n">${esc(v.label)}</span><span class="cnt" title="Respostes">${count(v.key)}</span>
       <span class="d">${esc(NAVINFO[v.key].d)}</span></button>`;
   document.getElementById("tabs").innerHTML =
-    `<div class="navg"><div class="sgl">Visió general</div>${btn(VIEWS[0])}</div>
-     <div class="navg"><div class="sgl">Qüestionaris</div>${VIEWS.slice(1).map(btn).join("")}</div>`;
+    `<div class="navg"><div class="sgl">Qüestionaris</div>${VIEWS.map(btn).join("")}</div>`;
 }
 function activeFilterText() {
   const parts = [];
@@ -1165,8 +1098,7 @@ function drawStat() {
 function drawContent() {
   const content = document.getElementById("content"); if (!content) return;
   if (!loaded) return;
-  if (current === "Resum") lastView = renderResum();
-  else if (models[current]) lastView = renderSurveyView(models[current], filteredRows(models[current]));
+  if (models[current]) lastView = renderSurveyView(models[current], filteredRows(models[current]));
   else lastView = { html: `<div class="grid"><div class="status error">No s'ha trobat la pestanya d'aquesta enquesta al full.</div></div>`, total: 0 };
   content.innerHTML = lastView.html + `<footer>Dades en directe del full de respostes de les enquestes${mode === "gviz" ? " · via alternativa: Google pot ometre els «No ho sé» de les preguntes 0–10" : ""}. Mapa de districtes: Ajuntament de Barcelona (dades obertes).</footer>`;
   animateGauges();
