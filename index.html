@@ -122,6 +122,13 @@
   .gval small { font-size: 11px; color: var(--muted); margin-top: 4px; }
   .gside { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .gside .vlines { margin-top: 0; height: 60px; gap: 2px; }
+  @media (min-width: 1101px) {
+    .card.w3 .gwrap { flex-direction: column; gap: 12px; }
+    .card.w3 .gauge { width: 132px; } .card.w3 .gval b { font-size: 32px; }
+    .card.w3 .gside { width: 100%; flex-direction: row; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .card.w3 .gside .vlines { height: 40px; justify-content: center; gap: 9px; }
+    .card.w3 .gstat b { font-size: 17px; }
+  }
   .gstat { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; } .gstat b { color: var(--ink); font-weight: 500; font-size: 20px; font-weight: 300; }
   .gdot-l { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
   .gnote { font-size: 11px; color: var(--muted); }
@@ -391,11 +398,12 @@ const SURVEYS = [
   },
   {
     key: "Voluntariat", sheet: "Voluntariat", label: "Voluntariat",
-    profileFrom: 14,
-    headline: { q: "4", item: "satisfacció general", label: "Satisfacció general amb l'experiència" },
-    extraKpi: { q: "13", match: /^s[ií]/i, label: "Repetiria l'experiència" },
-    sections: { "1": "Participació", "4": "Satisfacció amb el voluntariat", "7": "Impacte i aprenentatges", "9": "Oportunitats", "13": "Continuïtat", "14": "Perfil de les persones voluntàries" },
-    types: { "1":"single","2":"multi","3":"single","5":"text","6":"text","9":"single","10":"multi","11":"multi","12":"text","13":"single","13a":"text","14":"single","15":"single","16":"single","16a":"single","17":"single","17a":"single","17b":"single","17c":"single" },
+    profileFrom: 99,
+    scales: { "4": [1, 5], "5": [1, 5], "6": [1, 5] },
+    headline: { q: "5", label: "Sentir-se part del projecte" },
+    extraKpi: { q: "12", match: /^s[ií]/i, label: "Vol continuar fent voluntariat" },
+    sections: { "1": "Motivació i participació", "4": "Valoració del programa", "7": "Experiència i aprenentatges", "12": "Continuïtat i Festa de Cloenda" },
+    types: { "1":"multi","2":"multi","3":"text","5":"scale","6":"scale","7":"text","8":"multi","9":"text","10":"text","11":"text","12":"single","13":"text","14":"text","15":"text" },
   },
   {
     key: "Mediacio", sheet: "Mediació", label: "Mediació",
@@ -411,7 +419,7 @@ const ORDINAL_HINTS = [
   /^1 activitat|^una/i, /^de 2 a 4/i, /^de 5 a 9/i, /^10 activitats/i,
   /^menys de 18|^menys/i, /^de 18 a 29|^de 16|^de 18/i, /^de 30 a 65/i, /^més de 65/i,
 ];
-const DONT_KNOW = /^no ho s[ée]/i;
+const DONT_KNOW = /^no ho (s[ée]|puc valorar)/i;
 
 
 
@@ -430,7 +438,7 @@ function parseHeader(h) {
   const im = rest.match(/\[([^\]]+)\]\s*$/);
   if (im) { item = im[1].trim(); rest = rest.slice(0, im.index).trim(); }
   // títol curt: primera frase de la pregunta (sense la instrucció "Valora cada aspecte…")
-  let title = rest.replace(/Valora cada aspecte.*$/i, "").replace(/Pots marcar més d.una resposta/i, "")
+  let title = rest.replace(/Valora cada aspecte.*$/i, "").replace(/Pots (marcar|seleccionar) més d.una resposta\.?/i, "").replace(/Marca una sola resposta per fila.*$/i, "")
                   .replace(/No cal que responguis.*$/i, "").trim();
   return { num, title, item, raw: clean };
 }
@@ -460,19 +468,21 @@ function countValues(values, multi) {
   return { rows, respondents };
 }
 
-function scaleStats(values) {
+const rangeOf = (cfg, q) => (cfg.scales && cfg.scales[q]) || [0, 10];
+function scaleStats(values, range = [0, 10]) {
+  const [lo, hi] = range;
   const nums = []; let dk = 0, answered = 0;
   for (const v of values) {
     if (isBlank(v)) continue;
     answered++;
     const n = typeof v === "number" ? v : Number(String(v).replace(",", "."));
-    if (Number.isFinite(n) && n >= 0 && n <= 10) nums.push(n);
+    if (Number.isFinite(n) && n >= lo && n <= hi) nums.push(n);
     else if (DONT_KNOW.test(String(v).trim())) dk++;
   }
-  const dist = Array(11).fill(0);
-  nums.forEach(n => dist[Math.round(n)]++);
+  const dist = Array(hi - lo + 1).fill(0);
+  nums.forEach(n => dist[Math.round(n) - lo]++);
   const mean = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
-  return { mean, n: nums.length, dk, answered, dist };
+  return { mean, n: nums.length, dk, answered, dist, lo, hi };
 }
 
 
@@ -489,10 +499,10 @@ function moveTip(e) {
 document.addEventListener("mouseover", e => { const t = e.target.closest("[data-tip]"); if (t) { tip.innerHTML = t.dataset.tip; tip.style.display = "block"; moveTip(e); } });
 document.addEventListener("mousemove", e => { if (tip.style.display === "block") moveTip(e); });
 document.addEventListener("mouseout", e => { if (e.target.closest("[data-tip]")) tip.style.display = "none"; });
-function distHtml(dist) {
+function distHtml(dist, lo = 0) {
   const max = Math.max(1, ...dist);
   return `<div class="dist">${dist.map(d => `<div style="height:${d ? Math.max(3, 40 * d / max) : 0}px"></div>`).join("")}</div>
-          <div class="dist-l">${dist.map((_, i) => `<span>${i}</span>`).join("")}</div>`;
+          <div class="dist-l">${dist.map((_, i) => `<span>${i + lo}</span>`).join("")}</div>`;
 }
 
 // ───────────────────────── Peces ─────────────────────────
@@ -500,22 +510,27 @@ function card(title, chip, meta, body, cls = "") {
   return `<section class="card ${cls}"><div class="card-h"><h3>${esc(title)}</h3>${chip ? `<span class="chip">${esc(chip)}</span>` : ""}</div>${meta ? `<div class="meta">${meta}</div>` : ""}${body}</section>`;
 }
 
-function meanBar(mean) {
-  return `${mean !== null ? `<div class="f" style="width:${mean * 10}%"></div>` : ""}${[2,4,6,8].map(g => `<div class="g" style="left:${g * 10}%"></div>`).join("")}`;
+const ticksOf = (lo, hi) => hi - lo <= 5 ? Array.from({ length: hi - lo + 1 }, (_, i) => lo + i) : [0, 2, 4, 6, 8, 10];
+const posOf = (v, lo, hi) => 100 * (v - lo) / (hi - lo);
+function meanBar(mean, lo = 0, hi = 10) {
+  return `${mean !== null ? `<div class="f" style="width:${posOf(mean, lo, hi)}%"></div>` : ""}${ticksOf(lo, hi).slice(1, -1).map(g => `<div class="g" style="left:${posOf(g, lo, hi)}%"></div>`).join("")}`;
 }
+const scaleAxis = (lo = 0, hi = 10) => `<div class="scale-axis"><span></span><div>${ticksOf(lo, hi).map(n => `<span style="left:${posOf(n, lo, hi)}%">${n}</span>`).join("")}</div><span></span></div>`;
+const highCut = hi => hi === 10 ? 7 : hi - 1;
 
-function renderScaleGroup(title, items, total, cls = "w12") {
-  const stats = items.map(it => ({ label: it.label, ...scaleStats(it.values) }));
+function renderScaleGroup(title, items, total, cls = "w12", range = [0, 10]) {
+  const [lo, hi] = range, chip = `${lo} – ${hi}`, cut = highCut(hi);
+  const stats = items.map(it => ({ label: it.label, ...scaleStats(it.values, range) }));
   const nMax = Math.max(0, ...stats.map(s => s.answered));
-  const meta = `La barra arriba fins a la nota mitjana (escala de 0 a 10) · ${nMax} de ${total} respostes<span class="noprint"> · passa el ratolí per veure totes les notes</span>`;
-  if (!stats.some(s => s.n)) return card(title, "0 – 10", meta, `<div class="empty">Encara no hi ha valoracions.</div>`, cls);
+  const meta = `La barra arriba fins a la nota mitjana (escala de ${lo} a ${hi}) · ${nMax} de ${total} respostes<span class="noprint"> · passa el ratolí per veure totes les notes</span>`;
+  if (!stats.some(s => s.n)) return card(title, chip, meta, `<div class="empty">Encara no hi ha valoracions.</div>`, cls);
   const body = stats.map(s => {
-    const t = `<b>${esc(s.label)}</b>Mitjana ${s.mean !== null ? fmt1(s.mean) : "–"} · ${s.n} valoracions${s.dk ? ` · ${s.dk} «No ho sé»` : ""}${distHtml(s.dist)}`;
+    const t = `<b>${esc(s.label)}</b>Mitjana ${s.mean !== null ? fmt1(s.mean) : "–"} · ${s.n} valoracions${s.dk ? ` · ${s.dk} «No ho sé / no ho puc valorar»` : ""}${distHtml(s.dist, lo)}`;
     return `<div class="scale-item"><div class="rl lab">${esc(s.label)}</div>
-      <div class="mbar" data-tip="${esc(t)}">${meanBar(s.mean)}</div>
-      <div class="sv">${s.mean !== null ? fmt1(s.mean) : "–"}<small>${s.n ? `${Math.round(100 * s.dist.slice(7).reduce((a, b) => a + b, 0) / s.n)}% notes ≥ 7` : ""}</small></div></div>`;
-  }).join("") + `<div class="scale-axis"><span></span><div>${[0,2,4,6,8,10].map(n => `<span style="left:${n * 10}%">${n}</span>`).join("")}</div><span></span></div>`;
-  return card(title, "0 – 10", meta, body, cls);
+      <div class="mbar" data-tip="${esc(t)}">${meanBar(s.mean, lo, hi)}</div>
+      <div class="sv">${s.mean !== null ? fmt1(s.mean) : "–"}<small>${s.n ? `${Math.round(100 * s.dist.slice(cut - lo).reduce((a, b) => a + b, 0) / s.n)}% notes ≥ ${cut}` : ""}</small></div></div>`;
+  }).join("") + scaleAxis(lo, hi);
+  return card(title, chip, meta, body, cls);
 }
 
 function renderText(title, values, total) {
@@ -533,16 +548,16 @@ const BCN = {"w":1000,"h":1147,"f":[{"n":"Ciutat Vella","d":"M746,589L753,596L76
 // Preguntes que es poden fer servir com a filtre de perfil (número → etiqueta curta)
 const FILTERS = {
   Ciutadania: { "2": "Activitats", "17": "Gènere", "18": "Edat", "19": "Naixement", "20": "Residència", "20a": "Districte", "21": "Estudis", "22": "Estudis d'arquitectura" },
-  Voluntariat: { "1": "Modalitat", "3": "Hores", "14": "Gènere", "15": "Edat", "16": "Naixement", "17": "Residència", "17a": "Districte" },
+  Voluntariat: { "12": "Continuïtat" },
   Mediacio: { "2": "Activitats", "15": "Edat", "16": "Gènere", "17": "On viu" },
 };
 // Pregunta de districte que es mostra com a mapa
-const MAPQ = { Ciutadania: "20a", Voluntariat: "17a" };
+const MAPQ = { Ciutadania: "20a" };
 // Preguntes de país que es mostren amb el mapamundi
-const WORLDQ = { Ciutadania: ["19a", "20c"], Voluntariat: ["16a", "17c"] };
-const CATQ = { Ciutadania: ["20b"], Voluntariat: ["17b"] };
+const WORLDQ = { Ciutadania: ["19a", "20c"] };
+const CATQ = { Ciutadania: ["20b"] };
 // Ítem de «més interès per l'arquitectura», per a la comparativa
-const INTEREST = { Ciutadania: { q: "6", re: /interès/i }, Voluntariat: { q: "7", re: /interès/i } };
+const INTEREST = { Ciutadania: { q: "6", re: /interès/i } };
 // Dimensions de perfil comparables entre enquestes
 const COMPARE = [
   { label: "Gènere", re: /identifiques|^ets\b/i },
@@ -781,10 +796,15 @@ function renderEvolution(cfg, m, data) {
     `<div class="evo">${line}<div class="esub">Respostes per ${unit}</div>${barStrip(counts, b)}${xLabels(b)}</div>`, "w12");
 }
 
+function headlineCol(cfg, m) {
+  if (!cfg.headline) return null;
+  if (cfg.headline.item) return itemCol(m, cfg.headline.q, /satisfacció general/i);
+  const gr = m.g(cfg.headline.q); return gr ? gr.cols[0].i : null;
+}
 function satisfactionOf(cfg, m, data) {
   if (cfg.headline) {
-    const c = itemCol(m, cfg.headline.q, /satisfacció general/i);
-    if (c !== null) { const s = scaleStats(data.map(r => r[c])); return { kind: "scale", s }; }
+    const c = headlineCol(cfg, m);
+    if (c !== null) { const s = scaleStats(data.map(r => r[c]), rangeOf(cfg, cfg.headline.q)); return { kind: "scale", s }; }
   }
   if (cfg.extraKpi && cfg.key === "Mediacio") {
     const gr = m.g(cfg.extraKpi.q); if (gr) {
@@ -798,26 +818,27 @@ function satisfactionOf(cfg, m, data) {
 
 // ───────────────────────── Indicador circular ─────────────────────────
 const G_R = 86;
-function gauge(mean, dist, n) {
-  const t = `<b>Mitjana ${mean !== null ? fmt1(mean) : "–"} sobre 10</b>${n} valoracions${dist ? distHtml(dist) : ""}`;
-  return `<div class="gauge" data-v="${mean !== null ? mean : ""}" data-tip="${esc(t)}" role="img" aria-label="Mitjana ${mean !== null ? fmt1(mean) : "sense dades"} sobre 10">
+function gauge(mean, dist, n, lo = 0, hi = 10) {
+  const t = `<b>Mitjana ${mean !== null ? fmt1(mean) : "–"} sobre ${hi}</b>${n} valoracions${dist ? distHtml(dist, lo) : ""}`;
+  return `<div class="gauge" data-v="${mean !== null ? mean : ""}" data-max="${hi}" data-tip="${esc(t)}" role="img" aria-label="Mitjana ${mean !== null ? fmt1(mean) : "sense dades"} sobre ${hi}">
     <svg viewBox="-6 -6 212 212" aria-hidden="true">
       <circle class="gtrack" cx="100" cy="100" r="${G_R}" />
       <circle class="garc" cx="100" cy="100" r="${G_R}" pathLength="100" transform="rotate(-90 100 100)" style="stroke-dashoffset:100" />
       <circle class="gdot" cx="100" cy="${100 - G_R}" r="6" /></svg>
-    <div class="gval"><b>${mean !== null ? "0,0" : "–"}</b><small>/ 10</small></div></div>`;
+    <div class="gval"><b>${mean !== null ? "0,0" : "–"}</b><small>/ ${hi}</small></div></div>`;
 }
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const gmax = el => parseFloat(el.dataset.max) || 10;
 function setGauge(el, v) {
-  const a = v / 10 * 2 * Math.PI - Math.PI / 2;
-  el.querySelector(".garc").style.strokeDashoffset = 100 - v * 10;
+  const f = v / gmax(el), a = f * 2 * Math.PI - Math.PI / 2;
+  el.querySelector(".garc").style.strokeDashoffset = 100 - f * 100;
   const d = el.querySelector(".gdot"); d.setAttribute("cx", (100 + G_R * Math.cos(a)).toFixed(2)); d.setAttribute("cy", (100 + G_R * Math.sin(a)).toFixed(2));
   el.querySelector(".gval b").textContent = fmt1(v);
 }
 function animateGauges() {
   document.querySelectorAll(".gauge").forEach(el => {
     if (el.dataset.v === "") { el.classList.add("empty"); return; }
-    const v = Math.max(0, Math.min(10, parseFloat(el.dataset.v)));
+    const v = Math.max(0, Math.min(gmax(el), parseFloat(el.dataset.v)));
     if (reduceMotion.matches) { setGauge(el, v); return; }
     const dur = 1600, t0 = performance.now();
     const step = now => {
@@ -829,7 +850,7 @@ function animateGauges() {
     setGauge(el, 0); requestAnimationFrame(step);
   });
 }
-addEventListener("beforeprint", () => document.querySelectorAll(".gauge").forEach(el => { if (el.dataset.v !== "") setGauge(el, Math.max(0, Math.min(10, parseFloat(el.dataset.v)))); }));
+addEventListener("beforeprint", () => document.querySelectorAll(".gauge").forEach(el => { if (el.dataset.v !== "") setGauge(el, Math.max(0, Math.min(gmax(el), parseFloat(el.dataset.v)))); }));
 
 // ───────────────────────── Vista d'una enquesta ─────────────────────────
 function renderSurveyView(m, data) {
@@ -840,22 +861,25 @@ function renderSurveyView(m, data) {
     <div class="rnum">${total}</div><div class="rlab">${total === m.data.length ? "respostes" : `de ${m.data.length} respostes`}</div>
     <div class="kpi-foot">${times.length ? "Última: " + esc(times[0].toLocaleString("ca-ES", { dateStyle: "medium", timeStyle: "short" })) : "Cap resposta"}</div></div>`, "w4 rcard");
   if (cfg.headline) {
-    const c = itemCol(m, cfg.headline.q, /satisfacció general/i);
+    const c = headlineCol(cfg, m);
     if (c !== null) {
-      const s = scaleStats(data.map(r => r[c]));
+      const [lo, hi] = rangeOf(cfg, cfg.headline.q), f = x => (x - lo) / (hi - lo);
+      const s = scaleStats(data.map(r => r[c]), [lo, hi]);
       const hc = m.g(cfg.headline.q).cols.find(x => x.i === c);
-      kpis += card(cfg.headline.label, "0 – 10", `<span class="src">Pregunta ${esc(cfg.headline.q)} · ítem «${esc(hc.item)}»</span>`, `<div class="gwrap">${gauge(s.mean, s.dist, s.n)}
-        <div class="gside"><div class="gstat"><b>${s.n}</b> valoracions</div>${s.mean !== null ? `<div class="gstat"><i class="gdot-l"></i>${s.mean >= 7 ? "Valoració alta" : s.mean >= 5 ? "Valoració mitjana" : "Valoració baixa"}</div>` : ""}</div></div>`, "w4");
+      kpis += card(cfg.headline.label, `${lo} – ${hi}`, `<span class="src">Pregunta ${esc(cfg.headline.q)}${hc.item ? ` · ítem «${esc(hc.item)}»` : ""}</span>`, `<div class="gwrap">${gauge(s.mean, s.dist, s.n, lo, hi)}
+        <div class="gside"><div class="gstat"><b>${s.n}</b> valoracions</div>${s.mean !== null ? `<div class="gstat"><i class="gdot-l"></i>${f(s.mean) >= .65 ? "Valoració alta" : f(s.mean) >= .45 ? "Valoració mitjana" : "Valoració baixa"}</div>` : ""}</div></div>`, "w4");
     }
   }
   const allScale = [];
-  groups.filter(g => g.cols.some(c => c.item)).forEach(g => g.cols.forEach(c => data.forEach(r => allScale.push(r[c.i]))));
-  if (allScale.length || groups.some(g => g.cols.some(c => c.item))) {
-    const s = scaleStats(allScale), mx = Math.max(1, ...s.dist);
+  const gridGroups = groups.filter(g => g.cols.some(c => c.item));
+  gridGroups.forEach(g => g.cols.forEach(c => data.forEach(r => allScale.push(r[c.i]))));
+  if (allScale.length || gridGroups.length) {
+    const [lo, hi] = gridGroups.length ? rangeOf(cfg, gridGroups[0].num) : [0, 10], cut = highCut(hi);
+    const s = scaleStats(allScale, [lo, hi]), mx = Math.max(1, ...s.dist);
     const qs = groups.filter(g => g.cols.some(c => c.item)).map(g => `${g.num} (${g.cols.filter(c => c.item).length} ítems)`);
     const qtxt = qs.length > 1 ? qs.slice(0, -1).join(", ") + " i " + qs[qs.length - 1] : qs[0];
-    kpis += card("Totes les valoracions 0–10", `${s.n}`, `<span class="src">Mitjana de totes les notes de les preguntes ${esc(qtxt)}. No hi compten els «No ho sé».</span>`, `<div class="gwrap">${gauge(s.mean, s.dist, s.n)}
-      <div class="gside"><div class="vlines">${s.dist.map((n, i) => `<div class="c" data-tip="${esc(`<b>Nota ${i}</b>${n} puntuacions`)}"><div class="l ${i >= 7 ? "acc" : ""}" style="height:${n ? Math.max(4, 44 * n / mx) : 2}px"></div><span>${i}</span></div>`).join("")}</div></div>`, "w4");
+    kpis += card(`Totes les valoracions ${lo}–${hi}`, `${s.n}`, `<span class="src">Mitjana de totes les notes ${qs.length > 1 ? "de les preguntes" : "de la pregunta"} ${esc(qtxt)}. No hi compten els «No ho sé»${lo ? " ni «No ho puc valorar»" : ""}.</span>`, `<div class="gwrap">${gauge(s.mean, s.dist, s.n, lo, hi)}
+      <div class="gside"><div class="vlines">${s.dist.map((n, k) => { const i = k + lo; return `<div class="c" data-tip="${esc(`<b>Nota ${i}</b>${n} puntuacions`)}"><div class="l ${i >= cut ? "acc" : ""}" style="height:${n ? Math.max(4, 44 * n / mx) : 2}px"></div><span>${i}</span></div>`; }).join("")}</div></div>`, "w4");
   }
   if (cfg.extraKpi) {
     const gr = m.g(cfg.extraKpi.q);
@@ -867,6 +891,7 @@ function renderSurveyView(m, data) {
     }
   }
 
+  if ((kpis.match(/class="card w4/g) || []).length === 4) kpis = kpis.replace(/class="card w4/g, 'class="card w3');
   let html = `<div class="grid"><div class="kpis">${kpis}</div>`;
   if (!m.data.length) html += `<section class="card w12"><div class="empty">Aquesta enquesta encara no té respostes. Les gràfiques apareixeran automàticament quan n'arribin.</div></section>`;
   else if (!total) html += `<section class="card w12"><div class="empty">Cap resposta compleix aquests filtres. Prova de treure'n algun.</div></section>`;
@@ -882,8 +907,8 @@ function renderSurveyView(m, data) {
     const values = data.map(r => r[g.cols[0].i]);
     if (/[a-z]$/.test(g.num) && values.every(isBlank)) continue;
     const title = `${g.num}. ${g.title}`;
-    if (isGrid) html += renderScaleGroup(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total);
-    else if (type === "scale") html += renderScaleGroup(title, [{ label: "Valoració", values }], total, "");
+    if (isGrid) html += renderScaleGroup(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total, "w12", rangeOf(cfg, g.num));
+    else if (type === "scale") html += renderScaleGroup(title, [{ label: "Valoració", values }], total, "", rangeOf(cfg, g.num));
     else if (type === "text") html += renderText(title, values, total);
     else if (MAPQ[cfg.key] === g.num) html += renderMap(title, values, total);
     else if ((WORLDQ[cfg.key] || []).includes(g.num)) html += renderWorld(title, values, total);
@@ -902,7 +927,7 @@ function renderResum() {
   let kpis = list.map(({ cfg, m, data }) => {
     const sat = satisfactionOf(cfg, m, data);
     const times = data.map(r => r[0]).filter(t => t instanceof Date).sort((a, b) => b - a);
-    const satTxt = !sat ? "" : sat.kind === "scale" ? (sat.s.mean !== null ? `Satisfacció general <b>${fmt1(sat.s.mean)}</b> / 10` : "Encara sense valoracions")
+    const satTxt = !sat ? "" : sat.kind === "scale" ? (sat.s.mean !== null ? `${esc(cfg.headline.label)} <b>${fmt1(sat.s.mean)}</b> / ${sat.s.hi}` : "Encara sense valoracions")
       : (sat.n ? `<b>${Math.round(100 * sat.yes / sat.n)}%</b> diu que li han agradat` : "Encara sense valoracions");
     return `<section class="card w4 goto" data-goto="${cfg.key}" tabindex="0" role="link" aria-label="Obre ${esc(cfg.label)}">
       <div class="card-h"><h3>${esc(cfg.label)}</h3><span class="chip">Obre →</span></div>
@@ -915,6 +940,7 @@ function renderResum() {
   const satRows = list.map(({ cfg, m, data }) => {
     const sat = satisfactionOf(cfg, m, data);
     if (!sat) return "";
+    if (sat.kind === "scale" && sat.s.hi !== 10) return `<div class="scale-item"><div class="rl lab">${esc(cfg.label)}</div><div class="note-row">Escala diferent (${sat.s.lo} a ${sat.s.hi}): ${esc(cfg.headline.label.toLowerCase())}, mitjana <b>${sat.s.mean !== null ? fmt1(sat.s.mean) : "–"}</b> / ${sat.s.hi}</div><div class="sv">${sat.s.mean !== null ? fmt1(sat.s.mean) : "–"}<small>/ ${sat.s.hi} · n=${sat.s.n}</small></div></div>`;
     if (sat.kind === "scale") return `<div class="scale-item"><div class="rl lab">${esc(cfg.label)}</div><div class="mbar" data-tip="${esc(`<b>${cfg.label}</b>Mitjana ${sat.s.mean !== null ? fmt1(sat.s.mean) : "–"} · ${sat.s.n} valoracions${distHtml(sat.s.dist)}`)}">${meanBar(sat.s.mean)}</div><div class="sv">${sat.s.mean !== null ? fmt1(sat.s.mean) : "–"}<small>n=${sat.s.n}</small></div></div>`;
     return `<div class="scale-item"><div class="rl lab">${esc(cfg.label)}</div><div class="note-row">Escala diferent (sí / no): <b>${sat.n ? Math.round(100 * sat.yes / sat.n) + "%" : "–"}</b> diu que li han agradat les activitats</div><div class="sv">${sat.n ? Math.round(100 * sat.yes / sat.n) : "–"}<small>% sí · n=${sat.n}</small></div></div>`;
   }).join("");
@@ -951,8 +977,8 @@ function renderResum() {
 
   const html = `<div class="grid"><div class="kpis">${kpis}</div>
     <div class="sec"><h2>Valoració</h2></div>
-    ${card("Satisfacció general", "0 – 10", "Ciutadania i Voluntariat puntuen de 0 a 10; Mediació respon sí o no", satRows + axis, "")}
-    ${card("Més interès per l'arquitectura", "0 – 10", "Fins a quin punt participar els ha fet tenir més interès per l'arquitectura (Mediació no ho pregunta)", intRows + axis, "")}
+    ${card("Satisfacció general", "0 – 10", "Ciutadania puntua de 0 a 10; Voluntariat valora de 1 a 5 si s'ha sentit part del projecte; Mediació respon sí o no", satRows + axis, "")}
+    ${card("Més interès per l'arquitectura", "0 – 10", "Fins a quin punt participar els ha fet tenir més interès per l'arquitectura (Voluntariat i Mediació no ho pregunten)", intRows + axis, "")}
     <div class="sec"><h2>Participació</h2></div>
     ${evo || card("Respostes al llarg del temps", "", "", `<div class="empty">Cap resposta en aquest període.</div>`, "w12")}
     <div class="sec"><h2>Perfil de les persones participants</h2></div>
@@ -1066,7 +1092,7 @@ function drawFilters() {
       <label class="fdate ${period.mode === "custom" ? "on" : ""}">Des de <input type="date" id="pfrom" value="${period.from}"></label>
       <label class="fdate ${period.mode === "custom" ? "on" : ""}">fins a <input type="date" id="pto" value="${period.to}"></label>
     </div>
-    ${sels ? `<details class="fdet" ${fdetOpen() ? "open" : ""}><summary class="frow"><span class="flab">Perfil</span><span class="fhint">${nActive() ? `${nActive()} filtre${nActive() > 1 ? "s" : ""} actiu${nActive() > 1 ? "s" : ""}` : "Filtra per edat, gènere, residència…"}</span></summary><div class="fsels">${sels}</div></details>` : current === "Resum" ? `<div class="frow"><span class="flab">Perfil</span><span class="fhint">Els filtres de perfil es fan dins de cada enquesta, perquè cada una pregunta coses diferents.</span></div>` : ""}
+    ${sels ? `<details class="fdet" ${fdetOpen() ? "open" : ""}><summary class="frow"><span class="flab">${m && m.fopts.length > 1 ? "Perfil" : "Filtre"}</span><span class="fhint">${nActive() ? `${nActive()} filtre${nActive() > 1 ? "s" : ""} actiu${nActive() > 1 ? "s" : ""}` : (m.fopts.length > 1 ? "Filtra per edat, gènere, residència…" : "Filtra per " + m.fopts.map(f => f.label.toLowerCase()).join(", "))}</span></summary><div class="fsels">${sels}</div></details>` : current === "Resum" ? `<div class="frow"><span class="flab">Perfil</span><span class="fhint">Els filtres de perfil es fan dins de cada enquesta, perquè cada una pregunta coses diferents.</span></div>` : ""}
     <div class="fstat" id="fstat"></div>
   </section>`;
 }
