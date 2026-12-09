@@ -49,7 +49,7 @@
     box-shadow: var(--shadow); display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 8px; padding: 28px; }
 
   /* Lateral */
-  aside { position: sticky; top: 28px; align-self: start; display: flex; flex-direction: column; gap: 26px; padding: 8px 12px 8px 8px; min-height: calc(100vh - 140px); }
+  aside { position: sticky; top: 28px; align-self: start; display: flex; flex-direction: column; gap: 26px; padding: 8px 12px 8px 8px; min-height: calc(100vh - 140px); max-height: calc(100vh - 40px); overflow-y: auto; scrollbar-width: thin; }
   .logo { display: block; width: 100%; max-width: 230px; height: auto; }
   .theme { display: inline-flex; flex: none; gap: 2px; padding: 3px; border-radius: 999px; background: var(--card); border: 1px solid var(--hair); margin-top: 6px; }
   .theme button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; padding: 5px 12px 5px 10px; border-radius: 999px; cursor: pointer; }
@@ -221,7 +221,7 @@
   @media (max-width: 1100px) { .card.w3 { grid-column: span 6; } .card.w4 { grid-column: span 6; } .card.w8 { grid-column: span 12; } }
   @media (max-width: 900px) {
     .shell { grid-template-columns: 1fr; border-radius: 0; margin: 0; padding: 18px; }
-    aside { position: static; min-height: 0; gap: 18px; padding: 4px; }
+    aside { position: static; min-height: 0; max-height: none; overflow: visible; gap: 18px; padding: 4px; }
     .logo { max-width: 170px; }
     nav#tabs { flex-direction: row; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
     nav#tabs .sgl, nav#tabs .d, nav#tabs .ic { display: none; }
@@ -388,6 +388,20 @@
   .curq .n { font-size: 14px; font-weight: 500; }
   .curq .d { grid-column: 2; font-size: 11px; color: var(--muted); }
   .curq .cnt { grid-row: 1 / span 2; grid-column: 3; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); }
+  /* Índex d'apartats */
+  .toc { border-radius: 14px; }
+  .toc summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 500; color: var(--muted); padding: 0 10px 0 10px; margin-bottom: 6px; }
+  .toc summary::-webkit-details-marker { display: none; }
+  .toc summary svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+  .toc:not([open]) summary svg { transform: rotate(-90deg); }
+  .toc ol { list-style: none; margin: 0; padding: 0 0 0 10px; border-left: 1px solid var(--hair); margin-left: 19px; display: flex; flex-direction: column; gap: 1px; }
+  .toc a { display: flex; gap: 10px; align-items: baseline; padding: 7px 10px; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 13px; line-height: 1.3; position: relative; }
+  .toc a:hover { background: color-mix(in oklab, var(--card) 70%, transparent); }
+  .toc .tn { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }
+  .toc a.on { color: var(--accent-ink); background: var(--card); }
+  .toc a.on .tn { color: var(--accent); }
+  .toc a.on::before { content: ""; position: absolute; left: -11px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--accent); }
+  @media (max-width: 900px) { .toc { background: var(--card); padding: 10px 6px; } .toc summary { margin: 0; font-size: 13px; color: var(--ink); } .toc[open] summary { margin-bottom: 8px; } }
   /* Comparativa */
   .cmp3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
   .cmp3 h4 { font-size: 12px; font-weight: 600; margin: 0 0 10px; } .cmp3 h4 span { font-weight: 400; color: var(--muted); margin-left: 4px; }
@@ -410,7 +424,7 @@
       display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 6px 28px; }
     aside > div:first-child { display: contents; }
     .greet { margin: 0; }
-    nav#tabs, .tools, .scard { display: none !important; }
+    nav#tabs, .tools, .scard, #toc { display: none !important; }
     .print-meta { display: block; grid-column: 1 / -1; }
     .print-meta h1 { font-size: 30px; font-weight: 300; letter-spacing: -0.03em; margin: 8px 0 0; }
     .print-meta p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
@@ -447,6 +461,7 @@
       <div class="greet">Resultats de les enquestes<b>Valoració de la Capitalitat</b></div>
     </div>
     <nav id="tabs" aria-label="Seccions"></nav>
+    <div id="toc"></div>
     <div class="sgroup tools">
       <div class="sgl">Eines</div>
       <button class="srow" id="refresh" title="Torna a llegir el full ara">
@@ -1057,7 +1072,7 @@ function renderSurveyView(m, data) {
 
   if (total) for (const g of groups) {
     const sec = cfg.sections[g.num];
-    if (sec) html += `<div class="sec"><h2>${esc(sec)}</h2></div>`;
+    if (sec) html += `<div class="sec" id="sec-${g.num}"><h2>${esc(sec)}</h2></div>`;
     const isGrid = g.cols.some(c => c.item);
     const type = cfg.types[g.num] || (isGrid ? "grid" : "single");
     const values = data.map(r => r[g.cols[0].i]);
@@ -1206,12 +1221,39 @@ function drawContent() {
   content.innerHTML = lastView.html + `<footer>Dades en directe del full de respostes de les enquestes${mode === "gviz" ? " · via alternativa: Google pot ometre els «No ho sé» de les preguntes 0–10" : ""}. Mapa de districtes: Ajuntament de Barcelona (dades obertes).</footer>`;
   animateGauges();
   drawStat();
+  drawToc();
 }
+
+// Índex d'apartats al lateral
+let tocOpen = innerWidth > 900;
+function drawToc() {
+  const box = document.getElementById("toc");
+  const secs = current ? [...document.querySelectorAll("#content .sec")] : [];
+  if (!secs.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<details class="toc" ${tocOpen ? "open" : ""}><summary><span>Apartats</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary>
+    <ol>${secs.map((el, i) => `<li><a href="#${current}" data-sec="${el.id}"><span class="tn">${String(i + 1).padStart(2, "0")}</span>${esc(el.textContent)}</a></li>`).join("")}</ol></details>`;
+  tocSpy();
+}
+function tocSpy() {
+  const secs = [...document.querySelectorAll("#content .sec")]; if (!secs.length) return;
+  let best = secs[0];
+  for (const el of secs) if (el.getBoundingClientRect().top < innerHeight * 0.3) best = el;
+  document.querySelectorAll("#toc a").forEach(a => a.classList.toggle("on", a.dataset.sec === best.id));
+}
+let tocRaf = 0;
+addEventListener("scroll", () => { if (!tocRaf) tocRaf = requestAnimationFrame(() => { tocRaf = 0; tocSpy(); }); }, { passive: true });
+document.getElementById("toc").addEventListener("click", e => {
+  const a = e.target.closest("a[data-sec]"); if (!a) return;
+  e.preventDefault();
+  const el = document.getElementById(a.dataset.sec); if (!el) return;
+  el.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "start" });
+});
+document.getElementById("toc").addEventListener("toggle", e => { if (e.target.classList.contains("toc")) tocOpen = e.target.open; }, true);
 
 function drawMain() {
   const main = document.getElementById("main");
   document.body.classList.toggle("home", !current);
-  if (!current) { main.innerHTML = renderHome(); lastView = null; return; }
+  if (!current) { main.innerHTML = renderHome(); lastView = null; drawToc(); return; }
   if (!document.getElementById("content")) main.innerHTML = `<div id="filters"></div><div id="content"></div>`;
   drawFilters(); drawContent();
 }
