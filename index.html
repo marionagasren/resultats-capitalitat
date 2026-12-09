@@ -534,6 +534,12 @@
     .kpis .big { font-size: 90px; }
     .kpis + .sec { padding-top: 0; }
 
+    /* Cercles de nota: tots en una sola fila */
+    .ggrid { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) !important; gap: 18px 14px; margin-top: 10px; }
+    .gcell .gauge { width: min(104px, 100%); margin-bottom: 4px; }
+    .gcell .gval b { font-size: 26px; }
+    .glab { font-size: 10.5px; } .gsub { font-size: 9.5px; }
+
     /* Gràfics més continguts */
     .dwrap { gap: 10px; padding-top: 0; }
     .dchart { width: 230px; }
