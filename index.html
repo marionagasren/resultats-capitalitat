@@ -502,6 +502,65 @@
   #gpop .gp-s { color: var(--muted); font-size: 10px; border-top: 1px solid var(--hair); width: 100%; text-align: center; padding-top: 3px; }
   @media print { #gpop { display: none !important; } }
 
+  /* ── Mode presentació ── */
+  body.presenting { overflow: hidden; }
+  #pres { position: fixed; inset: 0; z-index: 50; background: var(--shell); color: var(--ink); display: grid; grid-template-rows: auto 1fr auto; animation: pIn .35s ease; }
+  #pres:fullscreen { background: var(--shell); }
+  @keyframes pIn { from { opacity: 0; } }
+  .ptop { display: flex; align-items: center; gap: 12px; padding: 14px 22px 0; font-size: 12px; color: var(--muted); }
+  .pwhere { flex: 1; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); font-size: 11px; }
+  .pcount { font-variant-numeric: tabular-nums; }
+  .pbtn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--hair); background: var(--card); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background .2s, transform .2s, opacity .2s; }
+  .pbtn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .pbtn:hover:not(:disabled) { background: var(--accent); color: #3b1f0e; border-color: transparent; transform: scale(1.06); }
+  .pbtn:disabled { opacity: .3; cursor: default; }
+  .pview { position: relative; overflow: hidden; display: grid; place-items: center; }
+  .pslide { position: absolute; inset: 0; display: grid; place-items: center; animation: slIn .55s cubic-bezier(.2,.8,.2,1); }
+  .pslide.back { animation-name: slBack; }
+  @keyframes slIn { from { opacity: 0; transform: translateX(40px); } }
+  @keyframes slBack { from { opacity: 0; transform: translateX(-40px); } }
+  .pstage { width: 720px; transform-origin: center center; }
+  .pstage.wide { width: 1080px; }
+  .pstage.k-cover, .pstage.k-sec, .pstage.k-end { width: 1100px; }
+  .pstage > .card { margin: 0; }
+  .pstage ul.answers { max-height: none; columns: 2; column-gap: 32px; }
+  .pstage ul.answers li { break-inside: avoid; padding: 6px 18px 6px 0; font-size: 12px; }
+  .pstage .rt .f { animation: barIn 1s cubic-bezier(.2,.7,.2,1) both; transform-origin: left center; }
+  @keyframes barIn { from { transform: scaleX(0); } }
+  .pstage .wmap path, .pstage .bcn path { animation: dfade .9s both; }
+  .pbot { display: flex; align-items: center; gap: 10px; padding: 0 22px 16px; }
+  .pprog { flex: 1; height: 3px; border-radius: 3px; background: var(--tick); overflow: hidden; }
+  .pprog i { display: block; height: 100%; background: var(--accent); transition: width .45s cubic-bezier(.2,.8,.2,1); }
+  /* portada */
+  .pcover .pc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 30px; padding-bottom: 22px; border-bottom: 2px solid var(--accent); margin-bottom: 22px; }
+  .pcover .ph-k { font-size: 14px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); }
+  .pcover h1 { font-size: 78px; font-weight: 300; letter-spacing: -0.045em; line-height: 1; margin: 12px 0 0; animation: slIn .7s .1s cubic-bezier(.2,.8,.2,1) both; }
+  .pcover img { height: 96px; width: auto; }
+  [data-theme="dark"] .pcover img, [data-theme="dark"] .pend img { filter: invert(1); }
+  .pc-kpis { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+  .pc-kpis > .card { animation: slIn .6s cubic-bezier(.2,.8,.2,1) both; }
+  .pc-kpis > .card:nth-child(2) { animation-delay: .1s; } .pc-kpis > .card:nth-child(3) { animation-delay: .2s; } .pc-kpis > .card:nth-child(4) { animation-delay: .3s; }
+  /* separador d'apartat */
+  .psec { display: grid; grid-template-columns: auto 1fr; gap: 6px 36px; align-items: end; }
+  .psec-n { grid-row: span 2; font-size: 190px; font-weight: 200; line-height: .8; color: var(--accent); letter-spacing: -0.06em; animation: slIn .6s cubic-bezier(.2,.8,.2,1) both; }
+  .psec h2 { font-size: 54px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--accent-ink); margin: 0; line-height: 1.05; animation: slIn .6s .08s cubic-bezier(.2,.8,.2,1) both; }
+  .psec ul { list-style: none; margin: 18px 0 0; padding: 18px 0 0; border-top: 1px solid var(--hair); display: grid; gap: 7px; font-size: 15px; color: var(--muted); }
+  .psec li { animation: dfade .5s both; } .psec li:nth-child(n) { animation-delay: calc(.25s + .06s * var(--i, 0)); }
+  /* final */
+  .pend { text-align: center; } .pend img { height: 110px; width: auto; }
+  .pend h2 { font-size: 96px; font-weight: 300; letter-spacing: -0.04em; margin: 26px 0 6px; animation: slIn .7s cubic-bezier(.2,.8,.2,1) both; }
+  .pend p { color: var(--muted); font-size: 16px; margin: 0; }
+  /* resum de respostes obertes */
+  .psum-l { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 34px; }
+  .psum-l li { display: flex; gap: 14px; padding: 12px 0; border-top: 1px solid var(--hair); animation: slIn .55s var(--d) cubic-bezier(.2,.8,.2,1) both; }
+  .psum-l li:first-child { grid-column: 1 / -1; }
+  .psum-l .sumbar i { width: var(--w); animation: barIn 1s calc(var(--d) + .2s) cubic-bezier(.2,.7,.2,1) both; transform-origin: left center; }
+  .psum-l li:first-child .sumh b { font-size: 18px; }
+  .psum-l .sumn { background: var(--accent-soft); color: var(--accent-ink); } .psum-l li:first-child .sumn { background: var(--accent); color: #3b1f0e; }
+  @media (prefers-reduced-motion: reduce) { #pres *, #pres { animation: none !important; } }
+  @media print { #pres, #presbtn { display: none !important; } }
+  body.home .pdfpill { display: none; }
+
   /* ── PDF / impressió ── */
   .printhead { display: none; }
   @page { size: A4; margin: 14mm 13mm 16mm;
@@ -642,7 +701,7 @@
     <div class="print-meta" id="printmeta"></div>
   </aside>
   <main id="mainwrap"><div class="phead"><img class="hlogo" src="logo.png" alt="Barcelona 2026 · Capital Mundial de l'Arquitectura" width="905" height="420"><h1 class="ptitle">Qüestionari de satisfacció i impacte</h1>
-<div class="hact"><div class="pdfpill"><button type="button" id="pdf" title="Descarrega en PDF" aria-label="Descarrega en PDF"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7M5 7l3 3 3-3M3 11.5v1.5h10v-1.5"/></svg>PDF</button></div><div class="theme" role="group" aria-label="Mode de color">
+<div class="hact"><div class="pdfpill"><button type="button" id="presbtn" title="Mode presentació" aria-label="Mode presentació"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v8H2zM8 11v2.5M5.5 13.5h5M6.8 5.5v3l2.6-1.5z"/></svg>Presentació</button></div><div class="pdfpill"><button type="button" id="pdf" title="Descarrega en PDF" aria-label="Descarrega en PDF"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7M5 7l3 3 3-3M3 11.5v1.5h10v-1.5"/></svg>PDF</button></div><div class="theme" role="group" aria-label="Mode de color">
       <button type="button" data-t="light" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>Clar</button>
       <button type="button" data-t="dark" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 9.6A5.5 5.5 0 0 1 6.4 2.8a5.5 5.5 0 1 0 6.8 6.8z"/></svg>Fosc</button>
     </div></div></div><div class="printhead" id="printhead"></div><div id="main"><div class="grid"><div class="status">Carregant respostes…</div></div></div></main>
@@ -823,7 +882,7 @@ const THEMES = {
     { t: "Organització general", d: "Alguns participants assenyalen problemes de coordinació i organització en activitats concretes.", re: /organitz|organiza|coordinac|desastre|puntualitat/ },
   ],
   "Ciutadania|7": [
-    { t: "Conèixer millor Barcelona", d: "L'aprenentatge més repetit: conèixer més i millor la pròpia ciutat, els seus barris i la seva història.", re: /ciutat|ciudad|barri|barrio|barcelona|baecelona|bcn|pais/ },
+    { t: "Conèixer millor Barcelona", d: "L'aprenentatge més repetit: conèixer més i millor la pròpia ciutat, els seus barris i la seva història.", re: /ciutat|ciudad|barri|barrio|barcelona|baecelona|bcn|\bpais\b/ },
     { t: "L'arquitectura millora la vida de les persones", d: "Molts s'emporten la idea que l'arquitectura i l'urbanisme influeixen directament en el benestar i la convivència.", re: /vida|persones|personas|benestar|bienestar|convivenc|qualitat|social|dia a dia|gent|cuida/ },
     { t: "Descobrir espais i edificis desconeguts", d: "Haver descobert llocs i edificis que no coneixien, fins i tot a prop de casa.", re: /espai|espacio|llocs|lugares|sitio|edific|desconeix|desconoc|ignorava|indrets|descobert|descoberta/ },
     { t: "Una nova mirada sobre la ciutat", d: "Mirar la ciutat amb altres ulls i valorar més l'arquitectura.", re: /mirada|mirar|perspectiv|ulls|valor|estima|sensibilitat|conscien|vista|critic/ },
@@ -1356,8 +1415,8 @@ function setGauge(el, v) {
   const d = el.querySelector(".gdot"); d.setAttribute("cx", (100 + G_R * Math.cos(a)).toFixed(2)); d.setAttribute("cy", (100 + G_R * Math.sin(a)).toFixed(2));
   el.querySelector(".gval b").textContent = fmt1(v);
 }
-function animateGauges() {
-  document.querySelectorAll(".gauge").forEach(el => {
+function animateGauges(root = document) {
+  root.querySelectorAll(".gauge").forEach(el => {
     if (el.dataset.v === "") { el.classList.add("empty"); return; }
     const v = Math.max(0, Math.min(gmax(el), parseFloat(el.dataset.v)));
     if (reduceMotion.matches) { setGauge(el, v); return; }
@@ -1371,17 +1430,130 @@ function animateGauges() {
     setGauge(el, 0); requestAnimationFrame(step);
   });
 }
+// ───────────────────────── Mode presentació ─────────────────────────
+const pres = { el: null, slides: [], i: 0, label: "" };
+function animateCountsIn(root) {
+  root.querySelectorAll(".cnt[data-n]").forEach(el => {
+    const to = +el.dataset.n; if (reduceMotion.matches) { el.textContent = to; return; }
+    const dur = Math.min(1800, 700 + to * 6), t0 = performance.now();
+    const step = now => { if (!el.isConnected) return; const p = Math.min(1, (now - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    el.textContent = 0; requestAnimationFrame(step);
+  });
+}
+function cleanClone(node) {
+  const c = node.cloneNode(true);
+  c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+  c.querySelectorAll(".sumbtn, .noprint").forEach(e => e.remove());
+  return c;
+}
+function summaryHtml(s) {
+  const max = Math.max(1, ...s.res.map(r => r.n));
+  return `<section class="card w12 psum"><div class="card-h"><h3>${esc(s.title)}</h3><span class="chip">${s.total} respostes</span></div>
+    <div class="meta">Els temes que més es repeteixen a les respostes obertes</div>
+    <ol class="psum-l">${s.res.map((r, i) => `<li style="--d:${i * 90}ms"><span class="sumn">${i + 1}</span><div class="sumb">
+      <div class="sumh"><b>${esc(r.t)}</b><span>${r.n} · ${Math.round(100 * r.n / s.total)}%</span></div>
+      <div class="sumbar"><i style="--w:${100 * r.n / max}%"></i></div><p>${esc(r.d)}</p>${r.quotes.slice(0, 1).map(q => `<q>${esc(q)}</q>`).join("")}</div></li>`).join("")}</ol></section>`;
+}
+function buildSlides() {
+  const grid = document.querySelector("#content .grid"); if (!grid) return [];
+  const v = VIEWS.find(v => v.key === current), out = [];
+  const kp = grid.querySelector(".kpis");
+  out.push({ kind: "cover", html: `<div class="pcover"><div class="pc-top"><div><div class="ph-k">Qüestionari de satisfacció i impacte</div><h1>${esc(v.label)}</h1></div>
+    <img src="logo.png" alt="Barcelona 2026 · Capital Mundial de l'Arquitectura"></div><div class="pc-kpis"></div></div>`, fill: el => { if (kp) [...kp.children].forEach(c => el.querySelector(".pc-kpis").appendChild(cleanClone(c))); } });
+  let sec = null, secN = 0;
+  [...grid.children].forEach(ch => {
+    if (ch.classList.contains("sec")) {
+      secN++; sec = { kind: "sec", title: ch.querySelector("h2").textContent, n: secN, qs: [] };
+      out.push({ kind: "sec", sec, html: "" }); return;
+    }
+    if (!ch.classList.contains("card")) return;
+    const t = ch.querySelector("h3") ? ch.querySelector("h3").textContent : "";
+    if (sec) sec.qs.push(t);
+    const sb = ch.querySelector("[data-sum]"), sum = sb && SUMS[sb.dataset.sum];
+    if (sum) { out.push({ kind: "card", sec, wide: true, html: summaryHtml(sum) }); return; }
+    const wide = ch.classList.contains("w12") || !!ch.querySelector(".ggrid, .mapwrap, .wwrap, .cwrap, ul.answers");
+    out.push({ kind: "card", sec, wide, node: ch });
+  });
+  out.forEach(s => { if (s.kind === "sec") s.html = `<div class="psec"><span class="psec-n">${String(s.sec.n).padStart(2, "0")}</span><h2>${esc(s.sec.title)}</h2>
+    <ul>${s.sec.qs.map((q, k) => `<li style="--i:${k}">${esc(q)}</li>`).join("")}</ul></div>`; });
+  out.push({ kind: "end", html: `<div class="pend"><img src="logo.png" alt=""><h2>Gràcies</h2><p>${esc(v.label)} · ${lastView ? lastView.total : 0} respostes</p></div>` });
+  return out;
+}
+function fitStage(stage) {
+  stage.style.transform = "none";
+  const box = stage.parentElement, aw = box.clientWidth - 40, ah = box.clientHeight - 30;
+  const w = stage.offsetWidth, h = stage.offsetHeight;
+  const k = Math.min(1.55, aw / w, ah / h);
+  stage.style.transform = `scale(${k})`; stage.dataset.k = k;
+}
+function showSlide(i, dir = 1) {
+  const p = pres; if (!p.el) return;
+  p.i = Math.max(0, Math.min(p.slides.length - 1, i));
+  const s = p.slides[p.i], view = p.el.querySelector(".pview");
+  closeGpop(); tip.style.display = "none";
+  const slide = document.createElement("div"); slide.className = `pslide ${dir < 0 ? "back" : ""}`;
+  const stage = document.createElement("div"); stage.className = `pstage k-${s.kind}${s.wide ? " wide" : ""}`;
+  if (s.node) stage.appendChild(cleanClone(s.node)); else stage.innerHTML = s.html;
+  if (s.fill) s.fill(stage);
+  slide.appendChild(stage); view.replaceChildren(slide);
+  fitStage(stage);
+  stage.querySelectorAll(".gauge").forEach(g => { if (g.dataset.v !== "") setGauge(g, 0); });
+  animateGauges(stage); animateCountsIn(stage);
+  p.el.querySelector(".pcount").textContent = `${p.i + 1} / ${p.slides.length}`;
+  p.el.querySelector(".pwhere").textContent = s.sec ? s.sec.title : p.label;
+  p.el.querySelector(".pprog i").style.width = `${100 * (p.i + 1) / p.slides.length}%`;
+  p.el.querySelector(".pprev").disabled = p.i === 0; p.el.querySelector(".pnext").disabled = p.i === p.slides.length - 1;
+}
+function openPres() {
+  const v = VIEWS.find(v => v.key === current); if (!v || !loaded) return;
+  pres.slides = buildSlides(); if (!pres.slides.length) return;
+  pres.label = v.label;
+  const el = document.createElement("div"); el.id = "pres"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Presentació");
+  el.innerHTML = `<div class="ptop"><span class="pwhere"></span><span class="pcount"></span>
+      <button class="pbtn pfs" title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 16 16"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg></button>
+      <button class="pbtn pclose" title="Surt (Esc)" aria-label="Surt de la presentació"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <div class="pview"></div>
+    <div class="pbot"><div class="pprog"><i></i></div>
+      <button class="pbtn pprev" aria-label="Anterior"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></button>
+      <button class="pbtn pnext" aria-label="Següent"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button></div>`;
+  document.body.appendChild(el); pres.el = el; document.body.classList.add("presenting");
+  el.querySelector(".pclose").onclick = closePres;
+  el.querySelector(".pprev").onclick = () => showSlide(pres.i - 1, -1);
+  el.querySelector(".pnext").onclick = () => showSlide(pres.i + 1, 1);
+  el.querySelector(".pfs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen && el.requestFullscreen().catch(() => {});
+  let tx = null;
+  el.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
+  el.addEventListener("touchend", e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) showSlide(pres.i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); });
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  showSlide(0);
+}
+function closePres() {
+  if (!pres.el) return;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  closeGpop(); pres.el.remove(); pres.el = null; document.body.classList.remove("presenting");
+}
+document.addEventListener("keydown", e => {
+  if (!pres.el) return;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); showSlide(pres.i + 1, 1); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); showSlide(pres.i - 1, -1); }
+  else if (e.key === "Home") showSlide(0, -1);
+  else if (e.key === "End") showSlide(pres.slides.length - 1, 1);
+  else if (e.key === "Escape" && !document.getElementById("gpop").classList.contains("on")) closePres();
+});
+addEventListener("resize", () => { if (pres.el) { const st = pres.el.querySelector(".pstage"); if (st) fitStage(st); } });
+document.getElementById("presbtn").addEventListener("click", openPres);
+
 // Efecte de llum i inclinació que segueix el cursor
 (() => {
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   let raf = 0, ev = null;
   addEventListener("pointermove", e => { ev = e; if (!raf) raf = requestAnimationFrame(() => {
     raf = 0; const el = ev.target.closest && ev.target.closest(".card, .hcard"); if (!el) return;
-    const r = el.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+    const r = el.getBoundingClientRect(), sk = el.offsetWidth / r.width || 1, x = (ev.clientX - r.left) * sk, y = (ev.clientY - r.top) * sk;
     el.style.setProperty("--mx", x + "px"); el.style.setProperty("--my", y + "px");
     if (el.classList.contains("hcard") && !reduceMotion.matches) {
-      el.style.setProperty("--ry", ((x / r.width - .5) * 8).toFixed(2) + "deg");
-      el.style.setProperty("--rx", ((.5 - y / r.height) * 8).toFixed(2) + "deg");
+      el.style.setProperty("--ry", ((x / el.offsetWidth - .5) * 8).toFixed(2) + "deg");
+      el.style.setProperty("--rx", ((.5 - y / el.offsetHeight) * 8).toFixed(2) + "deg");
     }
   }); }, { passive: true });
 })();
