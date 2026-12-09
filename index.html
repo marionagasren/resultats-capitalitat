@@ -1240,8 +1240,8 @@ function renderCat(title, values, total) {
     if (id) { const f = CAT.f.find(f => f.i === id); const e = by.get(id) || { id, label: f.n, n: 0, f }; e.n++; by.set(id, e); }
     else { const k = normKey(lab); const e = unmatched.get(k) || { label: lab, n: 0 }; e.n++; unmatched.set(k, e); }
   });
-  const rows = [...by.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, "ca"));
-  const un = [...unmatched.values()].sort((a, b) => b.n - a.n);
+  const rows = [...by.values()].sort((a, b) => a.label.localeCompare(b.label, "ca"));
+  const un = [...unmatched.values()].sort((a, b) => a.label.localeCompare(b.label, "ca"));
   const max = Math.max(1, ...rows.map(r => r.n));
   const shade = n => n ? `color-mix(in oklab, var(--accent-ink) ${Math.round(25 + 75 * n / max)}%, var(--accent-soft))` : "var(--card-2)";
   const tip = r => esc(`<b>${r.label}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, answered.length)}`);
