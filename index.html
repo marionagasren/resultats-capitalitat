@@ -590,6 +590,44 @@
     body.print-pres * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
+  /* Resum de 5 punts a l'informe PDF */
+  .sumprint { display: none; }
+  @media print {
+    body:not(.print-pres) .card.has-sum ul.answers { display: none !important; }
+    body:not(.print-pres) .card.has-sum .meta::after { content: " · resum dels 5 temes més repetits"; }
+    body:not(.print-pres) .sumprint { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; list-style: none; margin: 4px 0 0; padding: 0; }
+    .sumprint li { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--hair); break-inside: avoid; }
+    .sumprint li:first-child { grid-column: 1 / -1; border-top: 0; }
+    .sumprint .sumn { width: 22px; height: 22px; font-size: 11px; background: var(--accent-soft); color: var(--accent-ink); }
+    .sumprint li:first-child .sumn { background: var(--accent); color: #3b1f0e; }
+    .sumprint .sumh b { font-size: 11.5px; } .sumprint .sumh span { font-size: 9.5px; }
+    .sumprint .sumbar { height: 4px; margin: 5px 0; } .sumprint .sumbar i { transition: none; }
+    .sumprint p { font-size: 10px; margin: 0 0 3px; } .sumprint q { font-size: 9.5px; }
+  }
+
+  /* Destacats */
+  .hl-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 4px; }
+  .hl-i { background: var(--shell); border-radius: 14px; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 6px; position: relative; overflow: hidden; }
+  .hl-i::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+  .hl-down::before { background: var(--duo); } .hl-text::before { background: var(--accent-2); }
+  .hl-n { font-size: 40px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+  .hl-down .hl-n { color: var(--duo); }
+  .hl-n small { font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-left: 3px; }
+  .hl-i p { margin: 0; font-size: 13px; line-height: 1.4; } .hl-i p b { font-weight: 600; }
+  .hl-i > span { font-size: 11.5px; color: var(--muted); margin-top: auto; }
+  @media print { .hl-i { animation: none !important; padding: 10px 12px; } .hl-g { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } .hl-n { font-size: 28px; } .hl-i p { font-size: 10.5px; } .hl-i > span { font-size: 9.5px; } }
+  #content .hl.inview .hl-i { animation: slIn .6s calc(var(--i) * .1s + .1s) cubic-bezier(.2,.8,.2,1) both; }
+
+  /* Entrada en fer scroll */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    #content .card:not(.inview) { opacity: 0; transform: translateY(22px); }
+    #content .card.inview { animation: cardIn .7s var(--rd, 0ms) cubic-bezier(.2,.8,.2,1) backwards; }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(22px); } }
+    #content .card:not(.inview) .dseg, #content .card:not(.inview) .dlab, #content .card:not(.inview) .rshape, #content .card:not(.inview) .vfill, #content .card:not(.inview) .vval { animation-play-state: paused; }
+    #content .card.inview .rt .f { animation: barIn 1s calc(var(--rd, 0ms) + .15s) cubic-bezier(.2,.7,.2,1) both; transform-origin: left center; }
+    #content .card.inview .wmap path, #content .card.inview .bcn path { animation: dfade .9s calc(var(--rd, 0ms) + .1s) both; }
+  }
+
   /* ── PDF / impressió ── */
   .printhead { display: none; }
   @page { size: A4; margin: 14mm 13mm 16mm;
@@ -1037,6 +1075,10 @@ function renderText(title, values, total) {
   const sum = num && ans.length >= 5 ? summarize(key, title, ans) : null;
   if (sum && sum.res.length) {
     SUMS[key] = sum;
+    const pmax = Math.max(1, ...sum.res.map(r => r.n));
+    html = html.replace('<section class="card ', '<section class="card has-sum ').replace(/<\/section>$/, `<ol class="sumprint">${sum.res.map((r, i) => `<li><span class="sumn">${i + 1}</span><div class="sumb">
+      <div class="sumh"><b>${esc(r.t)}</b><span>${r.n} ${r.n === 1 ? "resposta" : "respostes"} · ${Math.round(100 * r.n / sum.total)}%</span></div>
+      <div class="sumbar"><i style="width:${100 * r.n / pmax}%"></i></div><p>${esc(r.d)}</p>${r.quotes.slice(0, 1).map(q => `<q>${esc(q)}</q>`).join("")}</div></li>`).join("")}</ol></section>`);
     html = html.replace('<span class="chip">', `<button class="sumbtn noprint" data-sum="${esc(key)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.6 4.2 4.4.3-3.4 2.8 1.1 4.3L8 10.7l-3.7 2.4 1.1-4.3L2 6l4.4-.3z"/></svg>Resum</button><span class="chip">`);
   }
   return html;
@@ -1630,6 +1672,24 @@ document.getElementById("presbtn").addEventListener("click", openPres);
   }); }, { passive: true });
 })();
 
+// Els gràfics es dibuixen quan hi arribes fent scroll
+let cardObs = null;
+function observeCards() {
+  const cards = document.querySelectorAll("#content .card");
+  if (cardObs) cardObs.disconnect();
+  if (reduceMotion.matches || !("IntersectionObserver" in window)) { cards.forEach(c => c.classList.add("inview")); animateGauges(document.getElementById("content")); return; }
+  cards.forEach(c => c.querySelectorAll(".gauge").forEach(g => { if (g.dataset.v !== "") setGauge(g, 0); }));
+  cardObs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const c = e.target; cardObs.unobserve(c);
+    const row = [...document.querySelectorAll("#content .card:not(.inview)")].filter(x => Math.abs(x.getBoundingClientRect().top - c.getBoundingClientRect().top) < 4);
+    c.style.setProperty("--rd", `${Math.max(0, row.indexOf(c)) * 90}ms`);
+    c.classList.add("inview"); setTimeout(() => animateGauges(c), 120 + Math.max(0, row.indexOf(c)) * 90);
+  }), { rootMargin: "0px 0px -10% 0px", threshold: 0.01 });
+  cards.forEach(c => cardObs.observe(c));
+}
+addEventListener("beforeprint", () => document.querySelectorAll("#content .card").forEach(c => c.classList.add("inview")));
+
 // Comptador: de 0 (o del darrer valor mostrat) fins al total
 const cntShown = {};
 function countUp() {
@@ -1651,6 +1711,53 @@ addEventListener("beforeprint", () => document.querySelectorAll(".cnt[data-k]").
 addEventListener("beforeprint", () => document.querySelectorAll(".gauge").forEach(el => { if (el.dataset.v !== "") setGauge(el, Math.max(0, Math.min(gmax(el), parseFloat(el.dataset.v)))); }));
 
 // ───────────────────────── Vista d'una enquesta ─────────────────────────
+// Destacats automàtics: 4 frases calculades amb les dades
+function renderInsights(m, data) {
+  const cfg = m.cfg, total = data.length; if (total < 5) return "";
+  const prof = +cfg.profileFrom || 999, ins = [];
+  const short = t => { t = String(t).replace(/\s*\(.*?\)\s*/g, " ").trim(); return t.length > 70 ? t.slice(0, 68).replace(/\s+\S*$/, "") + "…" : t; };
+  // Notes: aspecte millor i pitjor valorat
+  const items = [];
+  m.groups.forEach(g => {
+    const isGrid = g.cols.some(c => c.item), type = cfg.types[g.num] || (isGrid ? "grid" : "single");
+    if (!isGrid && type !== "scale") return;
+    const [lo, hi] = rangeOf(cfg, g.num), cut = highCut(hi);
+    (isGrid ? g.cols.filter(c => c.item) : [g.cols[0]]).forEach(c => {
+      const st = scaleStats(data.map(r => r[c.i]), [lo, hi]); if (st.n < 5) return;
+      const hiPct = Math.round(100 * st.dist.slice(cut - lo).reduce((a, b) => a + b, 0) / st.n);
+      items.push({ label: c.item || g.title, num: g.num, mean: st.mean, f: (st.mean - lo) / (hi - lo), hi, cut, hiPct });
+    });
+  });
+  if (items.length) {
+    const best = items.reduce((a, b) => b.f > a.f ? b : a);
+    ins.push({ big: fmt1(best.mean), unit: `/ ${best.hi}`, txt: `<b>Aspecte millor valorat:</b> ${esc(short(best.label))}`, sub: `El ${best.hiPct}% hi posa un ${best.cut} o més`, kind: "up" });
+    if (items.length > 2) {
+      const worst = items.reduce((a, b) => b.f < a.f ? b : a);
+      if (worst !== best) ins.push({ big: fmt1(worst.mean), unit: `/ ${worst.hi}`, txt: `<b>Aspecte amb més marge de millora:</b> ${esc(short(worst.label))}`, sub: `Pregunta ${esc(worst.num)}`, kind: "down" });
+    }
+  }
+  // Opció més triada de la primera pregunta de participació
+  const firstQ = m.groups.find(g => parseInt(g.num) < prof && !g.cols.some(c => c.item) && ["multi", "single"].includes(cfg.types[g.num] || "single"));
+  if (firstQ) {
+    const { rows, respondents } = countValues(data.map(r => r[firstQ.cols[0].i]), (cfg.types[firstQ.num] || "single") === "multi");
+    if (rows.length && respondents) { const top = [...rows].sort((a, b) => b.n - a.n)[0];
+      ins.push({ big: `${Math.round(100 * top.n / respondents)}`, unit: "%", txt: `<b>${esc(short(top.label))}</b>`, sub: `L'opció més triada a la pregunta ${esc(firstQ.num)}`, kind: "pick" }); }
+  }
+  // Respostes obertes: el que més agrada i la millora més demanada
+  const textQ = re => m.groups.find(g => (cfg.types[g.num] === "text") && re.test(g.title));
+  [[/millor/i, "La millora més demanada"], [/agradat|a gust/i, "El que més agrada"]].forEach(([re, lab]) => {
+    if (ins.length >= 4) return;
+    const g = textQ(re); if (!g) return;
+    const ans = data.map(r => r[g.cols[0].i]).filter(v => !isBlank(v)).map(v => String(v).trim());
+    const sm = summarize(`${cfg.key}|${g.num}`, g.title, ans); if (!sm || !sm.res.length) return;
+    const t = sm.res[0];
+    ins.push({ big: `${Math.round(100 * t.n / sm.total)}`, unit: "%", txt: `<b>${lab}:</b> ${esc(t.t)}`, sub: `De les ${sm.total} respostes obertes de la pregunta ${esc(g.num)}`, kind: "text" });
+  });
+  if (!ins.length) return "";
+  return `<section class="card w12 hl"><div class="card-h"><h3>Destacats</h3><span class="chip">calculats amb les dades</span></div>
+    <div class="hl-g">${ins.slice(0, 4).map((x, i) => `<div class="hl-i hl-${x.kind}" style="--i:${i}"><div class="hl-n">${x.big}<small>${x.unit}</small></div><p>${x.txt}</p><span>${x.sub}</span></div>`).join("")}</div></section>`;
+}
+
 function renderSurveyView(m, data) {
   const cfg = m.cfg, total = data.length, groups = m.groups;
   const times = data.map(r => r[0]).filter(t => t instanceof Date).sort((a, b) => b - a);
@@ -1694,6 +1801,7 @@ function renderSurveyView(m, data) {
   if (!m.data.length) html += `<section class="card w12"><div class="empty">Aquesta enquesta encara no té respostes. Les gràfiques apareixeran automàticament quan n'arribin.</div></section>`;
   else if (!total) html += `<section class="card w12"><div class="empty">Cap resposta compleix aquests filtres. Prova de treure'n algun.</div></section>`;
   else {
+    html += renderInsights(m, data);
     if (total < 5 && total < m.data.length) html += `<section class="card w12 warn"><div class="empty">Només ${total} ${total === 1 ? "resposta compleix" : "respostes compleixen"} aquests filtres: interpreta els resultats amb prudència.</div></section>`;
   }
 
@@ -1847,7 +1955,7 @@ function drawContent() {
   if (models[current]) lastView = renderSurveyView(models[current], filteredRows(models[current]));
   else lastView = { html: `<div class="grid"><div class="status error">No s'ha trobat la pestanya d'aquesta enquesta al full.</div></div>`, total: 0 };
   content.innerHTML = lastView.html + `<footer>Dades en directe del full de respostes de les enquestes${mode === "gviz" ? " · via alternativa: Google pot ometre els «No ho sé» de les preguntes 0–10" : ""}. Mapa de districtes: Ajuntament de Barcelona (dades obertes).</footer>`;
-  animateGauges(); countUp();
+  countUp(); observeCards();
   drawStat();
   drawToc();
 }
