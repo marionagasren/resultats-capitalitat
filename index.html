@@ -19,7 +19,7 @@
     color-scheme: light;
     --bg: #e8e7e4; --shell: #fbfaf8; --card: #f4f2ee; --card-2: #efece6;
     --ink: #1c1b19; --muted: #8d8a84; --faint: #c9c5be; --hair: #e4e0d8;
-    --accent: #e39a68; --accent-soft: #f6d9c1; --accent-ink: #b4683a; --tick: #ddd8cf; --duo: #5b6285;
+    --accent: #e39a68; --accent-soft: #f6d9c1; --accent-ink: #b4683a; --tick: #ddd8cf; --duo: #5b6285; --duo-2: #a3a8c6; --accent-2: #f4cba9;
     --good: #3f9a54; --good-bg: #e3f2e5; --bad: #cf3f3f; --bad-bg: #fbe4e2;
     --sun-1: #fde7d2; --sun-2: #fbfaf8;
     --shadow: 0 30px 80px -30px rgba(60,50,35,.25);
@@ -29,7 +29,7 @@
       color-scheme: dark;
       --bg: #0f0e0d; --shell: #171614; --card: #201e1b; --card-2: #26231f;
       --ink: #f1ede7; --muted: #9a958d; --faint: #5a5650; --hair: #2e2b27;
-      --accent: #e9a274; --accent-soft: #5a3c29; --accent-ink: #f0b48c; --tick: #3a3631; --duo: #9aa2c8;
+      --accent: #e9a274; --accent-soft: #5a3c29; --accent-ink: #f0b48c; --tick: #3a3631; --duo: #9aa2c8; --duo-2: #5c6390; --accent-2: #9a6440;
       --good: #6cc27e; --good-bg: #1d3323; --bad: #f07a72; --bad-bg: #3a1f1d;
       --sun-1: #4a3020; --sun-2: #201e1b; --shadow: none;
     }
@@ -38,7 +38,7 @@
     color-scheme: dark;
     --bg: #0f0e0d; --shell: #171614; --card: #201e1b; --card-2: #26231f;
     --ink: #f1ede7; --muted: #9a958d; --faint: #5a5650; --hair: #2e2b27;
-    --accent: #e9a274; --accent-soft: #5a3c29; --accent-ink: #f0b48c; --tick: #3a3631; --duo: #9aa2c8;
+    --accent: #e9a274; --accent-soft: #5a3c29; --accent-ink: #f0b48c; --tick: #3a3631; --duo: #9aa2c8; --duo-2: #5c6390; --accent-2: #9a6440;
     --good: #6cc27e; --good-bg: #1d3323; --bad: #f07a72; --bad-bg: #3a1f1d;
     --sun-1: #4a3020; --sun-2: #201e1b; --shadow: none;
   }
@@ -299,7 +299,8 @@
   .dseg:hover { opacity: .85; }
   @keyframes dgrow { from { stroke-dasharray: 0 var(--c); } }
   @media (prefers-reduced-motion: reduce) { .dseg { animation: none; } }
-  .d0 { stroke: var(--duo); background: var(--duo); } .d1 { stroke: var(--accent); background: var(--accent); } .d2 { stroke: var(--faint); background: var(--faint); }
+  .d0 { stroke: var(--duo); background: var(--duo); } .d1 { stroke: var(--accent); background: var(--accent); }
+  .d2 { stroke: var(--duo-2); background: var(--duo-2); } .d3 { stroke: var(--accent-2); background: var(--accent-2); } .dn { stroke: var(--faint); background: var(--faint); }
   .dc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
   .dc b { font-size: 30px; font-weight: 500; line-height: 1; letter-spacing: -.02em; }
   .dc span { font-size: 11px; color: var(--muted); margin-top: 4px; }
@@ -321,7 +322,7 @@
   @media print {
     :root, :root[data-theme="dark"] { color-scheme: light;
       --bg: #fff; --shell: #fff; --card: #f4f2ee; --card-2: #efece6; --ink: #1c1b19; --muted: #6f6b65; --faint: #b9b4ac; --hair: #e4e0d8;
-      --accent: #e39a68; --accent-soft: #f6d9c1; --accent-ink: #b4683a; --tick: #ddd8cf; --duo: #5b6285; --sun-1: #fde7d2; --sun-2: #f4f2ee; }
+      --accent: #e39a68; --accent-soft: #f6d9c1; --accent-ink: #b4683a; --tick: #ddd8cf; --duo: #5b6285; --duo-2: #a3a8c6; --accent-2: #f4cba9; --sun-1: #fde7d2; --sun-2: #f4f2ee; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body { background: #fff; font-size: 11px; }
     .logo { filter: none !important; max-width: 170px; }
@@ -657,27 +658,48 @@ function renderCounts(title, values, multi, total) {
   return card(title, multi ? "Múltiple" : `n = ${respondents}`, meta, countRowsHtml(rows, respondents), rows.length > 9 ? "w12" : "");
 }
 
-// Preguntes de sí/no i home/dona: gràfic d'anell
+// Preguntes de sí/no, gènere i edat: gràfic d'anell
+const DONUTQ = { Ciutadania: ["11", "14", "15", "17", "18", "22"], Voluntariat: ["12"], Mediacio: ["10", "12", "15", "16"] };
 const DONUT_ORDER = ["si", "no", "nocap", "dona", "home"];
+const NEUTRAL = /^(prefereixonorespondre|nohose|nohosap|nsnc|altres?|nobinari)/;
 function isBinary(rows) {
   if (rows.length < 2 || rows.length > 4) return false;
   const ks = rows.map(r => nk(r.label));
   const main = ks.filter(k => DONUT_ORDER.includes(k));
   const pairOk = (main.some(k => k === "si") && main.some(k => k.startsWith("no"))) || (main.includes("dona") && main.includes("home"));
-  return pairOk && ks.every(k => DONUT_ORDER.includes(k) || /^(prefereixonorespondre|nohose|nohosap|nsnc|altres?|nobinari)/.test(k));
+  return pairOk && ks.every(k => DONUT_ORDER.includes(k) || NEUTRAL.test(k));
+}
+function donutRank(r) {
+  const k = nk(r.label);
+  if (NEUTRAL.test(k)) return 1000;
+  const num = r.label.match(/\d+/);
+  if (/^(menys|de|mes|\d)/.test(k) && num) return 100 + (/^menys/.test(k) ? 0 : +num[0]);
+  if (k.startsWith("si")) return 0;
+  if (k.startsWith("potser")) return 1;
+  if (k.startsWith("no")) return 2;
+  if (k === "dona") return 3;
+  if (k === "home") return 4;
+  return 500;
+}
+function renderDonutQ(title, values, total) {
+  const { rows, respondents } = countValues(values, false);
+  const meta = `${respondents} de ${total} respostes`;
+  if (!rows.length) return card(title, "", meta, `<div class="empty">Sense respostes${total ? " amb aquests filtres" : ""}.</div>`);
+  return renderDonut(title, rows, respondents, meta);
 }
 function renderDonut(title, rows, respondents, meta) {
-  const rank = r => { const i = DONUT_ORDER.indexOf(nk(r.label)); return i < 0 ? 99 : i; };
-  const sorted = [...rows].sort((a, b) => rank(a) - rank(b) || b.n - a.n);
+  const sorted = [...rows].sort((a, b) => donutRank(a) - donutRank(b) || b.n - a.n);
+  let ci = 0;
+  const cls = sorted.map(r => NEUTRAL.test(nk(r.label)) ? "dn" : `d${Math.min(ci++, 3)}`);
   const R = 42, C = 2 * Math.PI * R, gap = sorted.length > 1 ? 1.6 : 0;
   let off = 0;
   const segs = sorted.map((r, i) => {
-    const len = C * r.n / respondents, cls = i < 2 ? `d${i}` : "d2";
-    const seg = `<circle class="dseg ${cls}" r="${R}" cx="50" cy="50" stroke-dasharray="${Math.max(0, len - gap).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" style="--len:${Math.max(0, len - gap).toFixed(2)};--c:${C.toFixed(2)}" data-tip="${esc(`<b>${r.label}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, respondents)}`)}"></circle>`;
+    const len = C * r.n / respondents, l = Math.max(0, len - gap).toFixed(2);
+    const seg = `<circle class="dseg ${cls[i]}" r="${R}" cx="50" cy="50" stroke-dasharray="${l} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" style="--len:${l};--c:${C.toFixed(2)}" data-tip="${esc(`<b>${r.label}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, respondents)}`)}"></circle>`;
     off += len; return seg;
   }).join("");
   const svg = `<svg class="donut" viewBox="0 0 100 100" role="img" aria-label="${esc(sorted.map(r => `${r.label} ${pct(r.n, respondents)}`).join(", "))}"><g transform="rotate(-90 50 50)">${segs}</g></svg>`;
-  const legend = `<div class="dleg">${sorted.map((r, i) => `<div class="dl"><i class="${i < 2 ? `d${i}` : "d2"}"></i><span>${esc(r.label)}</span><b>${pct(r.n, respondents)}</b><em>${r.n}</em></div>`).join("")}</div>`;
+  const legend = `<div class="dleg">${sorted.map((r, i) => `<div class="dl"><i class="${cls[i]}"></i><span>${esc(r.label)}</span><b>${pct(r.n, respondents)}</b><em>${r.n}</em></div>`).join("")}</div>`;
   return card(title, `n = ${respondents}`, meta, `<div class="dwrap"><div class="dchart">${svg}<div class="dc"><b>${respondents}</b><span>respostes</span></div></div>${legend}</div>`);
 }
 
@@ -924,6 +946,7 @@ function renderSurveyView(m, data) {
     else if (MAPQ[cfg.key] === g.num) html += renderMap(title, values, total);
     else if ((WORLDQ[cfg.key] || []).includes(g.num)) html += renderWorld(title, values, total);
     else if ((CATQ[cfg.key] || []).includes(g.num)) html += renderCat(title, values, total);
+    else if (type !== "multi" && (DONUTQ[cfg.key] || []).includes(g.num)) html += renderDonutQ(title, values, total);
     else html += renderCounts(title, values, type === "multi", total);
   }
   html += `</div>`;
