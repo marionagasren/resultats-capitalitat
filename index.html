@@ -490,7 +490,7 @@
 
     /* Respostes obertes: compactes i a dues columnes */
     .card:has(ul.answers) { break-inside: auto !important; page-break-inside: auto !important; }
-    ul.answers { max-height: none; overflow: visible; column-count: 2; column-gap: 28px; }
+    ul.answers { max-height: none; overflow: visible; display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; align-items: start; }
     ul.answers li { border: 0; padding: 2px 0 2px 10px; font-size: 9.5px; line-height: 1.35; break-inside: avoid; }
     ul.answers li::after { content: none; }
     ul.answers li::before { content: ""; position: absolute; left: 0; top: .62em; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
@@ -499,6 +499,14 @@
     /* Barres i etiquetes més nítides */
     .rl { font-size: 10.5px; } .rv { font-size: 10px; color: var(--ink); }
     .rows { gap: 6px 12px; }
+
+    /* Mapes: silueta visible */
+    .wmap path:not(.on):not(.prov) { fill: #ebe6de !important; }
+    .wmap path { stroke: #fff; }
+    .wdot { stroke: #fff; }
+    .cmap .prov { stroke: #8a857d; opacity: .7; }
+    .wwrap, .cwrap { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) !important; gap: 22px; align-items: start; }
+    .cwrap { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important; }
 
     /* Gràfics més continguts */
     .dwrap { gap: 10px; padding-top: 0; }
