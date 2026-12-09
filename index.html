@@ -435,46 +435,76 @@
   @media (max-width: 700px) { .mapwrap { grid-template-columns: 1fr; } .flab { width: 100%; } .fsel { flex: 1 1 140px; } .fsel select { max-width: none; width: 100%; } }
 
   /* ── PDF / impressió ── */
-  @page { size: A4; margin: 12mm; }
+  .printhead { display: none; }
+  @page { size: A4; margin: 14mm 13mm 14mm; }
   @media print {
     :root, :root[data-theme="dark"] { color-scheme: light;
-      --bg: #fff; --shell: #fff; --card: #f4f2ee; --card-2: #efece6; --ink: #1c1b19; --muted: #6f6b65; --faint: #b9b4ac; --hair: #e4e0d8;
-      --accent: #e39a68; --accent-soft: #f6d9c1; --accent-ink: #b4683a; --tick: #ddd8cf; --duo: #5b6285; --duo-2: #a3a8c6; --accent-2: #f4cba9; --sun-1: #fde7d2; --sun-2: #f4f2ee; }
-    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    body { background: #fff; font-size: 11px; }
-    .logo { filter: none !important; max-width: 170px; }
-    .hact { display: none !important; }
-    .shell { display: block; margin: 0; padding: 0; box-shadow: none; border-radius: 0; max-width: none; }
-    aside { position: static; min-height: 0; padding: 0 0 14px; margin-bottom: 14px; border-bottom: 1px solid var(--hair);
-      display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 6px 28px; }
-    aside > div:first-child { display: contents; }
-    .greet { margin: 0; }
-    nav#tabs, .tools, .scard, #toc { display: none !important; }
-    .print-meta { display: block; grid-column: 1 / -1; }
-    .print-meta h1 { font-size: 30px; font-weight: 300; letter-spacing: -0.03em; margin: 8px 0 0; }
-    .print-meta p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
-    main { display: block; }
-    .grid { display: block; }
-    .grid > .card, .grid > .sec { margin-bottom: 8px; }
-    .kpis { display: flex; gap: 8px; margin-bottom: 8px; break-inside: avoid; }
-    .kpis > .card { flex: 1 1 0; }
-    .card:has(ul.answers) { break-inside: auto !important; page-break-inside: auto !important; }
-    .card { break-inside: avoid; page-break-inside: avoid; padding: 12px 14px 14px; border-radius: 12px; grid-column: span 12 !important; }
-    .card.w4 { grid-column: span 4 !important; }
-    .big { font-size: 40px; margin-top: 10px; }
-    .gauge { width: 120px; } .gval b { font-size: 28px; }
-    .ptitle { font-size: 22px; margin: 0 0 10px; }
-    .rnum { font-size: 64px; }
-    .sun .kpi-foot { margin-top: 40px; }
-    .sec { break-after: avoid; page-break-after: avoid; padding-top: 14px; }
-    .sec h2 { font-size: 14px; }
-    ul.answers { max-height: none; overflow: visible; }
-    ul.answers li { padding: 6px 18px 6px 0; break-inside: avoid; }
-    .meta { margin-bottom: 10px; }
+      --bg: #fff; --shell: #fff; --card: #fff; --card-2: #fff; --ink: #1c1b19; --muted: #66625c; --faint: #a9a49b; --hair: #e2ddd4;
+      --accent: #e39a68; --accent-soft: #f6d9c1; --accent-ink: #b4683a; --tick: #ddd8cf; --duo: #5b6285; --duo-2: #a3a8c6; --accent-2: #f4cba9; --sun-1: #fff; --sun-2: #fff; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; }
+    html, body { background: #fff !important; font-size: 11px; }
+    aside, .phead, #tooltip, footer, .noprint, #filters, .goto .chip { display: none !important; }
+    .shell { display: block; margin: 0; padding: 0; border-radius: 0; max-width: none; background: #fff; }
+    main { display: block; padding: 0 !important; }
+
+    /* Capçalera de l'informe */
+    .printhead { display: flex !important; align-items: flex-start; justify-content: space-between; gap: 24px;
+      padding-bottom: 12px; margin-bottom: 4px; border-bottom: 2px solid var(--accent); }
+    .printhead .ph-k { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); }
+    .printhead h1 { font-size: 30px; font-weight: 300; letter-spacing: -0.03em; margin: 2px 0 6px; line-height: 1.05; }
+    .printhead p { margin: 1px 0 0; color: var(--muted); font-size: 10.5px; }
+    .printhead img { height: 44px; width: auto; flex: none; }
+
+    /* Graella a 2 columnes, sense fons */
+    .grid { display: flex !important; flex-wrap: wrap; column-gap: 28px; align-items: flex-start; }
+    .grid > * { flex: 0 0 100%; min-width: 0; }
+    .card, .card.w3, .card.w4, .card.w8, .rcard, .card.warn { flex: 0 0 calc(50% - 14px) !important; background: none !important; color: var(--ink) !important;
+      border-radius: 0; padding: 12px 0 14px; border-top: 1px solid var(--hair); overflow: visible;
+      break-inside: avoid; page-break-inside: avoid; }
+    .card.w12, .card:has(ul.answers) { flex: 0 0 100% !important; }
+    .card-h { margin-bottom: 2px; }
+    .card h3 { font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+    .chip { background: none !important; border-color: var(--hair) !important; color: var(--muted) !important; font-size: 9px; }
+    .meta { margin-bottom: 8px; font-size: 10px; }
     .meta, .scale-item { break-inside: avoid; }
-    #tooltip, footer, .noprint, #filters { display: none !important; }
-    .goto .chip { display: none; }
-    .print-meta p + p { margin-top: 2px; }
+
+    /* KPIs en una fila */
+    .kpis { display: grid !important; flex: 0 0 100%; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 24px;
+      border-bottom: 1px solid var(--hair); margin-bottom: 4px; break-inside: avoid; }
+    .kpis > .card { flex: none !important; border-top: 0; padding: 14px 0 12px; }
+    .rcard .chip { color: var(--muted) !important; }
+    .resp { align-items: flex-start; text-align: left; padding: 0; }
+    .rnum { font-size: 54px; color: var(--accent-ink); }
+    .rlab, .kpi-foot { color: var(--muted) !important; }
+    .kpi-foot { margin-top: 6px !important; font-size: 10px; }
+    .sun .kpi-foot { margin-top: 6px; }
+    .big { font-size: 38px; margin-top: 8px; }
+    .gwrap { gap: 12px; margin-top: 8px; }
+    .gauge { width: 104px; } .gval b { font-size: 24px; }
+    .gdot { stroke: #fff; }
+
+    /* Títols d'apartat */
+    .sec { flex: 0 0 100%; padding: 20px 0 6px; break-after: avoid; page-break-after: avoid; }
+    .sec h2 { font-size: 13px; letter-spacing: .1em; }
+    .sec + .card, .sec + .card + .card { border-top: 0; }
+
+    /* Respostes obertes: compactes i a dues columnes */
+    .card:has(ul.answers) { break-inside: auto !important; page-break-inside: auto !important; }
+    ul.answers { max-height: none; overflow: visible; column-count: 2; column-gap: 28px; }
+    ul.answers li { border: 0; padding: 2px 0 2px 10px; font-size: 9.5px; line-height: 1.35; break-inside: avoid; }
+    ul.answers li::after { content: none; }
+    ul.answers li::before { content: ""; position: absolute; left: 0; top: .62em; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+    ul.answers li:first-child { padding-top: 2px; }
+
+    /* Barres i etiquetes més nítides */
+    .rl { font-size: 10.5px; } .rv { font-size: 10px; color: var(--ink); }
+    .rows { gap: 6px 12px; }
+
+    /* Gràfics més continguts */
+    .dwrap { gap: 10px; padding-top: 0; }
+    .dchart { width: 230px; }
+    .dc b { font-size: 24px; }
+    .radar { max-width: 300px; display: block; margin: 0 auto; }
   }
 </style>
 </head>
@@ -505,7 +535,7 @@
 <div class="hact"><div class="pdfpill"><button type="button" id="pdf" title="Descarrega en PDF" aria-label="Descarrega en PDF"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7M5 7l3 3 3-3M3 11.5v1.5h10v-1.5"/></svg>PDF</button></div><div class="theme" role="group" aria-label="Mode de color">
       <button type="button" data-t="light" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>Clar</button>
       <button type="button" data-t="dark" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 9.6A5.5 5.5 0 0 1 6.4 2.8a5.5 5.5 0 1 0 6.8 6.8z"/></svg>Fosc</button>
-    </div></div></div><div id="main"><div class="grid"><div class="status">Carregant respostes…</div></div></div></main>
+    </div></div></div><div class="printhead" id="printhead"></div><div id="main"><div class="grid"><div class="status">Carregant respostes…</div></div></div></main>
 </div>
 <div id="tooltip"></div>
 
@@ -1086,6 +1116,24 @@ function animateGauges() {
     setGauge(el, 0); requestAnimationFrame(step);
   });
 }
+// Comptador: de 0 (o del darrer valor mostrat) fins al total
+const cntShown = {};
+function countUp() {
+  document.querySelectorAll(".cnt").forEach(el => {
+    const k = el.dataset.k, to = +el.dataset.n, from = cntShown[k] || 0;
+    cntShown[k] = to;
+    if (from === to || reduceMotion.matches) { el.textContent = to; return; }
+    const dur = Math.min(1800, 700 + Math.abs(to - from) * 6), t0 = performance.now();
+    const step = now => {
+      if (!el.isConnected) return;
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    el.textContent = from; requestAnimationFrame(step);
+  });
+}
+addEventListener("beforeprint", () => document.querySelectorAll(".cnt").forEach(el => el.textContent = el.dataset.n));
 addEventListener("beforeprint", () => document.querySelectorAll(".gauge").forEach(el => { if (el.dataset.v !== "") setGauge(el, Math.max(0, Math.min(gmax(el), parseFloat(el.dataset.v)))); }));
 
 // ───────────────────────── Vista d'una enquesta ─────────────────────────
@@ -1094,7 +1142,7 @@ function renderSurveyView(m, data) {
   const times = data.map(r => r[0]).filter(t => t instanceof Date).sort((a, b) => b - a);
 
   let kpis = card("Respostes", period.mode === "all" ? "en directe" : periodText(), "", `<div class="resp">
-    <div class="rnum">${total}</div><div class="rlab">${total === m.data.length ? "respostes" : `de ${m.data.length} respostes`}</div>
+    <div class="rnum"><span class="cnt" data-k="r-${cfg.key}" data-n="${total}">${total}</span></div><div class="rlab">${total === m.data.length ? "respostes" : `de ${m.data.length} respostes`}</div>
     <div class="kpi-foot">${times.length ? "Última: " + esc(times[0].toLocaleString("ca-ES", { dateStyle: "medium", timeStyle: "short" })) : "Cap resposta"}</div></div>`, "w4 rcard");
   if (cfg.headline) {
     const c = headlineCol(cfg, m);
@@ -1285,7 +1333,7 @@ function drawContent() {
   if (models[current]) lastView = renderSurveyView(models[current], filteredRows(models[current]));
   else lastView = { html: `<div class="grid"><div class="status error">No s'ha trobat la pestanya d'aquesta enquesta al full.</div></div>`, total: 0 };
   content.innerHTML = lastView.html + `<footer>Dades en directe del full de respostes de les enquestes${mode === "gviz" ? " · via alternativa: Google pot ometre els «No ho sé» de les preguntes 0–10" : ""}. Mapa de districtes: Ajuntament de Barcelona (dades obertes).</footer>`;
-  animateGauges();
+  animateGauges(); countUp();
   drawStat();
   drawToc();
 }
@@ -1319,7 +1367,7 @@ document.getElementById("toc").addEventListener("toggle", e => { if (e.target.cl
 function drawMain() {
   const main = document.getElementById("main");
   document.body.classList.toggle("home", !current);
-  if (!current) { main.innerHTML = renderHome(); lastView = null; drawToc(); return; }
+  if (!current) { main.innerHTML = renderHome(); countUp(); lastView = null; drawToc(); return; }
   if (!document.getElementById("content")) main.innerHTML = `<div id="filters"></div><div id="content"></div>`;
   drawFilters(); drawContent();
 }
@@ -1356,7 +1404,7 @@ function renderHome() {
     const last = m ? m.data.map(r => r[0]).filter(t => t instanceof Date).sort((a, b) => b - a)[0] : null;
     return `<a class="hcard hc-${cfg.key}" href="#${cfg.key}" data-open="${cfg.key}">
       <div class="hart">${h.art}</div>
-      <span class="hpill"><i></i>${n} ${n === 1 ? "resposta" : "respostes"}</span>
+      <span class="hpill"><i></i>${loaded ? `<span class="cnt" data-k="h-${cfg.key}" data-n="${n}">${n}</span>` : n} ${n === 1 ? "resposta" : "respostes"}</span>
       <div class="hbody"><h2>${esc(cfg.label)}</h2><p>${esc(h.desc)}</p></div>
       <div class="hfoot"><span class="hgo">Veure resultats <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
       ${last ? `<span class="hlast">Última: ${esc(last.toLocaleDateString("ca-ES", { day: "numeric", month: "short" }))}</span>` : ""}</div></a>`;
@@ -1419,7 +1467,8 @@ document.getElementById("pdf").addEventListener("click", () => {
   const now = new Date();
   const d = now.toLocaleDateString("ca-ES", { day: "numeric", month: "long", year: "numeric" });
   const parts = activeFilterText();
-  document.getElementById("printmeta").innerHTML = `<h1>${esc(v.label)}</h1><p>${lastView ? lastView.total : 0} respostes · Informe generat el ${esc(d)} a les ${esc(now.toLocaleTimeString("ca-ES", { hour: "2-digit", minute: "2-digit" }))}</p>${parts.length ? `<p>Filtres aplicats: ${esc(parts.join(" · "))}</p>` : ""}`;
+  const hh = now.toLocaleTimeString("ca-ES", { hour: "2-digit", minute: "2-digit" });
+  document.getElementById("printhead").innerHTML = `<div><div class="ph-k">Qüestionari de satisfacció i impacte</div><h1>${esc(v.label)}</h1><p><b>${lastView ? lastView.total : 0}</b> respostes · Informe generat el ${esc(d)} a les ${esc(hh)}</p>${parts.length ? `<p>Filtres aplicats: ${esc(parts.join(" · "))}</p>` : ""}</div><img src="logo.png" alt="Barcelona 2026 · Capital Mundial de l'Arquitectura">`;
   const oldTitle = document.title;
   document.title = `Resultats Capitalitat - ${v.label} - ${dayKey(now)}`;
   const restore = () => { document.title = oldTitle; removeEventListener("afterprint", restore); };
