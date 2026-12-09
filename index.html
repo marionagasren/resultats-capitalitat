@@ -485,6 +485,23 @@
   }
   @media (prefers-reduced-motion: reduce) { .card:hover, .hcard:hover { transform: none; } }
 
+  /* Recompte de notes en clicar un cercle */
+  .gauge[data-dist] { cursor: pointer; }
+  .gauge[data-dist]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 50%; }
+  #gpop { position: fixed; z-index: 60; background: var(--card); color: var(--ink); border: 1px solid var(--hair); border-radius: 14px;
+    padding: 12px 14px 10px; box-shadow: 0 16px 40px -18px rgba(40,30,20,.35); font-size: 11px; opacity: 0; transform: translateY(4px) scale(.98);
+    transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
+  #gpop.on { opacity: 1; transform: none; pointer-events: auto; }
+  #gpop .gp-h { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); margin-bottom: 8px; }
+  #gpop .gp-h b { color: var(--ink); font-weight: 600; }
+  #gpop .gp-c { display: grid; grid-auto-flow: column; grid-auto-columns: 24px; gap: 3px; align-items: end; }
+  #gpop .gp-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  #gpop .gp-n { font-weight: 600; font-variant-numeric: tabular-nums; font-size: 11px; }
+  #gpop .gp-n.z { color: var(--faint); font-weight: 400; }
+  #gpop .gp-bar { width: 14px; border-radius: 3px 3px 1px 1px; background: var(--accent); opacity: .85; }
+  #gpop .gp-s { color: var(--muted); font-size: 10px; border-top: 1px solid var(--hair); width: 100%; text-align: center; padding-top: 3px; }
+  @media print { #gpop { display: none !important; } }
+
   /* ── PDF / impressió ── */
   .printhead { display: none; }
   @page { size: A4; margin: 14mm 13mm 16mm;
@@ -772,7 +789,7 @@ function renderScaleGroup(title, items, total, cls = "w12", range = [0, 10]) {
   const [lo, hi] = range, chip = `${lo} – ${hi}`, cut = highCut(hi);
   const stats = items.map(it => ({ label: it.label, ...scaleStats(it.values, range) }));
   const nMax = Math.max(0, ...stats.map(s => s.answered));
-  const meta = `${items.length > 1 ? "Nota mitjana de cada aspecte" : `Nota mitjana (escala de ${lo} a ${hi})`} · ${nMax} de ${total} respostes<span class="noprint"> · passa el ratolí pel cercle per veure totes les notes</span>`;
+  const meta = `${items.length > 1 ? "Nota mitjana de cada aspecte" : `Nota mitjana (escala de ${lo} a ${hi})`} · ${nMax} de ${total} respostes<span class="noprint"> · clica un cercle per veure quantes notes hi ha de cada</span>`;
   if (!stats.some(s => s.n)) return card(title, chip, meta, `<div class="empty">Encara no hi ha valoracions.</div>`, cls);
   const cols = stats.length <= 5 ? stats.length : Math.min(5, Math.ceil(stats.length / 2));
   const body = `<div class="ggrid" style="--cols:${cols}">${stats.map(s => {
@@ -1324,7 +1341,7 @@ function satisfactionOf(cfg, m, data) {
 const G_R = 86;
 function gauge(mean, dist, n, lo = 0, hi = 10) {
   const t = `<b>Mitjana ${mean !== null ? fmt1(mean) : "–"} sobre ${hi}</b>${n} valoracions${dist ? distHtml(dist, lo) : ""}`;
-  return `<div class="gauge" data-v="${mean !== null ? mean : ""}" data-max="${hi}" data-tip="${esc(t)}" role="img" aria-label="Mitjana ${mean !== null ? fmt1(mean) : "sense dades"} sobre ${hi}">
+  return `<div class="gauge" data-v="${mean !== null ? mean : ""}" data-max="${hi}"${dist && n ? ` data-dist="${dist.join(",")}" data-lo="${lo}" tabindex="0"` : ""} data-tip="${esc(t)}" role="img" aria-label="Mitjana ${mean !== null ? fmt1(mean) : "sense dades"} sobre ${hi}">
     <svg viewBox="-6 -6 212 212" aria-hidden="true">
       <circle class="gtrack" cx="100" cy="100" r="${G_R}" />
       <circle class="garc" cx="100" cy="100" r="${G_R}" pathLength="100" transform="rotate(-90 100 100)" style="stroke-dashoffset:100" />
@@ -1665,6 +1682,37 @@ function renderHome() {
 }
 
 const mainEl = document.getElementById("main");
+// Recompte de notes d'un cercle (clic)
+const gpop = document.createElement("div"); gpop.id = "gpop"; gpop.setAttribute("role", "dialog"); document.body.appendChild(gpop);
+let gpopFor = null;
+const closeGpop = () => { gpop.classList.remove("on"); gpopFor = null; };
+function openGpop(g) {
+  if (gpopFor === g) { closeGpop(); return; }
+  const dist = g.dataset.dist.split(",").map(Number), lo = +g.dataset.lo, n = dist.reduce((a, b) => a + b, 0), max = Math.max(1, ...dist);
+  gpop.innerHTML = `<div class="gp-h"><span>Recompte de notes</span><span><b>${n}</b> valoracions</span></div>
+    <div class="gp-c">${dist.map((d, i) => `<div class="gp-col" title="${d} ${d === 1 ? "persona" : "persones"} han posat un ${i + lo} (${Math.round(100 * d / n)}%)">
+      <span class="gp-n${d ? "" : " z"}">${d}</span><div class="gp-bar" style="height:${d ? Math.max(2, 34 * d / max) : 0}px"></div><span class="gp-s">${i + lo}</span></div>`).join("")}</div>`;
+  tip.style.display = "none";
+  const r = g.getBoundingClientRect(); gpop.style.left = "0px"; gpop.style.top = "0px"; gpop.classList.add("on");
+  const w = gpop.offsetWidth, h = gpop.offsetHeight;
+  let x = r.left + r.width / 2 - w / 2, y = r.bottom + 8;
+  if (y + h > innerHeight - 8) y = r.top - h - 8;
+  x = Math.max(8, Math.min(innerWidth - w - 8, x));
+  gpop.style.left = x + "px"; gpop.style.top = y + "px"; gpopFor = g;
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest(".gauge[data-dist]");
+  if (g) { openGpop(g); return; }
+  if (!e.target.closest("#gpop")) closeGpop();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeGpop();
+  const g = e.target.closest && e.target.closest(".gauge[data-dist]");
+  if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openGpop(g); }
+});
+addEventListener("scroll", closeGpop, { passive: true }); addEventListener("resize", closeGpop);
+document.addEventListener("mouseover", e => { if (gpopFor && e.target.closest("[data-tip]") === gpopFor) tip.style.display = "none"; });
+
 mainEl.addEventListener("click", e => {
   const p = e.target.closest("[data-period]");
   if (p) { period.mode = p.dataset.period; if (period.mode !== "custom") { period.from = ""; period.to = ""; } drawFilters(); drawContent(); return; }
