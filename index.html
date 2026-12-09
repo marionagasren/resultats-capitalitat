@@ -605,6 +605,23 @@
     .sumprint p { font-size: 10px; margin: 0 0 3px; } .sumprint q { font-size: 9.5px; }
   }
 
+  /* Botó Destacats al lateral */
+  .hlbtn { display: flex; align-items: center; gap: 10px; width: 100%; margin: 10px 0 4px; padding: 12px 14px; border: 0; border-radius: 14px; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 600; color: #3b1f0e; text-align: left;
+    background: linear-gradient(120deg, var(--accent-2), var(--accent)); box-shadow: 0 8px 18px -12px rgba(180,104,58,.8); transition: transform .2s, box-shadow .2s; }
+  .hlbtn[hidden] { display: none; }
+  .hlbtn svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+  .hlbtn span { flex: 1; } .hlbtn i { font-style: normal; font-size: 18px; line-height: 1; opacity: .7; transition: transform .2s; }
+  .hlbtn:hover { transform: translateY(-1px); box-shadow: 0 12px 22px -12px rgba(180,104,58,.9); } .hlbtn:hover i { transform: translateX(3px); }
+  .hlbtn:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+  body.home .hlbtn { display: none; }
+  #sumdlg.hldlg { width: min(860px, calc(100vw - 24px)); }
+  #sumdlg.hldlg .hl-g { grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  #sumdlg.hldlg .hl-i { animation: slIn .55s calc(var(--i) * .08s + .1s) cubic-bezier(.2,.8,.2,1) both; padding: 18px 18px 16px; }
+  #sumdlg.hldlg .hl-n { font-size: 46px; }
+  @media (max-width: 600px) { #sumdlg.hldlg .hl-g { grid-template-columns: 1fr; } }
+  @media print { .hlbtn { display: none !important; } }
+
   /* Destacats */
   .hl-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 4px; }
   .hl-i { background: var(--shell); border-radius: 14px; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 6px; position: relative; overflow: hidden; }
@@ -752,6 +769,7 @@
       <div class="greet">Resultats de les enquestes<b>Valoració de la Capitalitat</b></div>
     </div>
     <nav id="tabs" aria-label="Seccions"></nav>
+    <button type="button" id="hlbtn" class="hlbtn" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.6 4.2 4.4.3-3.4 2.8 1.1 4.3L8 10.7l-3.7 2.4 1.1-4.3L2 6l4.4-.3z"/></svg><span>Destacats</span><i>›</i></button>
     <div id="toc"></div>
     <div class="sgroup tools">
       <div class="sgl">Eines</div>
@@ -1690,6 +1708,24 @@ function observeCards() {
 }
 addEventListener("beforeprint", () => document.querySelectorAll("#content .card").forEach(c => c.classList.add("inview")));
 
+// Destacats: finestra que s'obre des del lateral
+function openInsights() {
+  if (!lastInsights) return;
+  let dlg = document.getElementById("sumdlg");
+  if (!dlg) {
+    dlg = document.createElement("dialog"); dlg.id = "sumdlg"; document.body.appendChild(dlg);
+    dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest(".sumclose")) dlg.close(); });
+  }
+  const v = VIEWS.find(v => v.key === current);
+  dlg.innerHTML = `<div class="sumbox"><button class="sumclose" aria-label="Tanca">✕</button>
+    <div class="sumk">Destacats · ${esc(v ? v.label : "")}</div><h2>El més important de les respostes</h2>
+    <p class="sumsub">Calculat automàticament amb les dades${lastView && models[current] && lastView.total !== models[current].data.length ? " i els filtres aplicats" : ""}.</p>
+    ${lastInsights.replace(/^[\s\S]*?(<div class="hl-g">)/, "$1").replace(/<\/section>\s*$/, "")}</div>`;
+  dlg.classList.add("hldlg"); dlg.showModal();
+  dlg.addEventListener("close", () => dlg.classList.remove("hldlg"), { once: true });
+}
+document.getElementById("hlbtn").addEventListener("click", openInsights);
+
 // Comptador: de 0 (o del darrer valor mostrat) fins al total
 const cntShown = {};
 function countUp() {
@@ -1758,7 +1794,9 @@ function renderInsights(m, data) {
     <div class="hl-g">${ins.slice(0, 4).map((x, i) => `<div class="hl-i hl-${x.kind}" style="--i:${i}"><div class="hl-n">${x.big}<small>${x.unit}</small></div><p>${x.txt}</p><span>${x.sub}</span></div>`).join("")}</div></section>`;
 }
 
+let lastInsights = "";
 function renderSurveyView(m, data) {
+  lastInsights = "";
   const cfg = m.cfg, total = data.length, groups = m.groups;
   const times = data.map(r => r[0]).filter(t => t instanceof Date).sort((a, b) => b - a);
 
@@ -1801,7 +1839,7 @@ function renderSurveyView(m, data) {
   if (!m.data.length) html += `<section class="card w12"><div class="empty">Aquesta enquesta encara no té respostes. Les gràfiques apareixeran automàticament quan n'arribin.</div></section>`;
   else if (!total) html += `<section class="card w12"><div class="empty">Cap resposta compleix aquests filtres. Prova de treure'n algun.</div></section>`;
   else {
-    html += renderInsights(m, data);
+    lastInsights = renderInsights(m, data);
     if (total < 5 && total < m.data.length) html += `<section class="card w12 warn"><div class="empty">Només ${total} ${total === 1 ? "resposta compleix" : "respostes compleixen"} aquests filtres: interpreta els resultats amb prudència.</div></section>`;
   }
 
@@ -1956,6 +1994,7 @@ function drawContent() {
   else lastView = { html: `<div class="grid"><div class="status error">No s'ha trobat la pestanya d'aquesta enquesta al full.</div></div>`, total: 0 };
   content.innerHTML = lastView.html + `<footer>Dades en directe del full de respostes de les enquestes${mode === "gviz" ? " · via alternativa: Google pot ometre els «No ho sé» de les preguntes 0–10" : ""}. Mapa de districtes: Ajuntament de Barcelona (dades obertes).</footer>`;
   countUp(); observeCards();
+  document.getElementById("hlbtn").hidden = !lastInsights;
   drawStat();
   drawToc();
 }
