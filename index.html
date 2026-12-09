@@ -688,7 +688,7 @@ function renderCounts(title, values, multi, total) {
 }
 
 // Gràfic de columnes per a preguntes destacades
-const COLQ = { Ciutadania: ["1"] };
+const COLQ = {};
 function renderColumns(title, values, total) {
   const { rows, respondents } = countValues(values, true);
   const meta = `${respondents} de ${total} respostes · el % és sobre les persones que responen`;
