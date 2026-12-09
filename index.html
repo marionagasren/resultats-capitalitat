@@ -49,37 +49,45 @@
     box-shadow: var(--shadow); display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 8px; padding: 28px; }
 
   /* Lateral */
-  aside { position: sticky; top: 28px; align-self: start; display: flex; flex-direction: column; gap: 36px; padding: 8px 12px 8px 8px; min-height: calc(100vh - 140px); }
+  aside { position: sticky; top: 28px; align-self: start; display: flex; flex-direction: column; gap: 26px; padding: 8px 12px 8px 8px; min-height: calc(100vh - 140px); }
   .logo { display: block; width: 100%; max-width: 230px; height: auto; }
   @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .logo { filter: invert(1); } }
   :root[data-theme="dark"] .logo { filter: invert(1); }
-  .dl { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500;
-    background: var(--ink); color: var(--shell); padding: 10px 16px; border-radius: 999px; min-height: 24px; margin-top: 6px; }
-  .dl:hover { opacity: .88; } .dl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .dl-hint { font-size: 11px; color: var(--muted); padding-left: 4px; max-width: 220px; }
   .print-meta { display: none; }
   .kpis { display: contents; }
   .greet { color: var(--muted); margin-top: 22px; font-size: 15px; line-height: 1.35; }
   .greet b { color: var(--ink); font-weight: 500; display: block; }
-  nav#tabs { display: flex; flex-direction: column; gap: 22px; }
-  nav#tabs button { all: unset; cursor: pointer; display: block; color: var(--faint); transition: color .2s; border-radius: 8px; }
-  nav#tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-  nav#tabs .n { font-size: 22px; font-weight: 400; letter-spacing: -0.02em; display: block; line-height: 1.15; }
-  nav#tabs .s { font-size: 12px; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-  nav#tabs .s i { font-style: normal; display: inline-grid; place-items: center; min-width: 16px; height: 16px; border-radius: 8px; background: var(--card-2); font-size: 10px; padding: 0 4px; }
-  nav#tabs button:hover { color: var(--muted); }
-  nav#tabs button.active { color: var(--ink); }
-  nav#tabs button.active .n { font-size: 42px; font-weight: 300; letter-spacing: -0.035em; }
-  nav#tabs button.active .s { color: var(--muted); }
-  nav#tabs button.active .s::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
-  nav#tabs button.active .s i { display: none; }
-  .ctrl { margin-top: auto; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  nav#tabs { display: flex; flex-direction: column; gap: 18px; }
+  .sgroup, .navg { display: flex; flex-direction: column; gap: 2px; }
+  .sgl { font-size: 11px; font-weight: 500; color: var(--muted); margin: 0 0 6px 10px; display: flex; align-items: center; gap: 6px; }
+  .sgl::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--faint); }
+  nav#tabs button, .srow { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 1px;
+    align-items: center; padding: 9px 10px; border-radius: 10px; color: var(--ink); transition: background .15s; width: 100%; }
+  nav#tabs button:hover, .srow:hover { background: color-mix(in oklab, var(--card) 70%, transparent); }
+  nav#tabs button:focus-visible, .srow:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .ic { grid-row: 1 / span 2; width: 20px; height: 20px; display: grid; place-items: center; color: var(--muted); align-self: center; }
+  .ic svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  nav#tabs .n, .srow .n { font-size: 14px; font-weight: 500; line-height: 1.25; }
+  nav#tabs .d, .srow .d { grid-column: 2; font-size: 11px; color: var(--muted); line-height: 1.3; }
+  nav#tabs .cnt { grid-row: 1 / span 2; grid-column: 3; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--card-2); color: var(--muted); font-variant-numeric: tabular-nums; }
+  nav#tabs button.active { background: var(--card); box-shadow: inset 0 0 0 1px var(--hair); }
+  nav#tabs button.active .ic { color: var(--accent-ink); }
+  nav#tabs button.active .cnt { background: var(--accent-soft); color: var(--accent-ink); }
+  nav#tabs button.active .n::after { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: 7px; vertical-align: middle; }
+  .sw { grid-row: 1 / span 2; grid-column: 3; width: 28px; height: 16px; border-radius: 999px; background: var(--tick); position: relative; transition: background .2s; }
+  .sw i { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--shell); box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: left .2s; }
+  #auto.on .sw { background: var(--good); } #auto.on .sw i { left: 14px; }
+  .tools { margin-top: auto; }
+  .scard { background: var(--card); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+  .scard-h { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .live { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-bg); }
+  .scard-s { font-size: 11px; color: var(--muted); }
+  #updated { font-size: 12px; color: var(--ink); }
   .rail { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid var(--hair); background: var(--shell); }
   .pill { all: unset; cursor: pointer; font-size: 11px; font-weight: 500; padding: 6px 12px; border-radius: 999px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; min-height: 20px; }
   .pill:hover { color: var(--ink); }
   .pill.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
   .pill:focus-visible { outline: 2px solid var(--accent); }
-  #updated { font-size: 12px; color: var(--muted); padding-left: 4px; }
 
   /* Contingut */
   main { display: flex; flex-direction: column; gap: 10px; }
@@ -188,11 +196,15 @@
     aside { position: static; min-height: 0; gap: 18px; padding: 4px; }
     .logo { max-width: 170px; }
     nav#tabs { flex-direction: row; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-    nav#tabs button { background: var(--card); padding: 8px 14px; border-radius: 999px; white-space: nowrap; flex: none; }
-    nav#tabs button .n, nav#tabs button.active .n, nav#tabs button.resum .n, nav#tabs button.resum.active .n { font-size: 15px; font-weight: 500; letter-spacing: 0; }
-    nav#tabs button .s { display: none; }
-    nav#tabs button.active { background: var(--ink); color: var(--shell); }
-    .ctrl { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 0; }
+    nav#tabs .sgl, nav#tabs .d, nav#tabs .ic { display: none; }
+    .navg { flex-direction: row; gap: 6px; flex: none; }
+    nav#tabs button { width: auto; grid-template-columns: auto auto; background: var(--card); padding: 8px 12px; border-radius: 999px; white-space: nowrap; flex: none; }
+    nav#tabs .cnt { grid-row: 1; grid-column: 2; }
+    nav#tabs button.active { background: var(--ink); color: var(--shell); box-shadow: none; }
+    nav#tabs button.active .n::after { display: none; }
+    .tools { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; } .tools .sgl, .scard-s { display: none; }
+    .srow .n { font-size: 13px; white-space: nowrap; } #auto .d, #refresh .d { display: none; } .scard { flex-direction: row; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+    .tools #pdf { grid-column: 1 / -1; background: var(--ink); color: var(--shell); } .tools #pdf .ic, .tools #pdf .d { color: inherit; opacity: .8; }
     .card, .card.w3, .card.w4 { grid-column: span 12; }
   }
   @media (max-width: 560px) {
@@ -223,8 +235,6 @@
   .fstat b { color: var(--ink); font-weight: 600; }
   .pill.clear { background: var(--shell); border: 1px solid var(--hair); color: var(--ink); }
   .card.warn { background: color-mix(in oklab, var(--accent-soft) 50%, var(--card)); }
-  nav#tabs button.resum .n { font-size: 17px; }
-  nav#tabs button.resum.active .n { font-size: 34px; }
   .goto { cursor: pointer; transition: transform .15s; } .goto:hover { transform: translateY(-2px); } .goto:focus-visible { outline: 2px solid var(--accent); }
   .goto .kpi-foot b { color: var(--ink); font-weight: 600; }
   .note-row { font-size: 12px; color: var(--muted); } .note-row b { color: var(--ink); }
@@ -274,7 +284,7 @@
       display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 6px 28px; }
     aside > div:first-child { display: contents; }
     .greet { margin: 0; }
-    nav#tabs, .ctrl { display: none !important; }
+    nav#tabs, .tools, .scard { display: none !important; }
     .print-meta { display: block; grid-column: 1 / -1; }
     .print-meta h1 { font-size: 30px; font-weight: 300; letter-spacing: -0.03em; margin: 8px 0 0; }
     .print-meta p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
@@ -310,15 +320,20 @@
       <img class="logo" src="logo.png" alt="Barcelona 2026 · Capital Mundial de l'Arquitectura" width="905" height="420">
       <div class="greet">Resultats de les enquestes<b>Valoració de la Capitalitat</b></div>
     </div>
-    <nav id="tabs" aria-label="Enquestes"></nav>
-    <div class="ctrl">
-      <div class="rail" role="group" aria-label="Actualització">
-        <button class="pill" id="refresh" title="Torna a llegir el full ara">↻ Actualitza</button>
-        <button class="pill on" id="auto" aria-pressed="true" title="Actualitza cada 5 minuts">Auto · 5 min</button>
-      </div>
+    <nav id="tabs" aria-label="Seccions"></nav>
+    <div class="sgroup tools">
+      <div class="sgl">Eines</div>
+      <button class="srow" id="refresh" title="Torna a llegir el full ara">
+        <span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3"/></svg></span><span class="n">Actualitza ara</span></button>
+      <button class="srow" id="auto" aria-pressed="true" title="Actualitza cada 5 minuts">
+        <span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg></span><span class="n">Automàtic</span><span class="sw" aria-hidden="true"><i></i></span><span class="d">Actualitza cada 5 minuts</span></button>
+      <button class="srow" id="pdf">
+        <span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7M5 7l3 3 3-3M3 11.5v1.5h10v-1.5"/></svg></span><span class="n">Descarrega PDF</span><span class="d">Tria «Desa com a PDF»</span></button>
+    </div>
+    <div class="scard">
+      <div class="scard-h"><i class="live"></i>Dades en directe</div>
       <span id="updated">Carregant…</span>
-      <button class="dl" id="pdf"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z"/><path d="M7.25 7.689V2a.75.75 0 0 1 1.5 0v5.689l1.97-1.969a.749.749 0 1 1 1.06 1.06l-3.25 3.25a.749.749 0 0 1-1.06 0L4.22 6.78a.749.749 0 1 1 1.06-1.06l1.97 1.969Z"/></svg>Descarrega PDF</button>
-      <span class="dl-hint">S'obrirà la finestra d'impressió: tria «Desa com a PDF».</span>
+      <div class="scard-s">Full de respostes de Google Forms</div>
     </div>
     <div class="print-meta" id="printmeta"></div>
   </aside>
@@ -891,15 +906,22 @@ const VALID = VIEWS.map(v => v.key);
 let current = VALID.includes(location.hash.slice(1)) ? location.hash.slice(1) : "Ciutadania";
 let models = {}, mode = "xlsx", lastView = null, loaded = false;
 
+const NAVINFO = {
+  Resum: { d: "Les tres enquestes juntes", ic: '<path d="M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z"/>' },
+  Ciutadania: { d: "Públic de les activitats", ic: '<circle cx="6" cy="5.5" r="2.2"/><path d="M2 13c.4-2.3 2-3.6 4-3.6s3.6 1.3 4 3.6"/><circle cx="11.3" cy="6" r="1.7"/><path d="M11 9.5c1.6.1 2.7 1.2 3 3"/>' },
+  Voluntariat: { d: "Persones voluntàries", ic: '<path d="M8 13.5S2.5 10.4 2.5 6.4A2.9 2.9 0 0 1 8 5a2.9 2.9 0 0 1 5.5 1.4c0 4-5.5 7.1-5.5 7.1z"/>' },
+  Mediacio: { d: "Activitats de mediació", ic: '<path d="M2.5 3.5h8v5.5H6L3.5 11V9h-1zM10.5 6h3v5.5h-1V13L10 11.5H7.5V9.5"/>' },
+};
 function drawTabs() {
-  document.getElementById("tabs").innerHTML = VIEWS.map(v => {
-    const n = !loaded ? "…" : v.key === "Resum" ? SURVEYS.reduce((a, s) => a + (models[s.key] ? models[s.key].data.length : 0), 0) : (models[v.key] ? models[v.key].data.length : 0);
-    const sub = v.key === "Resum" ? "les tres enquestes" : "respostes";
-    return `<button data-key="${v.key}" class="${v.key === current ? "active" : ""} ${v.key === "Resum" ? "resum" : ""}" aria-current="${v.key === current}">
-      <span class="n">${esc(v.label)}</span><span class="s">${v.key === current ? `${n} ${sub}` : `<i>${n}</i> ${sub}`}</span></button>`;
-  }).join("");
+  const count = k => !loaded ? "…" : k === "Resum" ? SURVEYS.reduce((a, s) => a + (models[s.key] ? models[s.key].data.length : 0), 0) : (models[k] ? models[k].data.length : 0);
+  const btn = v => `<button data-key="${v.key}" class="${v.key === current ? "active" : ""}" aria-current="${v.key === current ? "page" : "false"}">
+      <span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true">${NAVINFO[v.key].ic}</svg></span>
+      <span class="n">${esc(v.label)}</span><span class="cnt" title="Respostes">${count(v.key)}</span>
+      <span class="d">${esc(NAVINFO[v.key].d)}</span></button>`;
+  document.getElementById("tabs").innerHTML =
+    `<div class="navg"><div class="sgl">Visió general</div>${btn(VIEWS[0])}</div>
+     <div class="navg"><div class="sgl">Qüestionaris</div>${VIEWS.slice(1).map(btn).join("")}</div>`;
 }
-
 function activeFilterText() {
   const parts = [];
   if (period.mode !== "all") parts.push(periodText());
