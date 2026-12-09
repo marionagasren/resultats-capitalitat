@@ -100,6 +100,25 @@
   .big small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-top: 6px; }
   .src { display: block; font-size: 11px; line-height: 1.35; color: var(--muted); margin-top: 2px; }
   .card .meta:has(.src) { margin-bottom: 0; }
+  /* Indicador circular */
+  .gwrap { display: flex; align-items: center; gap: 18px; margin-top: 14px; }
+  .gauge { position: relative; width: 150px; flex: none; aspect-ratio: 1; cursor: default; }
+  .gauge svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .gtrack { fill: none; stroke: var(--tick); stroke-width: 1.5; }
+  .garc { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 100 100; }
+  .gdot { fill: var(--accent); stroke: var(--card); stroke-width: 3; }
+  .gticks line { stroke: var(--faint); stroke-width: 1.2; stroke-linecap: round; }
+  .gauge.empty .gdot, .gauge.empty .garc { display: none; }
+  .gval { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+  .gval b { font-size: 38px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .gval small { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .gside { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .gside .vlines { margin-top: 0; height: 60px; gap: 2px; }
+  .gstat { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; } .gstat b { color: var(--ink); font-weight: 500; font-size: 20px; font-weight: 300; }
+  .gdot-l { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .gnote { font-size: 11px; color: var(--muted); }
+  @media (max-width: 1250px) and (min-width: 1101px) { .gauge { width: 124px; } .gval b { font-size: 30px; } }
+  @media (max-width: 380px) { .gauge { width: 124px; } .gval b { font-size: 30px; } }
   .kpi-foot { font-size: 12px; color: var(--muted); margin-top: 10px; }
   .badge { font-size: 10px; font-weight: 600; border-radius: 999px; padding: 2px 7px; }
   .badge.good { color: var(--good); background: var(--good-bg); } .badge.bad { color: var(--bad); background: var(--bad-bg); }
@@ -258,6 +277,7 @@
     .card { break-inside: avoid; page-break-inside: avoid; padding: 12px 14px 14px; border-radius: 12px; grid-column: span 12 !important; }
     .card.w4 { grid-column: span 4 !important; }
     .big { font-size: 40px; margin-top: 10px; }
+    .gauge { width: 120px; } .gval b { font-size: 28px; }
     .sun .kpi-foot { margin-top: 40px; }
     .sec { break-after: avoid; page-break-after: avoid; padding-top: 14px; }
     .sec h2 { font-size: 18px; }
@@ -638,6 +658,45 @@ function satisfactionOf(cfg, m, data) {
   return null;
 }
 
+// ───────────────────────── Indicador circular ─────────────────────────
+const G_R = 86;
+function gauge(mean, dist, n) {
+  const ticks = Array.from({ length: 10 }, (_, i) => {
+    const a = i / 10 * 2 * Math.PI - Math.PI / 2, r1 = 96, r2 = i % 5 === 0 ? 102 : 99.5;
+    return `<line x1="${(100 + r1 * Math.cos(a)).toFixed(1)}" y1="${(100 + r1 * Math.sin(a)).toFixed(1)}" x2="${(100 + r2 * Math.cos(a)).toFixed(1)}" y2="${(100 + r2 * Math.sin(a)).toFixed(1)}" />`;
+  }).join("");
+  const t = `<b>Mitjana ${mean !== null ? fmt1(mean) : "–"} sobre 10</b>${n} valoracions${dist ? distHtml(dist) : ""}`;
+  return `<div class="gauge" data-v="${mean !== null ? mean : ""}" data-tip="${esc(t)}" role="img" aria-label="Mitjana ${mean !== null ? fmt1(mean) : "sense dades"} sobre 10">
+    <svg viewBox="-6 -6 212 212" aria-hidden="true"><g class="gticks">${ticks}</g>
+      <circle class="gtrack" cx="100" cy="100" r="${G_R}" />
+      <circle class="garc" cx="100" cy="100" r="${G_R}" pathLength="100" transform="rotate(-90 100 100)" style="stroke-dashoffset:100" />
+      <circle class="gdot" cx="100" cy="${100 - G_R}" r="6" /></svg>
+    <div class="gval"><b>${mean !== null ? "0,0" : "–"}</b><small>/ 10</small></div></div>`;
+}
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+function setGauge(el, v) {
+  const a = v / 10 * 2 * Math.PI - Math.PI / 2;
+  el.querySelector(".garc").style.strokeDashoffset = 100 - v * 10;
+  const d = el.querySelector(".gdot"); d.setAttribute("cx", (100 + G_R * Math.cos(a)).toFixed(2)); d.setAttribute("cy", (100 + G_R * Math.sin(a)).toFixed(2));
+  el.querySelector(".gval b").textContent = fmt1(v);
+}
+function animateGauges() {
+  document.querySelectorAll(".gauge").forEach(el => {
+    if (el.dataset.v === "") { el.classList.add("empty"); return; }
+    const v = Math.max(0, Math.min(10, parseFloat(el.dataset.v)));
+    if (reduceMotion.matches) { setGauge(el, v); return; }
+    const dur = 1600, t0 = performance.now();
+    const step = now => {
+      if (!el.isConnected) return;
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      setGauge(el, v * e);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    setGauge(el, 0); requestAnimationFrame(step);
+  });
+}
+addEventListener("beforeprint", () => document.querySelectorAll(".gauge").forEach(el => { if (el.dataset.v !== "") setGauge(el, Math.max(0, Math.min(10, parseFloat(el.dataset.v)))); }));
+
 // ───────────────────────── Vista d'una enquesta ─────────────────────────
 function renderSurveyView(m, data) {
   const cfg = m.cfg, total = data.length, groups = m.groups;
@@ -651,8 +710,8 @@ function renderSurveyView(m, data) {
     if (c !== null) {
       const s = scaleStats(data.map(r => r[c]));
       const hc = m.g(cfg.headline.q).cols.find(x => x.i === c);
-      kpis += card(cfg.headline.label, "0 – 10", `<span class="src">Pregunta ${esc(cfg.headline.q)} · ítem «${esc(hc.item)}»</span>`, `<div class="big">${s.mean !== null ? fmt1(s.mean) : "–"}<small>/ 10</small></div>
-        <div class="kpi-foot">${s.n} valoracions${s.mean !== null ? ` · ${s.mean >= 7 ? "valoració alta" : s.mean >= 5 ? "valoració mitjana" : "valoració baixa"}` : ""}</div>`, "w4 sun");
+      kpis += card(cfg.headline.label, "0 – 10", `<span class="src">Pregunta ${esc(cfg.headline.q)} · ítem «${esc(hc.item)}»</span>`, `<div class="gwrap">${gauge(s.mean, s.dist, s.n)}
+        <div class="gside"><div class="gstat"><b>${s.n}</b> valoracions</div>${s.mean !== null ? `<div class="gstat"><i class="gdot-l"></i>${s.mean >= 7 ? "Valoració alta" : s.mean >= 5 ? "Valoració mitjana" : "Valoració baixa"}</div>` : ""}<div class="gnote">La volta sencera és un 10</div></div></div>`, "w4");
     }
   }
   const allScale = [];
@@ -661,8 +720,8 @@ function renderSurveyView(m, data) {
     const s = scaleStats(allScale), mx = Math.max(1, ...s.dist);
     const qs = groups.filter(g => g.cols.some(c => c.item)).map(g => `${g.num} (${g.cols.filter(c => c.item).length} ítems)`);
     const qtxt = qs.length > 1 ? qs.slice(0, -1).join(", ") + " i " + qs[qs.length - 1] : qs[0];
-    kpis += card("Totes les valoracions 0–10", `${s.n}`, `<span class="src">Mitjana de totes les notes de les preguntes ${esc(qtxt)}. No hi compten els «No ho sé».</span>`, `<div class="big">${s.mean !== null ? fmt1(s.mean) : "–"}<small>mitjana</small></div>
-      <div class="vlines">${s.dist.map((n, i) => `<div class="c" data-tip="${esc(`<b>Nota ${i}</b>${n} puntuacions`)}"><div class="l ${i >= 7 ? "acc" : ""}" style="height:${n ? Math.max(4, 52 * n / mx) : 2}px"></div><span>${i}</span></div>`).join("")}</div>`, "w4");
+    kpis += card("Totes les valoracions 0–10", `${s.n}`, `<span class="src">Mitjana de totes les notes de les preguntes ${esc(qtxt)}. No hi compten els «No ho sé».</span>`, `<div class="gwrap">${gauge(s.mean, s.dist, s.n)}
+      <div class="gside"><div class="vlines">${s.dist.map((n, i) => `<div class="c" data-tip="${esc(`<b>Nota ${i}</b>${n} puntuacions`)}"><div class="l ${i >= 7 ? "acc" : ""}" style="height:${n ? Math.max(4, 44 * n / mx) : 2}px"></div><span>${i}</span></div>`).join("")}</div><div class="gnote">Puntuacions per nota</div></div>`, "w4");
   }
   if (cfg.extraKpi) {
     const gr = m.g(cfg.extraKpi.q);
@@ -885,6 +944,7 @@ function drawContent() {
   else if (models[current]) lastView = renderSurveyView(models[current], filteredRows(models[current]));
   else lastView = { html: `<div class="grid"><div class="status error">No s'ha trobat la pestanya d'aquesta enquesta al full.</div></div>`, total: 0 };
   content.innerHTML = lastView.html + `<footer>Dades en directe del full de respostes de les enquestes${mode === "gviz" ? " · via alternativa: Google pot ometre els «No ho sé» de les preguntes 0–10" : ""}. Mapa de districtes: Ajuntament de Barcelona (dades obertes).</footer>`;
+  animateGauges();
   drawStat();
 }
 
