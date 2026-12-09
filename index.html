@@ -436,7 +436,10 @@
 
   /* ── PDF / impressió ── */
   .printhead { display: none; }
-  @page { size: A4; margin: 14mm 13mm 14mm; }
+  @page { size: A4; margin: 14mm 13mm 16mm;
+    @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; }
+    @bottom-left { content: ""; } @bottom-right { content: ""; }
+    @bottom-center { content: counter(page); font: 400 9px Inter, system-ui, sans-serif; color: #9a958d; } }
   @media print {
     :root, :root[data-theme="dark"] { color-scheme: light;
       --bg: #fff; --shell: #fff; --card: #fff; --card-2: #fff; --ink: #1c1b19; --muted: #66625c; --faint: #a9a49b; --hair: #e2ddd4;
@@ -450,7 +453,7 @@
     /* Capçalera de l'informe */
     .printhead { display: flex !important; align-items: flex-start; justify-content: space-between; gap: 24px;
       padding-bottom: 12px; margin-bottom: 4px; border-bottom: 2px solid var(--accent); }
-    .printhead .ph-k { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); }
+    .printhead .ph-k { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); }
     .printhead h1 { font-size: 30px; font-weight: 300; letter-spacing: -0.03em; margin: 2px 0 6px; line-height: 1.05; }
     .printhead p { margin: 1px 0 0; color: var(--muted); font-size: 10.5px; }
     .printhead img { height: 44px; width: auto; flex: none; }
@@ -1476,7 +1479,7 @@ document.getElementById("pdf").addEventListener("click", () => {
   const d = now.toLocaleDateString("ca-ES", { day: "numeric", month: "long", year: "numeric" });
   const parts = activeFilterText();
   const hh = now.toLocaleTimeString("ca-ES", { hour: "2-digit", minute: "2-digit" });
-  document.getElementById("printhead").innerHTML = `<div><div class="ph-k">Qüestionari de satisfacció i impacte</div><h1>${esc(v.label)}</h1><p><b>${lastView ? lastView.total : 0}</b> respostes · Informe generat el ${esc(d)} a les ${esc(hh)}</p>${parts.length ? `<p>Filtres aplicats: ${esc(parts.join(" · "))}</p>` : ""}</div><img src="logo.png" alt="Barcelona 2026 · Capital Mundial de l'Arquitectura">`;
+  document.getElementById("printhead").innerHTML = `<div><div class="ph-k">Qüestionari de satisfacció i impacte</div><h1>${esc(v.label)}</h1>${parts.length ? `<p>Filtres aplicats: ${esc(parts.join(" · "))}</p>` : ""}</div><img src="logo.png" alt="Barcelona 2026 · Capital Mundial de l'Arquitectura">`;
   const oldTitle = document.title;
   document.title = `Resultats Capitalitat - ${v.label} - ${dayKey(now)}`;
   const restore = () => { document.title = oldTitle; removeEventListener("afterprint", restore); };
