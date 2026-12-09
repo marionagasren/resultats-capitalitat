@@ -766,10 +766,6 @@
   html:root[data-accent="rosa"][data-theme="dark"] { --accent: #d899a2; --accent-soft: #4b2c31; --accent-ink: #eab3bb; --accent-2: #8c5560; --sun-1: #3d2428; }
   @media (prefers-color-scheme: dark) { html:root[data-accent="rosa"]:not([data-theme="light"]) { --accent: #d899a2; --accent-soft: #4b2c31; --accent-ink: #eab3bb; --accent-2: #8c5560; --sun-1: #3d2428; } }
   @media print { html:root[data-accent="rosa"][data-accent] { --accent: #ce8690; --accent-soft: #f3dde0; --accent-ink: #9e5562; --accent-2: #e6b9bf; --on-accent: #3a1419; } }
-  html:root[data-accent="granat"] { --accent: #6e2236; --accent-soft: #ead3d8; --accent-ink: #5a1a2b; --accent-2: #b9808e; --sun-1: #f3e1e5; --on-accent: #ffffff; --rc-1: #e8c2ca; --rc-2: #8e3a50; --rc-3: #a85c6e; }
-  html:root[data-accent="granat"][data-theme="dark"] { --accent: #b4566c; --accent-soft: #45202a; --accent-ink: #d88a9b; --accent-2: #7a3446; --sun-1: #3a1b22; }
-  @media (prefers-color-scheme: dark) { html:root[data-accent="granat"]:not([data-theme="light"]) { --accent: #b4566c; --accent-soft: #45202a; --accent-ink: #d88a9b; --accent-2: #7a3446; --sun-1: #3a1b22; } }
-  @media print { html:root[data-accent="granat"][data-accent] { --accent: #6e2236; --accent-soft: #ead3d8; --accent-ink: #5a1a2b; --accent-2: #b9808e; --on-accent: #ffffff; } }
   html:root[data-accent="verd"] { --accent: #777f5d; --accent-soft: #e3e6d6; --accent-ink: #555c3f; --accent-2: #b5bb9c; --sun-1: #ebeee0; --on-accent: #ffffff; --rc-1: #dfe3cd; --rc-2: #8a9270; --rc-3: #a6ad8a; }
   html:root[data-accent="verd"][data-theme="dark"] { --accent: #9ba380; --accent-soft: #343826; --accent-ink: #bcc4a0; --accent-2: #5d6447; --sun-1: #2b2e21; }
   @media (prefers-color-scheme: dark) { html:root[data-accent="verd"]:not([data-theme="light"]) { --accent: #9ba380; --accent-soft: #343826; --accent-ink: #bcc4a0; --accent-2: #5d6447; --sun-1: #2b2e21; } }
@@ -813,7 +809,6 @@
       <span>Color</span>
       <button type="button" data-acc="" style="--sw:#e39a68" title="Taronja" aria-label="Taronja"></button>
       <button type="button" data-acc="rosa" style="--sw:#ce8690" title="Rosa" aria-label="Rosa"></button>
-      <button type="button" data-acc="granat" style="--sw:#6e2236" title="Granat" aria-label="Granat"></button>
       <button type="button" data-acc="verd" style="--sw:#777f5d" title="Verd" aria-label="Verd"></button>
       <button type="button" data-acc="blau" style="--sw:#8dacba" title="Blau" aria-label="Blau"></button>
     </div>
@@ -1765,6 +1760,7 @@ document.getElementById("hlbtn").addEventListener("click", openInsights);
   const root = document.documentElement, btns = document.querySelectorAll(".palette button");
   const apply = k => { if (k) root.dataset.accent = k; else delete root.dataset.accent; btns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.acc === (k || "")))); };
   let saved = ""; try { saved = localStorage.getItem("color") || ""; } catch (e) {}
+  if (![...btns].some(b => b.dataset.acc === saved)) saved = "";
   apply(saved);
   btns.forEach(b => b.addEventListener("click", () => { apply(b.dataset.acc); try { localStorage.setItem("color", b.dataset.acc); } catch (e) {} }));
 })();
