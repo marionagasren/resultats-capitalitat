@@ -156,6 +156,8 @@
     box-shadow: 0 8px 18px -12px rgba(180,104,58,.7); transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
   .tools #pdf:hover { transform: translateY(-1px); filter: saturate(1.08) brightness(1.02); box-shadow: 0 12px 22px -12px rgba(180,104,58,.8); }
   .tools #pdf .ic, .tools #pdf .d { color: rgba(59,31,14,.72); }
+  .tools #pdf { display: flex; align-items: center; justify-content: center; gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+  .tools #pdf .ic { color: #3b1f0e; } .tools #pdf .ic svg { width: 18px; height: 18px; stroke-width: 1.7; } .tools #pdf .n { font-size: 15px; font-weight: 600; letter-spacing: .04em; }
   .rcard .chip { background: rgba(255,255,255,.35); border-color: rgba(59,31,14,.18); color: #3b1f0e; }
   .rcard .rlab, .rcard .kpi-foot { color: rgba(59,31,14,.72); }
   .resp { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px 0 4px; }
@@ -469,8 +471,8 @@
         <span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3"/></svg></span><span class="n">Actualitza ara</span></button>
       <button class="srow" id="auto" aria-pressed="true" title="Actualitza cada 5 minuts">
         <span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg></span><span class="n">Automàtic</span><span class="sw" aria-hidden="true"><i></i></span><span class="d">Actualitza cada 5 minuts</span></button>
-      <button class="srow" id="pdf">
-        <span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7M5 7l3 3 3-3M3 11.5v1.5h10v-1.5"/></svg></span><span class="n">Descarrega PDF</span><span class="d">Tria «Desa com a PDF»</span></button>
+      <button class="srow" id="pdf" title="Descarrega en PDF" aria-label="Descarrega en PDF">
+        <span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7M5 7l3 3 3-3M3 11.5v1.5h10v-1.5"/></svg></span><span class="n">PDF</span></button>
     </div>
     <div class="scard">
       <div class="scard-h"><i class="live"></i>Dades en directe</div>
