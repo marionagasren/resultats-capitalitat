@@ -410,6 +410,23 @@
   .toc a.on .tn { color: var(--accent); }
   .toc a.on::before { content: ""; position: absolute; left: -11px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--accent); }
   @media (max-width: 900px) { .toc { background: var(--card); padding: 10px 6px; } .toc summary { margin: 0; font-size: 13px; color: var(--ink); } .toc[open] summary { margin-bottom: 8px; } }
+  /* Radar */
+  .rwrap { display: flex; justify-content: center; margin-top: 6px; }
+  .radar { width: 100%; max-width: 540px; height: auto; overflow: visible; }
+  .rbg { fill: var(--card-2); }
+  .rring { fill: none; stroke: var(--tick); stroke-width: 1; }
+  .raxis { stroke: var(--tick); stroke-width: 1; stroke-dasharray: 2 3; }
+  .rtick { font-size: 9.5px; fill: var(--muted); dominant-baseline: middle; text-anchor: middle; paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
+  .rarea { stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+  .rpt { fill: var(--card); stroke: var(--accent); stroke-width: 1.6; }
+  .rend { fill: var(--accent-ink); }
+  .rshape { animation: rgrow 1.1s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes rgrow { from { transform: scale(0); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .rshape { animation: none; } }
+  .rlab text { font-size: 12px; fill: var(--ink); }
+  .rlab .rv { font-size: 10.5px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .rlab, .rhit { cursor: default; }
+  .rhit { stroke: transparent; stroke-width: 18; }
   /* Comparativa */
   .cmp3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
   .cmp3 h4 { font-size: 12px; font-weight: 600; margin: 0 0 10px; } .cmp3 h4 span { font-weight: 400; color: var(--muted); margin-left: 4px; }
@@ -762,6 +779,48 @@ function renderCounts(title, values, multi, total, alpha = false) {
 
 // Gràfic de columnes per a preguntes destacades
 const COLQ = {};
+// Preguntes amb gràfic de radar
+const RADARQ = { Ciutadania: ["1", "2"] };
+function renderRadar(title, values, total, multi, alpha) {
+  let { rows, respondents } = countValues(values, multi);
+  const meta = `${respondents} de ${total} respostes${multi ? " · el % és sobre les persones que responen" : ""}`;
+  if (rows.length < 3) return renderCounts(title, values, multi, total, alpha);
+  if (alpha) rows = rows.map(r => ({ ...r, label: r.label.replace(/\s*\([^)]*\)\s*/g, " ").trim() })).sort((a, b) => a.label.localeCompare(b.label, "ca"));
+  const W = 500, H = 360, cx = W / 2, cy = H / 2 + 4, Rr = 114, n = rows.length;
+  const pc = rows.map(r => 100 * r.n / respondents);
+  const step = Math.max(...pc) > 50 ? 20 : 10, top = Math.max(step, Math.ceil(Math.max(...pc) / step) * step);
+  const ang = i => -Math.PI / 2 + i * 2 * Math.PI / n;
+  const pt = (i, v) => [cx + Rr * v / top * Math.cos(ang(i)), cy + Rr * v / top * Math.sin(ang(i))];
+  const P = pc.map((v, i) => pt(i, Math.max(v, top * 0.04)));
+  // corba tancada suau (Catmull-Rom → Bézier)
+  let d = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n], t = 0.2;
+    d += `C${(p1[0] + (p2[0] - p0[0]) * t).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) * t).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) * t).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) * t).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  const rings = []; for (let v = step; v <= top; v += step) rings.push(v);
+  // eix de les xifres: entre les dues opcions amb valors més baixos
+  let gi = 0; for (let i = 1; i < n; i++) if (pc[i] + pc[(i + 1) % n] < pc[gi] + pc[(gi + 1) % n]) gi = i;
+  const ta = ang(gi) + Math.PI / n;
+  const svg = `<svg class="radar" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(rows.map((r, i) => `${r.label} ${Math.round(pc[i])}%`).join(", "))}">
+    <defs><radialGradient id="rg${n}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="var(--accent)" stop-opacity=".12"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".42"/></radialGradient></defs>
+    <circle cx="${cx}" cy="${cy}" r="${Rr}" class="rbg"/>
+    ${rings.map(v => `<circle cx="${cx}" cy="${cy}" r="${(Rr * v / top).toFixed(1)}" class="rring"/>`).join("")}
+    ${rows.map((_, i) => { const [x, y] = pt(i, top); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="raxis"/>`; }).join("")}
+    ${rings.map(v => `<text class="rtick" x="${(cx + Rr * v / top * Math.cos(ta)).toFixed(1)}" y="${(cy + Rr * v / top * Math.sin(ta)).toFixed(1)}">${v}%</text>`).join("")}
+    <g class="rshape" style="transform-origin:${cx}px ${cy}px"><path d="${d}Z" fill="url(#rg${n})" class="rarea"/>
+    ${P.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" class="rpt"/>`).join("")}</g>
+    ${rows.map((r, i) => { const [x, y] = pt(i, top), c = Math.cos(ang(i)), sn = Math.sin(ang(i));
+      const lx = cx + (Rr + 16) * c, ly = cy + (Rr + 16) * sn, anc = c > 0.3 ? "start" : c < -0.3 ? "end" : "middle", dy = sn < -0.5 ? -8 : sn > 0.5 ? 12 : 0;
+      const tip = esc(`<b>${r.label}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, respondents)}`);
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" class="rend"/>
+        <g class="rlab" data-tip="${tip}"><text x="${lx.toFixed(1)}" y="${(ly + dy).toFixed(1)}" text-anchor="${anc}">${esc(r.label)}</text>
+        <text class="rv" x="${lx.toFixed(1)}" y="${(ly + dy + 13).toFixed(1)}" text-anchor="${anc}">${pct(r.n, respondents)} · ${r.n}</text></g>
+        <line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="rhit" data-tip="${tip}"/>`; }).join("")}
+  </svg>`;
+  return card(title, multi ? "Múltiple" : `n = ${respondents}`, meta, `<div class="rwrap">${svg}</div>`);
+}
+
 // Preguntes amb les opcions en ordre alfabètic i sense el text entre parèntesis
 const ALPHAQ = { Ciutadania: ["1"] };
 function renderColumns(title, values, total) {
@@ -1090,6 +1149,7 @@ function renderSurveyView(m, data) {
     else if (MAPQ[cfg.key] === g.num) html += renderMap(title, values, total);
     else if ((WORLDQ[cfg.key] || []).includes(g.num)) html += renderWorld(title, values, total);
     else if ((CATQ[cfg.key] || []).includes(g.num)) html += renderCat(title, values, total);
+    else if ((RADARQ[cfg.key] || []).includes(g.num)) html += renderRadar(title, values, total, type === "multi", (ALPHAQ[cfg.key] || []).includes(g.num));
     else if ((COLQ[cfg.key] || []).includes(g.num)) html += renderColumns(title, values, total);
     else if (type !== "multi" && (DONUTQ[cfg.key] || []).includes(g.num)) html += renderDonutQ(title, values, total);
     else html += renderCounts(title, values, type === "multi", total, (ALPHAQ[cfg.key] || []).includes(g.num));
