@@ -464,6 +464,27 @@
   .sumb q { display: block; font-size: 12px; font-style: italic; color: var(--muted); padding-left: 10px; border-left: 2px solid var(--accent-soft); margin-top: 4px; quotes: "«" "»"; }
   @media (max-width: 600px) { .sumbox { padding: 24px 18px 20px; } .sumh { flex-direction: column; gap: 2px; } }
 
+  /* Efecte en passar el ratolí: llum que segueix el cursor */
+  @media (hover: hover) and (pointer: fine) {
+    .card { isolation: isolate; transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease; }
+    .card::before, .hcard::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--accent) 22%, transparent), transparent 60%);
+      opacity: 0; transition: opacity .35s ease; }
+    .card:not(.sun)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1.5px;
+      background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--accent), transparent 70%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+      opacity: 0; transition: opacity .35s ease; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -26px rgba(60,40,20,.38); }
+    .card:hover::before, .card:not(.sun):hover::after, .hcard:hover::after { opacity: 1; }
+    .rcard::before { background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.38), transparent 60%); }
+    .rcard::after { background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.8), transparent 70%); }
+    .hcard::after { z-index: 2; mix-blend-mode: soft-light; background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.65), transparent 60%); }
+    .hcard { transform-style: preserve-3d; will-change: transform; }
+    .hcard:hover { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px); }
+    [data-theme="dark"] .card::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--accent) 16%, transparent), transparent 60%); }
+  }
+  @media (prefers-reduced-motion: reduce) { .card:hover, .hcard:hover { transform: none; } }
+
   /* ── PDF / impressió ── */
   .printhead { display: none; }
   @page { size: A4; margin: 14mm 13mm 16mm;
@@ -475,6 +496,8 @@
       --bg: #fff; --shell: #fff; --card: #fff; --card-2: #fff; --ink: #1c1b19; --muted: #66625c; --faint: #a9a49b; --hair: #e2ddd4;
       --accent: #e39a68; --accent-soft: #f6d9c1; --accent-ink: #b4683a; --tick: #ddd8cf; --duo: #5b6285; --duo-2: #a3a8c6; --accent-2: #f4cba9; --sun-1: #fff; --sun-2: #fff; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; }
+    .card::before, .card:not(.sun)::after, .hcard::after { display: none !important; }
+    .card { transform: none !important; }
     html, body { background: #fff !important; font-size: 11px; }
     aside, .phead, #tooltip, footer, .noprint, #filters, .goto .chip, #sumdlg { display: none !important; }
     .shell { display: block; margin: 0; padding: 0; border-radius: 0; max-width: none; background: #fff; }
@@ -1331,10 +1354,25 @@ function animateGauges() {
     setGauge(el, 0); requestAnimationFrame(step);
   });
 }
+// Efecte de llum i inclinació que segueix el cursor
+(() => {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  let raf = 0, ev = null;
+  addEventListener("pointermove", e => { ev = e; if (!raf) raf = requestAnimationFrame(() => {
+    raf = 0; const el = ev.target.closest && ev.target.closest(".card, .hcard"); if (!el) return;
+    const r = el.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+    el.style.setProperty("--mx", x + "px"); el.style.setProperty("--my", y + "px");
+    if (el.classList.contains("hcard") && !reduceMotion.matches) {
+      el.style.setProperty("--ry", ((x / r.width - .5) * 8).toFixed(2) + "deg");
+      el.style.setProperty("--rx", ((.5 - y / r.height) * 8).toFixed(2) + "deg");
+    }
+  }); }, { passive: true });
+})();
+
 // Comptador: de 0 (o del darrer valor mostrat) fins al total
 const cntShown = {};
 function countUp() {
-  document.querySelectorAll(".cnt").forEach(el => {
+  document.querySelectorAll(".cnt[data-k]").forEach(el => {
     const k = el.dataset.k, to = +el.dataset.n, from = cntShown[k] || 0;
     cntShown[k] = to;
     if (from === to || reduceMotion.matches) { el.textContent = to; return; }
@@ -1348,7 +1386,7 @@ function countUp() {
     el.textContent = from; requestAnimationFrame(step);
   });
 }
-addEventListener("beforeprint", () => document.querySelectorAll(".cnt").forEach(el => el.textContent = el.dataset.n));
+addEventListener("beforeprint", () => document.querySelectorAll(".cnt[data-k]").forEach(el => el.textContent = el.dataset.n));
 addEventListener("beforeprint", () => document.querySelectorAll(".gauge").forEach(el => { if (el.dataset.v !== "") setGauge(el, Math.max(0, Math.min(gmax(el), parseFloat(el.dataset.v)))); }));
 
 // ───────────────────────── Vista d'una enquesta ─────────────────────────
