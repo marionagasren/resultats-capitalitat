@@ -19,7 +19,7 @@
     color-scheme: light;
     --bg: #e8e7e4; --shell: #fbfaf8; --card: #f4f2ee; --card-2: #efece6;
     --ink: #1c1b19; --muted: #8d8a84; --faint: #c9c5be; --hair: #e4e0d8;
-    --accent: #e39a68; --accent-soft: #f6d9c1; --accent-ink: #b4683a; --tick: #ddd8cf;
+    --accent: #e39a68; --accent-soft: #f6d9c1; --accent-ink: #b4683a; --tick: #ddd8cf; --duo: #5b6285;
     --good: #3f9a54; --good-bg: #e3f2e5; --bad: #cf3f3f; --bad-bg: #fbe4e2;
     --sun-1: #fde7d2; --sun-2: #fbfaf8;
     --shadow: 0 30px 80px -30px rgba(60,50,35,.25);
@@ -29,7 +29,7 @@
       color-scheme: dark;
       --bg: #0f0e0d; --shell: #171614; --card: #201e1b; --card-2: #26231f;
       --ink: #f1ede7; --muted: #9a958d; --faint: #5a5650; --hair: #2e2b27;
-      --accent: #e9a274; --accent-soft: #5a3c29; --accent-ink: #f0b48c; --tick: #3a3631;
+      --accent: #e9a274; --accent-soft: #5a3c29; --accent-ink: #f0b48c; --tick: #3a3631; --duo: #9aa2c8;
       --good: #6cc27e; --good-bg: #1d3323; --bad: #f07a72; --bad-bg: #3a1f1d;
       --sun-1: #4a3020; --sun-2: #201e1b; --shadow: none;
     }
@@ -38,7 +38,7 @@
     color-scheme: dark;
     --bg: #0f0e0d; --shell: #171614; --card: #201e1b; --card-2: #26231f;
     --ink: #f1ede7; --muted: #9a958d; --faint: #5a5650; --hair: #2e2b27;
-    --accent: #e9a274; --accent-soft: #5a3c29; --accent-ink: #f0b48c; --tick: #3a3631;
+    --accent: #e9a274; --accent-soft: #5a3c29; --accent-ink: #f0b48c; --tick: #3a3631; --duo: #9aa2c8;
     --good: #6cc27e; --good-bg: #1d3323; --bad: #f07a72; --bad-bg: #3a1f1d;
     --sun-1: #4a3020; --sun-2: #201e1b; --shadow: none;
   }
@@ -278,6 +278,24 @@
   .cmap path.ref { stroke: var(--muted); stroke-width: 1; }
   .cmap .prov { fill: none; stroke: var(--muted); opacity: .45; stroke-width: 1 !important; stroke-dasharray: 3 3; pointer-events: none; }
   @media (max-width: 900px) { .cwrap { grid-template-columns: 1fr; } }
+  /* Anell sí/no */
+  .dwrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding-top: 6px; }
+  .dchart { position: relative; width: min(190px, 70%); aspect-ratio: 1; }
+  .donut { width: 100%; height: 100%; display: block; }
+  .dseg { fill: none; stroke-width: 11; animation: dgrow 1.2s cubic-bezier(.2,.7,.2,1) both; cursor: default; }
+  .dseg:hover { opacity: .85; }
+  @keyframes dgrow { from { stroke-dasharray: 0 var(--c); } }
+  @media (prefers-reduced-motion: reduce) { .dseg { animation: none; } }
+  .d0 { stroke: var(--duo); background: var(--duo); } .d1 { stroke: var(--accent); background: var(--accent); } .d2 { stroke: var(--faint); background: var(--faint); }
+  .dc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+  .dc b { font-size: 30px; font-weight: 500; line-height: 1; letter-spacing: -.02em; }
+  .dc span { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .dleg { width: 100%; border-top: 1px solid var(--hair); }
+  .dl { display: grid; grid-template-columns: 10px 1fr auto 34px; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--hair); font-size: 13px; }
+  .dl:last-child { border-bottom: 0; }
+  .dl i { width: 10px; height: 10px; border-radius: 3px; }
+  .dl b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dl em { font-style: normal; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
   /* Comparativa */
   .cmp3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
   .cmp3 h4 { font-size: 12px; font-weight: 600; margin: 0 0 10px; } .cmp3 h4 span { font-weight: 400; color: var(--muted); margin-left: 4px; }
@@ -290,7 +308,7 @@
   @media print {
     :root, :root[data-theme="dark"] { color-scheme: light;
       --bg: #fff; --shell: #fff; --card: #f4f2ee; --card-2: #efece6; --ink: #1c1b19; --muted: #6f6b65; --faint: #b9b4ac; --hair: #e4e0d8;
-      --accent: #e39a68; --accent-soft: #f6d9c1; --accent-ink: #b4683a; --tick: #ddd8cf; --sun-1: #fde7d2; --sun-2: #f4f2ee; }
+      --accent: #e39a68; --accent-soft: #f6d9c1; --accent-ink: #b4683a; --tick: #ddd8cf; --duo: #5b6285; --sun-1: #fde7d2; --sun-2: #f4f2ee; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body { background: #fff; font-size: 11px; }
     .logo { filter: none !important; max-width: 170px; }
@@ -609,7 +627,32 @@ function renderCounts(title, values, multi, total) {
   const { rows, respondents } = countValues(values, multi);
   const meta = `${respondents} de ${total} respostes${multi ? " · el % és sobre les persones que responen" : ""}`;
   if (!rows.length) return card(title, multi ? "Múltiple" : "", meta, `<div class="empty">Sense respostes${total ? " amb aquests filtres" : ""}.</div>`);
+  if (!multi && isBinary(rows)) return renderDonut(title, rows, respondents, meta);
   return card(title, multi ? "Múltiple" : `n = ${respondents}`, meta, countRowsHtml(rows, respondents), rows.length > 9 ? "w12" : "");
+}
+
+// Preguntes de sí/no i home/dona: gràfic d'anell
+const DONUT_ORDER = ["si", "no", "nocap", "dona", "home"];
+function isBinary(rows) {
+  if (rows.length < 2 || rows.length > 4) return false;
+  const ks = rows.map(r => nk(r.label));
+  const main = ks.filter(k => DONUT_ORDER.includes(k));
+  const pairOk = (main.some(k => k === "si") && main.some(k => k.startsWith("no"))) || (main.includes("dona") && main.includes("home"));
+  return pairOk && ks.every(k => DONUT_ORDER.includes(k) || /^(prefereixonorespondre|nohose|nohosap|nsnc|altres?|nobinari)/.test(k));
+}
+function renderDonut(title, rows, respondents, meta) {
+  const rank = r => { const i = DONUT_ORDER.indexOf(nk(r.label)); return i < 0 ? 99 : i; };
+  const sorted = [...rows].sort((a, b) => rank(a) - rank(b) || b.n - a.n);
+  const R = 42, C = 2 * Math.PI * R, gap = sorted.length > 1 ? 1.6 : 0;
+  let off = 0;
+  const segs = sorted.map((r, i) => {
+    const len = C * r.n / respondents, cls = i < 2 ? `d${i}` : "d2";
+    const seg = `<circle class="dseg ${cls}" r="${R}" cx="50" cy="50" stroke-dasharray="${Math.max(0, len - gap).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" style="--len:${Math.max(0, len - gap).toFixed(2)};--c:${C.toFixed(2)}" data-tip="${esc(`<b>${r.label}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, respondents)}`)}"></circle>`;
+    off += len; return seg;
+  }).join("");
+  const svg = `<svg class="donut" viewBox="0 0 100 100" role="img" aria-label="${esc(sorted.map(r => `${r.label} ${pct(r.n, respondents)}`).join(", "))}"><g transform="rotate(-90 50 50)">${segs}</g></svg>`;
+  const legend = `<div class="dleg">${sorted.map((r, i) => `<div class="dl"><i class="${i < 2 ? `d${i}` : "d2"}"></i><span>${esc(r.label)}</span><b>${pct(r.n, respondents)}</b><em>${r.n}</em></div>`).join("")}</div>`;
+  return card(title, `n = ${respondents}`, meta, `<div class="dwrap"><div class="dchart">${svg}<div class="dc"><b>${respondents}</b><span>respostes</span></div></div>${legend}</div>`);
 }
 
 function renderMap(title, values, total) {
