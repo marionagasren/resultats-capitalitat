@@ -338,6 +338,50 @@
   .vlab { font-size: 11px; line-height: 1.25; hyphens: manual; text-align: center; color: var(--ink); text-wrap: balance; max-width: 150px; overflow-wrap: break-word; hyphens: auto; }
   @keyframes vgrow { from { transform: scaleY(0); } }
   @media (prefers-reduced-motion: reduce) { .vfill, .vval { animation: none; } }
+  /* Inici */
+  .hlogo { display: none; }
+  body.home .shell { grid-template-columns: minmax(0, 1fr); }
+  body.home aside { display: none; }
+  body.home .phead { flex-wrap: wrap; align-items: center; }
+  body.home .hlogo { display: block; width: 200px; height: auto; order: 0; }
+  body.home .theme { order: 1; margin-top: 0; }
+  body.home .ptitle { order: 2; flex-basis: 100%; margin-top: 34px; margin-bottom: 4px; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .hlogo { filter: invert(1); } }
+  :root[data-theme="dark"] .hlogo { filter: invert(1); }
+  .hsub { margin: 0 4px 22px; color: var(--muted); font-size: 15px; }
+  .hgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .hcard { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 360px; padding: 22px 24px; border-radius: 22px; background: var(--hc-bg); color: var(--ink); text-decoration: none; transition: transform .25s ease, box-shadow .25s ease; isolation: isolate; }
+  .hcard:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -22px rgba(60,40,20,.35); }
+  .hcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .hc-Ciutadania { --hc-bg: #f7e2d1; --hc-a: #e0884f; --hc-dot: #e39a68; }
+  .hc-Voluntariat { --hc-bg: #ecebe8; --hc-a: #8f8a84; --hc-dot: #2a2826; }
+  .hc-Mediacio { --hc-bg: #e7e4f1; --hc-a: #8c84c4; --hc-dot: #8c84c4; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .hc-Ciutadania { --hc-bg: #3a281c; } :root:where(:not([data-theme="light"])) .hc-Voluntariat { --hc-bg: #292724; --hc-a: #a29d96; --hc-dot: #e9e5df; } :root:where(:not([data-theme="light"])) .hc-Mediacio { --hc-bg: #29263a; } }
+  :root[data-theme="dark"] .hc-Ciutadania { --hc-bg: #3a281c; } :root[data-theme="dark"] .hc-Voluntariat { --hc-bg: #292724; --hc-a: #a29d96; --hc-dot: #e9e5df; } :root[data-theme="dark"] .hc-Mediacio { --hc-bg: #29263a; }
+  .hart { position: absolute; right: -6px; top: 18px; bottom: 18px; width: 46%; z-index: -1; transition: transform .4s ease; }
+  .hart svg { width: 100%; height: 100%; display: block; }
+  .hcard:hover .hart { transform: translateX(-6px); }
+  .hpill { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: color-mix(in oklab, var(--shell) 80%, transparent); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .hpill i { width: 9px; height: 9px; border-radius: 50%; background: var(--hc-dot); }
+  .hbody { margin-top: auto; max-width: 62%; }
+  .hbody h2 { font-size: clamp(26px, 2.4vw, 34px); font-weight: 400; letter-spacing: -0.03em; margin: 0 0 10px; }
+  .hbody p { margin: 0; font-size: 13px; line-height: 1.45; color: color-mix(in oklab, var(--ink) 70%, transparent); }
+  .hfoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 28px; }
+  .hgo { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; border-bottom: 1.5px solid currentColor; padding-bottom: 3px; }
+  .hgo svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+  .hcard:hover .hgo svg { transform: translateX(3px); }
+  .hlast { font-size: 11px; color: color-mix(in oklab, var(--ink) 55%, transparent); }
+  .hstat { margin: 18px 4px 0; font-size: 12px; color: var(--muted); } .hstat .live { display: inline-block; margin-right: 8px; vertical-align: middle; }
+  @media (max-width: 1100px) { .hgrid { grid-template-columns: 1fr; } .hcard { min-height: 250px; } .hbody { max-width: 60%; } }
+  @media (max-width: 900px) { body.home .hlogo { width: 150px; } body.home .ptitle { margin-top: 18px; } }
+  /* Tornar enrere */
+  nav#tabs button.back { color: var(--ink); }
+  nav#tabs button.back .ic svg { stroke-width: 1.8; }
+  .curq { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 1px; align-items: center; padding: 10px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--hair); }
+  .curq .ic { color: var(--accent-ink); }
+  .curq .n { font-size: 14px; font-weight: 500; }
+  .curq .d { grid-column: 2; font-size: 11px; color: var(--muted); }
+  .curq .cnt { grid-row: 1 / span 2; grid-column: 3; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); }
   /* Comparativa */
   .cmp3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
   .cmp3 h4 { font-size: 12px; font-weight: 600; margin: 0 0 10px; } .cmp3 h4 span { font-weight: 400; color: var(--muted); margin-left: 4px; }
@@ -413,7 +457,7 @@
     </div>
     <div class="print-meta" id="printmeta"></div>
   </aside>
-  <main id="mainwrap"><div class="phead"><h1 class="ptitle">Qüestionari de satisfacció i impacte</h1>
+  <main id="mainwrap"><div class="phead"><img class="hlogo" src="logo.png" alt="Barcelona 2026 · Capital Mundial de l'Arquitectura" width="905" height="420"><h1 class="ptitle">Qüestionari de satisfacció i impacte</h1>
 <div class="theme" role="group" aria-label="Mode de color">
       <button type="button" data-t="light" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>Clar</button>
       <button type="button" data-t="dark" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 9.6A5.5 5.5 0 0 1 6.4 2.8a5.5 5.5 0 1 0 6.8 6.8z"/></svg>Fosc</button>
@@ -679,8 +723,10 @@ function countRowsHtml(rows, respondents, mx) {
   }).join("")}</div>`;
 }
 
-function renderCounts(title, values, multi, total) {
-  const { rows, respondents } = countValues(values, multi);
+function renderCounts(title, values, multi, total, alpha = false) {
+  let { rows, respondents } = countValues(values, multi);
+  if (alpha) rows = rows.map(r => ({ ...r, label: r.label.replace(/\s*\([^)]*\)\s*/g, " ").trim() }))
+    .sort((a, b) => a.label.localeCompare(b.label, "ca"));
   const meta = `${respondents} de ${total} respostes${multi ? " · el % és sobre les persones que responen" : ""}`;
   if (!rows.length) return card(title, multi ? "Múltiple" : "", meta, `<div class="empty">Sense respostes${total ? " amb aquests filtres" : ""}.</div>`);
   if (!multi && isBinary(rows)) return renderDonut(title, rows, respondents, meta);
@@ -689,6 +735,8 @@ function renderCounts(title, values, multi, total) {
 
 // Gràfic de columnes per a preguntes destacades
 const COLQ = {};
+// Preguntes amb les opcions en ordre alfabètic i sense el text entre parèntesis
+const ALPHAQ = { Ciutadania: ["1"] };
 function renderColumns(title, values, total) {
   const { rows, respondents } = countValues(values, true);
   const meta = `${respondents} de ${total} respostes · el % és sobre les persones que responen`;
@@ -1017,7 +1065,7 @@ function renderSurveyView(m, data) {
     else if ((CATQ[cfg.key] || []).includes(g.num)) html += renderCat(title, values, total);
     else if ((COLQ[cfg.key] || []).includes(g.num)) html += renderColumns(title, values, total);
     else if (type !== "multi" && (DONUTQ[cfg.key] || []).includes(g.num)) html += renderDonutQ(title, values, total);
-    else html += renderCounts(title, values, type === "multi", total);
+    else html += renderCounts(title, values, type === "multi", total, (ALPHAQ[cfg.key] || []).includes(g.num));
   }
   html += `</div>`;
   return { html, total };
@@ -1081,7 +1129,8 @@ async function loadGviz() {
 // ───────────────────────── Navegació, filtres i càrrega ─────────────────────────
 const VIEWS = SURVEYS.map(s => ({ key: s.key, label: s.label }));
 const VALID = VIEWS.map(v => v.key);
-let current = VALID.includes(location.hash.slice(1)) ? location.hash.slice(1) : "Ciutadania";
+let current = VALID.includes(location.hash.slice(1)) ? location.hash.slice(1) : null;
+let cameFromHome = false;
 let models = {}, mode = "xlsx", lastView = null, loaded = false;
 
 const NAVINFO = {
@@ -1090,13 +1139,13 @@ const NAVINFO = {
   Mediacio: { d: "Activitats de mediació", ic: '<path d="M2.5 3.5h8v5.5H6L3.5 11V9h-1zM10.5 6h3v5.5h-1V13L10 11.5H7.5V9.5"/>' },
 };
 function drawTabs() {
-  const count = k => !loaded ? "…" : k === "Resum" ? SURVEYS.reduce((a, s) => a + (models[s.key] ? models[s.key].data.length : 0), 0) : (models[k] ? models[k].data.length : 0);
-  const btn = v => `<button data-key="${v.key}" class="${v.key === current ? "active" : ""}" aria-current="${v.key === current ? "page" : "false"}">
-      <span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true">${NAVINFO[v.key].ic}</svg></span>
-      <span class="n">${esc(v.label)}</span><span class="cnt" title="Respostes">${count(v.key)}</span>
-      <span class="d">${esc(NAVINFO[v.key].d)}</span></button>`;
-  document.getElementById("tabs").innerHTML =
-    `<div class="navg"><div class="sgl">Qüestionaris</div>${VIEWS.map(btn).join("")}</div>`;
+  const tabs = document.getElementById("tabs");
+  if (!current) { tabs.innerHTML = ""; return; }
+  const v = VIEWS.find(v => v.key === current), n = loaded && models[current] ? models[current].data.length : "…";
+  tabs.innerHTML = `<div class="navg"><button class="back" id="back"><span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5"/></svg></span><span class="n">Tots els qüestionaris</span></button></div>
+    <div class="navg"><div class="sgl">Qüestionari</div>
+      <div class="curq"><span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true">${NAVINFO[current].ic}</svg></span>
+      <span class="n">${esc(v.label)}</span><span class="cnt" title="Respostes">${n}</span><span class="d">${esc(NAVINFO[current].d)}</span></div></div>`;
 }
 function activeFilterText() {
   const parts = [];
@@ -1155,17 +1204,50 @@ function drawContent() {
 
 function drawMain() {
   const main = document.getElementById("main");
+  document.body.classList.toggle("home", !current);
+  if (!current) { main.innerHTML = renderHome(); lastView = null; return; }
   if (!document.getElementById("content")) main.innerHTML = `<div id="filters"></div><div id="content"></div>`;
   drawFilters(); drawContent();
 }
 
 function go(key) {
-  if (!VALID.includes(key)) return;
-  current = key; try { history.replaceState(null, "", "#" + current); } catch (_) {}
+  current = VALID.includes(key) ? key : null;
   drawTabs(); drawMain(); scrollTo({ top: 0 });
 }
-document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.key); });
+function openSurvey(key) { cameFromHome = true; location.hash = key; }
+function goHome() {
+  if (cameFromHome) { cameFromHome = false; history.back(); }
+  else { try { history.pushState(null, "", location.pathname + location.search); } catch (_) {} go(null); }
+}
+document.getElementById("tabs").addEventListener("click", e => { if (e.target.closest("#back")) goHome(); });
 addEventListener("hashchange", () => go(location.hash.slice(1)));
+addEventListener("popstate", () => { if (!location.hash) go(null); });
+
+// ───────────────────────── Inici: un requadre per qüestionari ─────────────────────────
+const HOME = {
+  Ciutadania: { tag: "Públic de les activitats", desc: "Valoració de les activitats, aprenentatges i perfil de les persones que hi han participat.",
+    art: `<svg viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="hgC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--hc-a)" stop-opacity=".25"/><stop offset="1" stop-color="var(--hc-a)"/></linearGradient></defs>
+      <path d="M40 10h70l50 50h-70z" fill="url(#hgC)"/><path d="M90 60h70l-50 50H40z" fill="url(#hgC)" opacity=".85"/><path d="M40 115h70l50 50h-70z" fill="url(#hgC)" opacity=".9"/><path d="M90 165h70l-50 50H40z" fill="url(#hgC)" opacity=".7"/></svg>` },
+  Voluntariat: { tag: "Persones voluntàries", desc: "Motivacions, valoració del programa i experiència de l'equip de voluntariat.",
+    art: `<svg viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="hgV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--hc-a)" stop-opacity=".15"/><stop offset="1" stop-color="var(--hc-a)" stop-opacity=".85"/></linearGradient></defs>
+      <circle cx="120" cy="58" r="48" fill="url(#hgV)"/><path d="M72 162a48 48 0 0 1 96 0z" fill="url(#hgV)"/><path d="M72 168a48 48 0 0 0 96 0z" fill="url(#hgV)" opacity=".6"/><path d="M190 10a48 48 0 0 0 0 96z" fill="url(#hgV)" opacity=".7"/></svg>` },
+  Mediacio: { tag: "Activitats de mediació", desc: "Què han après, com s'han sentit i quins suports han necessitat les persones participants.",
+    art: `<svg viewBox="0 0 200 220" aria-hidden="true"><defs><radialGradient id="hgM" cx=".55" cy=".5" r=".6"><stop offset="0" stop-color="var(--hc-a)"/><stop offset="1" stop-color="var(--hc-a)" stop-opacity=".08"/></radialGradient></defs>
+      <ellipse cx="125" cy="110" rx="95" ry="100" fill="url(#hgM)" opacity=".55"/><ellipse cx="130" cy="110" rx="62" ry="68" fill="url(#hgM)" opacity=".7"/><ellipse cx="136" cy="110" rx="32" ry="36" fill="var(--hc-a)" opacity=".55"/><ellipse cx="140" cy="110" rx="14" ry="16" fill="var(--hc-a)" opacity=".8"/></svg>` },
+};
+function renderHome() {
+  return `<p class="hsub">Tria un qüestionari per veure'n els resultats.</p><div class="hgrid">${SURVEYS.map(cfg => {
+    const h = HOME[cfg.key], m = models[cfg.key];
+    const n = loaded ? (m ? m.data.length : 0) : "…";
+    const last = m ? m.data.map(r => r[0]).filter(t => t instanceof Date).sort((a, b) => b - a)[0] : null;
+    return `<a class="hcard hc-${cfg.key}" href="#${cfg.key}" data-open="${cfg.key}">
+      <div class="hart">${h.art}</div>
+      <span class="hpill"><i></i>${n} ${n === 1 ? "resposta" : "respostes"}</span>
+      <div class="hbody"><h2>${esc(cfg.label)}</h2><p>${esc(h.desc)}</p></div>
+      <div class="hfoot"><span class="hgo">Veure resultats <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+      ${last ? `<span class="hlast">Última: ${esc(last.toLocaleDateString("ca-ES", { day: "numeric", month: "short" }))}</span>` : ""}</div></a>`;
+  }).join("")}</div><div class="hstat"><i class="live"></i><span id="hupd">${esc(document.getElementById("updated").textContent)}</span> · dades en directe del full de respostes</div>`;
+}
 
 const mainEl = document.getElementById("main");
 mainEl.addEventListener("click", e => {
@@ -1173,6 +1255,7 @@ mainEl.addEventListener("click", e => {
   if (p) { period.mode = p.dataset.period; if (period.mode !== "custom") { period.from = ""; period.to = ""; } drawFilters(); drawContent(); return; }
   if (e.target.closest("#fclear")) { period = { mode: "all", from: "", to: "" }; if (filters[current]) filters[current] = {}; drawFilters(); drawContent(); return; }
   const g = e.target.closest("[data-goto]"); if (g) go(g.dataset.goto);
+  const o = e.target.closest("[data-open]"); if (o) { e.preventDefault(); openSurvey(o.dataset.open); }
 });
 mainEl.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("fdet")) fdetState = e.target.open; }, true);
 mainEl.addEventListener("keydown", e => { const g = e.target.closest("[data-goto]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(g.dataset.goto); } });
@@ -1199,6 +1282,7 @@ async function load() {
     loaded = true;
     drawTabs(); drawMain();
     upd.textContent = "Actualitzat a les " + new Date().toLocaleTimeString("ca-ES", { hour: "2-digit", minute: "2-digit" });
+    const hu = document.getElementById("hupd"); if (hu) hu.textContent = upd.textContent;
   } catch (err) {
     console.error(err);
     upd.textContent = "Error en actualitzar";
@@ -1217,7 +1301,7 @@ function setAuto(on) {
 autoBtn.addEventListener("click", () => setAuto(!autoBtn.classList.contains("on")));
 document.getElementById("refresh").addEventListener("click", load);
 document.getElementById("pdf").addEventListener("click", () => {
-  const v = VIEWS.find(v => v.key === current);
+  const v = VIEWS.find(v => v.key === current); if (!v) return;
   const now = new Date();
   const d = now.toLocaleDateString("ca-ES", { day: "numeric", month: "long", year: "numeric" });
   const parts = activeFilterText();
@@ -1228,7 +1312,7 @@ document.getElementById("pdf").addEventListener("click", () => {
   addEventListener("afterprint", restore);
   try { window.print(); } catch (e) { restore(); }
 });
-drawTabs(); load(); setAuto(true);
+drawTabs(); drawMain(); load(); setAuto(true);
 }
 
 // ───────────────────────── Mode clar / fosc ─────────────────────────
