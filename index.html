@@ -2000,18 +2000,12 @@ function nActive() { return Object.values(filters[current] || {}).filter(Boolean
 function drawFilters() {
   const box = document.getElementById("filters"); if (!box) return;
   const m = models[current];
-  const pills = [["all", "Tot"], ["today", "Avui"], ["7", "7 dies"], ["30", "30 dies"]];
   const sels = current === "Resum" || !m ? "" : m.fopts.map(f => {
     const val = filters[current][f.num] || "";
     return `<label class="fsel ${val ? "on" : ""}"><span>${esc(f.label)}</span>
       <select data-f="${f.num}"><option value="">Tots</option>${f.opts.map(o => `<option value="${esc(o.key)}" ${o.key === val ? "selected" : ""}>${esc(o.label)} (${o.n})</option>`).join("")}</select></label>`;
   }).join("");
   box.innerHTML = `<section class="fbar">
-    <div class="frow"><span class="flab">Període</span>
-      <div class="rail" role="group" aria-label="Període">${pills.map(([k, l]) => `<button class="pill ${period.mode === k ? "on" : ""}" data-period="${k}">${l}</button>`).join("")}</div>
-      <label class="fdate ${period.mode === "custom" ? "on" : ""}">Des de <input type="date" id="pfrom" value="${period.from}"></label>
-      <label class="fdate ${period.mode === "custom" ? "on" : ""}">fins a <input type="date" id="pto" value="${period.to}"></label>
-    </div>
     ${sels ? `<details class="fdet" ${fdetOpen() ? "open" : ""}><summary class="frow"><span class="flab">${m && m.fopts.length > 1 ? "Perfil" : "Filtre"}</span><span class="fhint">${nActive() ? `${nActive()} filtre${nActive() > 1 ? "s" : ""} actiu${nActive() > 1 ? "s" : ""}` : (m.fopts.length > 1 ? "Filtra per edat, gènere, residència…" : "Filtra per " + m.fopts.map(f => f.label.toLowerCase()).join(", "))}</span></summary><div class="fsels">${sels}</div></details>` : current === "Resum" ? `<div class="frow"><span class="flab">Perfil</span><span class="fhint">Els filtres de perfil es fan dins de cada enquesta, perquè cada una pregunta coses diferents.</span></div>` : ""}
     <div class="fstat" id="fstat"></div>
   </section>`;
