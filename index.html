@@ -119,6 +119,12 @@
   .gnote { font-size: 11px; color: var(--muted); }
   @media (max-width: 1250px) and (min-width: 1101px) { .gauge { width: 124px; } .gval b { font-size: 30px; } }
   @media (max-width: 380px) { .gauge { width: 124px; } .gval b { font-size: 30px; } }
+  .rcard { display: flex; flex-direction: column; }
+  .resp { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px 0 4px; }
+  .rnum { font-size: clamp(76px, 8vw, 112px); font-weight: 300; letter-spacing: -0.055em; line-height: .95; font-variant-numeric: tabular-nums; }
+  .rlab { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .resp .kpi-foot { margin-top: 14px; }
+  .ptitle { font-size: clamp(28px, 3.2vw, 44px); font-weight: 300; letter-spacing: -0.035em; line-height: 1.05; margin: 6px 4px 18px; text-wrap: balance; }
   .kpi-foot { font-size: 12px; color: var(--muted); margin-top: 10px; }
   .badge { font-size: 10px; font-weight: 600; border-radius: 999px; padding: 2px 7px; }
   .badge.good { color: var(--good); background: var(--good-bg); } .badge.bad { color: var(--bad); background: var(--bad-bg); }
@@ -278,6 +284,8 @@
     .card.w4 { grid-column: span 4 !important; }
     .big { font-size: 40px; margin-top: 10px; }
     .gauge { width: 120px; } .gval b { font-size: 28px; }
+    .ptitle { font-size: 22px; margin: 0 0 10px; }
+    .rnum { font-size: 64px; }
     .sun .kpi-foot { margin-top: 40px; }
     .sec { break-after: avoid; page-break-after: avoid; padding-top: 14px; }
     .sec h2 { font-size: 18px; }
@@ -310,7 +318,7 @@
     </div>
     <div class="print-meta" id="printmeta"></div>
   </aside>
-  <main id="main"><div class="grid"><div class="status">Carregant respostes…</div></div></main>
+  <main id="mainwrap"><h1 class="ptitle">Qüestionari de satisfacció i impacte</h1><div id="main"><div class="grid"><div class="status">Carregant respostes…</div></div></div></main>
 </div>
 <div id="tooltip"></div>
 
@@ -661,13 +669,9 @@ function satisfactionOf(cfg, m, data) {
 // ───────────────────────── Indicador circular ─────────────────────────
 const G_R = 86;
 function gauge(mean, dist, n) {
-  const ticks = Array.from({ length: 10 }, (_, i) => {
-    const a = i / 10 * 2 * Math.PI - Math.PI / 2, r1 = 96, r2 = i % 5 === 0 ? 102 : 99.5;
-    return `<line x1="${(100 + r1 * Math.cos(a)).toFixed(1)}" y1="${(100 + r1 * Math.sin(a)).toFixed(1)}" x2="${(100 + r2 * Math.cos(a)).toFixed(1)}" y2="${(100 + r2 * Math.sin(a)).toFixed(1)}" />`;
-  }).join("");
   const t = `<b>Mitjana ${mean !== null ? fmt1(mean) : "–"} sobre 10</b>${n} valoracions${dist ? distHtml(dist) : ""}`;
   return `<div class="gauge" data-v="${mean !== null ? mean : ""}" data-tip="${esc(t)}" role="img" aria-label="Mitjana ${mean !== null ? fmt1(mean) : "sense dades"} sobre 10">
-    <svg viewBox="-6 -6 212 212" aria-hidden="true"><g class="gticks">${ticks}</g>
+    <svg viewBox="-6 -6 212 212" aria-hidden="true">
       <circle class="gtrack" cx="100" cy="100" r="${G_R}" />
       <circle class="garc" cx="100" cy="100" r="${G_R}" pathLength="100" transform="rotate(-90 100 100)" style="stroke-dashoffset:100" />
       <circle class="gdot" cx="100" cy="${100 - G_R}" r="6" /></svg>
@@ -702,16 +706,16 @@ function renderSurveyView(m, data) {
   const cfg = m.cfg, total = data.length, groups = m.groups;
   const times = data.map(r => r[0]).filter(t => t instanceof Date).sort((a, b) => b - a);
 
-  let kpis = card("Respostes", period.mode === "all" ? "en directe" : periodText(), "", `
-    <div class="big">${total}<small>${total === m.data.length ? "respostes" : `de ${m.data.length} respostes`}</small></div>
-    <div class="kpi-foot">${times.length ? "Última: " + esc(times[0].toLocaleString("ca-ES", { dateStyle: "medium", timeStyle: "short" })) : "Cap resposta"}</div>`, "w4");
+  let kpis = card("Respostes", period.mode === "all" ? "en directe" : periodText(), "", `<div class="resp">
+    <div class="rnum">${total}</div><div class="rlab">${total === m.data.length ? "respostes" : `de ${m.data.length} respostes`}</div>
+    <div class="kpi-foot">${times.length ? "Última: " + esc(times[0].toLocaleString("ca-ES", { dateStyle: "medium", timeStyle: "short" })) : "Cap resposta"}</div></div>`, "w4 rcard");
   if (cfg.headline) {
     const c = itemCol(m, cfg.headline.q, /satisfacció general/i);
     if (c !== null) {
       const s = scaleStats(data.map(r => r[c]));
       const hc = m.g(cfg.headline.q).cols.find(x => x.i === c);
       kpis += card(cfg.headline.label, "0 – 10", `<span class="src">Pregunta ${esc(cfg.headline.q)} · ítem «${esc(hc.item)}»</span>`, `<div class="gwrap">${gauge(s.mean, s.dist, s.n)}
-        <div class="gside"><div class="gstat"><b>${s.n}</b> valoracions</div>${s.mean !== null ? `<div class="gstat"><i class="gdot-l"></i>${s.mean >= 7 ? "Valoració alta" : s.mean >= 5 ? "Valoració mitjana" : "Valoració baixa"}</div>` : ""}<div class="gnote">La volta sencera és un 10</div></div></div>`, "w4");
+        <div class="gside"><div class="gstat"><b>${s.n}</b> valoracions</div>${s.mean !== null ? `<div class="gstat"><i class="gdot-l"></i>${s.mean >= 7 ? "Valoració alta" : s.mean >= 5 ? "Valoració mitjana" : "Valoració baixa"}</div>` : ""}</div></div>`, "w4");
     }
   }
   const allScale = [];
@@ -721,7 +725,7 @@ function renderSurveyView(m, data) {
     const qs = groups.filter(g => g.cols.some(c => c.item)).map(g => `${g.num} (${g.cols.filter(c => c.item).length} ítems)`);
     const qtxt = qs.length > 1 ? qs.slice(0, -1).join(", ") + " i " + qs[qs.length - 1] : qs[0];
     kpis += card("Totes les valoracions 0–10", `${s.n}`, `<span class="src">Mitjana de totes les notes de les preguntes ${esc(qtxt)}. No hi compten els «No ho sé».</span>`, `<div class="gwrap">${gauge(s.mean, s.dist, s.n)}
-      <div class="gside"><div class="vlines">${s.dist.map((n, i) => `<div class="c" data-tip="${esc(`<b>Nota ${i}</b>${n} puntuacions`)}"><div class="l ${i >= 7 ? "acc" : ""}" style="height:${n ? Math.max(4, 44 * n / mx) : 2}px"></div><span>${i}</span></div>`).join("")}</div><div class="gnote">Puntuacions per nota</div></div>`, "w4");
+      <div class="gside"><div class="vlines">${s.dist.map((n, i) => `<div class="c" data-tip="${esc(`<b>Nota ${i}</b>${n} puntuacions`)}"><div class="l ${i >= 7 ? "acc" : ""}" style="height:${n ? Math.max(4, 44 * n / mx) : 2}px"></div><span>${i}</span></div>`).join("")}</div></div>`, "w4");
   }
   if (cfg.extraKpi) {
     const gr = m.g(cfg.extraKpi.q);
