@@ -566,6 +566,30 @@
   @media print { #pres, #presbtn { display: none !important; } }
   body.home .pdfpill { display: none; }
 
+  /* Descàrrega de la presentació: una diapositiva 16:9 per pàgina */
+  #presprint { position: fixed; left: -20000px; top: 0; }
+  .pp-page { width: 1280px; height: 720px; position: relative; background: var(--shell); color: var(--ink); overflow: hidden; display: grid; grid-template-rows: 1fr auto; }
+  .pp-view { position: relative; display: grid; place-items: center; overflow: hidden; padding: 24px 30px 0; }
+  .pp-foot { display: flex; justify-content: space-between; padding: 0 34px 16px; font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+  .pp-foot span:first-child { font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--accent-ink); }
+  #presprint *, #presprint *::before, #presprint *::after { animation: none !important; transition: none !important; }
+  #presprint .card::before, #presprint .card:not(.sun)::after { display: none; }
+  /* mateixa disposició que a la pantalla, sigui quina sigui la mida del paper */
+  #presprint .cwrap { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important; }
+  #presprint .wwrap { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) !important; }
+  #presprint .mapwrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  #presprint .ggrid { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) !important; }
+  #presprint .rows { grid-template-columns: minmax(110px, 40%) minmax(0, 1fr) auto !important; }
+  #presprint .rl { grid-column: auto !important; margin-bottom: 0 !important; }
+  @media print {
+    body.print-pres > *:not(#presprint) { display: none !important; }
+    body.print-pres { background: var(--shell); margin: 0; }
+    body.print-pres #presprint { position: static; }
+    body.print-pres .pp-page { break-after: page; }
+    body.print-pres .pp-page:last-child { break-after: auto; }
+    body.print-pres * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
   /* ── PDF / impressió ── */
   .printhead { display: none; }
   @page { size: A4; margin: 14mm 13mm 16mm;
@@ -573,112 +597,112 @@
     @bottom-left { content: ""; } @bottom-right { content: ""; }
     @bottom-center { content: counter(page); font: 400 9px Inter, system-ui, sans-serif; color: #9a958d; } }
   @media print {
-    :root, :root[data-theme="dark"] { color-scheme: light;
+    :root:not(:has(body.print-pres)), :root:not(:has(body.print-pres))[data-theme="dark"] { color-scheme: light;
       --bg: #fff; --shell: #fff; --card: #fff; --card-2: #fff; --ink: #1c1b19; --muted: #66625c; --faint: #a9a49b; --hair: #e2ddd4;
       --accent: #e39a68; --accent-soft: #f6d9c1; --accent-ink: #b4683a; --tick: #ddd8cf; --duo: #5b6285; --duo-2: #a3a8c6; --accent-2: #f4cba9; --sun-1: #fff; --sun-2: #fff; }
-    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; }
-    .card::before, .card:not(.sun)::after, .hcard::after { display: none !important; }
-    .card { transform: none !important; }
-    html, body { background: #fff !important; font-size: 11px; }
-    aside, .phead, #tooltip, footer, .noprint, #filters, .goto .chip, #sumdlg { display: none !important; }
-    .shell { display: block; margin: 0; padding: 0; border-radius: 0; max-width: none; background: #fff; }
-    main { display: block; padding: 0 !important; }
+    body:not(.print-pres) * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; }
+    body:not(.print-pres) .card::before, body:not(.print-pres) .card:not(.sun)::after, body:not(.print-pres) .hcard::after { display: none !important; }
+    body:not(.print-pres) .card { transform: none !important; }
+    html:not(:has(body.print-pres)), body:not(.print-pres) { background: #fff !important; font-size: 11px; }
+    body:not(.print-pres) aside, body:not(.print-pres) .phead, body:not(.print-pres) #tooltip, body:not(.print-pres) footer, body:not(.print-pres) .noprint, body:not(.print-pres) #filters, body:not(.print-pres) .goto .chip, body:not(.print-pres) #sumdlg { display: none !important; }
+    body:not(.print-pres) .shell { display: block; margin: 0; padding: 0; border-radius: 0; max-width: none; background: #fff; }
+    body:not(.print-pres) main { display: block; padding: 0 !important; }
 
     /* Capçalera de l'informe */
-    .printhead { display: flex !important; align-items: flex-start; justify-content: space-between; gap: 24px;
+    body:not(.print-pres) .printhead { display: flex !important; align-items: flex-start; justify-content: space-between; gap: 24px;
       padding-bottom: 12px; margin-bottom: 4px; border-bottom: 2px solid var(--accent); }
-    .printhead .ph-k { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); }
-    .printhead h1 { font-size: 30px; font-weight: 300; letter-spacing: -0.03em; margin: 2px 0 6px; line-height: 1.05; }
-    .printhead p { margin: 1px 0 0; color: var(--muted); font-size: 10.5px; }
-    .printhead img { height: 44px; width: auto; flex: none; }
+    body:not(.print-pres) .printhead .ph-k { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); }
+    body:not(.print-pres) .printhead h1 { font-size: 30px; font-weight: 300; letter-spacing: -0.03em; margin: 2px 0 6px; line-height: 1.05; }
+    body:not(.print-pres) .printhead p { margin: 1px 0 0; color: var(--muted); font-size: 10.5px; }
+    body:not(.print-pres) .printhead img { height: 44px; width: auto; flex: none; }
 
     /* Graella a 2 columnes, sense fons */
-    .grid { display: flex !important; flex-wrap: wrap; column-gap: 28px; align-items: flex-start; }
-    .grid > * { flex: 0 0 100%; min-width: 0; }
-    .card, .card.w3, .card.w4, .card.w8, .rcard, .card.warn { flex: 0 0 calc(50% - 14px) !important; background: none !important; color: var(--ink) !important;
+    body:not(.print-pres) .grid { display: flex !important; flex-wrap: wrap; column-gap: 28px; align-items: flex-start; }
+    body:not(.print-pres) .grid > * { flex: 0 0 100%; min-width: 0; }
+    body:not(.print-pres) .card, body:not(.print-pres) .card.w3, body:not(.print-pres) .card.w4, body:not(.print-pres) .card.w8, body:not(.print-pres) .rcard, body:not(.print-pres) .card.warn { flex: 0 0 calc(50% - 14px) !important; background: none !important; color: var(--ink) !important;
       border-radius: 0; padding: 12px 0 14px; border-top: 1px solid var(--hair); overflow: visible;
       break-inside: avoid; page-break-inside: avoid; }
-    .card.w12, .card:has(ul.answers) { flex: 0 0 100% !important; }
-    .card-h { margin-bottom: 2px; }
-    .card h3 { font-size: 12.5px; font-weight: 600; line-height: 1.3; }
-    .chip { background: none !important; border-color: var(--hair) !important; color: var(--muted) !important; font-size: 9px; }
-    .meta { margin-bottom: 8px; font-size: 10px; }
-    .meta, .scale-item { break-inside: avoid; }
+    body:not(.print-pres) .card.w12, body:not(.print-pres) .card:has(ul.answers) { flex: 0 0 100% !important; }
+    body:not(.print-pres) .card-h { margin-bottom: 2px; }
+    body:not(.print-pres) .card h3 { font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+    body:not(.print-pres) .chip { background: none !important; border-color: var(--hair) !important; color: var(--muted) !important; font-size: 9px; }
+    body:not(.print-pres) .meta { margin-bottom: 8px; font-size: 10px; }
+    body:not(.print-pres) .meta, body:not(.print-pres) .scale-item { break-inside: avoid; }
 
     /* KPIs en una fila */
-    .kpis { display: grid !important; flex: 0 0 100%; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 24px;
+    body:not(.print-pres) .kpis { display: grid !important; flex: 0 0 100%; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 24px;
       border-bottom: 1px solid var(--hair); margin-bottom: 4px; break-inside: avoid; }
-    .kpis > .card { flex: none !important; border-top: 0; padding: 14px 0 12px; }
-    .rcard .chip { color: var(--muted) !important; }
-    .resp { align-items: flex-start; text-align: left; padding: 0; }
-    .rnum { font-size: 54px; color: var(--accent-ink); }
-    .rlab, .kpi-foot { color: var(--muted) !important; }
-    .kpi-foot { margin-top: 6px !important; font-size: 10px; }
-    .sun .kpi-foot { margin-top: 6px; }
-    .big { font-size: 38px; margin-top: 8px; }
-    .gwrap { gap: 12px; margin-top: 8px; }
-    .gauge { width: 104px; } .gval b { font-size: 24px; }
-    .gdot { stroke: #fff; }
+    body:not(.print-pres) .kpis > .card { flex: none !important; border-top: 0; padding: 14px 0 12px; }
+    body:not(.print-pres) .rcard .chip { color: var(--muted) !important; }
+    body:not(.print-pres) .resp { align-items: flex-start; text-align: left; padding: 0; }
+    body:not(.print-pres) .rnum { font-size: 54px; color: var(--accent-ink); }
+    body:not(.print-pres) .rlab, body:not(.print-pres) .kpi-foot { color: var(--muted) !important; }
+    body:not(.print-pres) .kpi-foot { margin-top: 6px !important; font-size: 10px; }
+    body:not(.print-pres) .sun .kpi-foot { margin-top: 6px; }
+    body:not(.print-pres) .big { font-size: 38px; margin-top: 8px; }
+    body:not(.print-pres) .gwrap { gap: 12px; margin-top: 8px; }
+    body:not(.print-pres) .gauge { width: 104px; } body:not(.print-pres) .gval b { font-size: 24px; }
+    body:not(.print-pres) .gdot { stroke: #fff; }
 
     /* Títols d'apartat */
-    .sec { flex: 0 0 100%; padding: 20px 0 6px; break-after: avoid; page-break-after: avoid; }
-    .sec h2 { font-size: 13px; letter-spacing: .1em; }
-    .sec + .card, .sec + .card + .card { border-top: 0; }
+    body:not(.print-pres) .sec { flex: 0 0 100%; padding: 20px 0 6px; break-after: avoid; page-break-after: avoid; }
+    body:not(.print-pres) .sec h2 { font-size: 13px; letter-spacing: .1em; }
+    body:not(.print-pres) .sec + .card, body:not(.print-pres) .sec + .card + .card { border-top: 0; }
 
     /* Respostes obertes: compactes i a dues columnes */
-    .card:has(ul.answers) { break-inside: auto !important; page-break-inside: auto !important; }
-    ul.answers { max-height: none; overflow: visible; display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; align-items: start; }
-    ul.answers li { border: 0; padding: 2px 0 2px 10px; font-size: 9.5px; line-height: 1.35; break-inside: avoid; }
-    ul.answers li::after { content: none; }
-    ul.answers li::before { content: ""; position: absolute; left: 0; top: .62em; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
-    ul.answers li:first-child { padding-top: 2px; }
+    body:not(.print-pres) .card:has(ul.answers) { break-inside: auto !important; page-break-inside: auto !important; }
+    body:not(.print-pres) ul.answers { max-height: none; overflow: visible; display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; align-items: start; }
+    body:not(.print-pres) ul.answers li { border: 0; padding: 2px 0 2px 10px; font-size: 9.5px; line-height: 1.35; break-inside: avoid; }
+    body:not(.print-pres) ul.answers li::after { content: none; }
+    body:not(.print-pres) ul.answers li::before { content: ""; position: absolute; left: 0; top: .62em; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+    body:not(.print-pres) ul.answers li:first-child { padding-top: 2px; }
 
     /* Barres i etiquetes més nítides */
-    .rl { font-size: 10.5px; } .rv { font-size: 10px; color: var(--ink); }
-    .rows { gap: 6px 12px; }
+    body:not(.print-pres) .rl { font-size: 10.5px; } body:not(.print-pres) .rv { font-size: 10px; color: var(--ink); }
+    body:not(.print-pres) .rows { gap: 6px 12px; }
 
     /* Mapes: silueta visible */
-    .wmap path:not(.on):not(.prov) { fill: #ebe6de !important; }
-    .wmap path { stroke: #fff; }
-    .wdot { stroke: #fff; }
-    .cmap .prov { stroke: #8a857d; opacity: .7; }
-    .wwrap, .cwrap { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) !important; gap: 22px; align-items: start; }
-    .cwrap { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important; }
+    body:not(.print-pres) .wmap path:not(.on):not(.prov) { fill: #ebe6de !important; }
+    body:not(.print-pres) .wmap path { stroke: #fff; }
+    body:not(.print-pres) .wdot { stroke: #fff; }
+    body:not(.print-pres) .cmap .prov { stroke: #8a857d; opacity: .7; }
+    body:not(.print-pres) .wwrap, body:not(.print-pres) .cwrap { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) !important; gap: 22px; align-items: start; }
+    body:not(.print-pres) .cwrap { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important; }
 
     /* Portada: capçalera + indicadors ocupen tota la primera pàgina */
-    .printhead { padding: 6mm 0 10mm; margin-bottom: 0; border-bottom-width: 3px; }
-    .printhead .ph-k { font-size: 15px; }
-    .printhead h1 { font-size: 64px; letter-spacing: -0.04em; margin-top: 10px; }
-    .printhead img { height: 78px; }
-    .kpis { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr 1fr; gap: 0 40px;
+    body:not(.print-pres) .printhead { padding: 6mm 0 10mm; margin-bottom: 0; border-bottom-width: 3px; }
+    body:not(.print-pres) .printhead .ph-k { font-size: 15px; }
+    body:not(.print-pres) .printhead h1 { font-size: 64px; letter-spacing: -0.04em; margin-top: 10px; }
+    body:not(.print-pres) .printhead img { height: 78px; }
+    body:not(.print-pres) .kpis { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr 1fr; gap: 0 40px;
       min-height: 190mm; align-content: space-evenly; border-bottom: 0; margin: 0;
       break-after: page; page-break-after: always; }
-    .kpis > .card { padding: 7mm 0; border-top: 1px solid var(--hair); grid-column: span 1 !important; }
-    .kpis > .card:first-child, .kpis > .card:last-child:nth-child(even) { grid-column: 1 / -1 !important; }
-    .kpis .card h3 { font-size: 15px; }
-    .kpis .meta { font-size: 11.5px; }
-    .kpis .rnum { font-size: 140px; letter-spacing: -0.06em; }
-    .kpis .rlab { font-size: 16px; }
-    .kpis .kpi-foot { font-size: 12px; margin-top: 10px !important; }
-    .kpis .gwrap { flex-direction: row; align-items: center; gap: 18px; margin-top: 12px; }
-    .kpis .gauge { width: 150px; } .kpis .gval b { font-size: 44px; }
-    .kpis .gside { flex: 1; min-width: 0; }
-    .kpis .gstat { font-size: 13px; } .kpis .gstat b { font-size: 26px; }
-    .kpis .vlines { height: 70px; }
-    .kpis .big { font-size: 90px; }
-    .kpis + .sec { padding-top: 0; }
+    body:not(.print-pres) .kpis > .card { padding: 7mm 0; border-top: 1px solid var(--hair); grid-column: span 1 !important; }
+    body:not(.print-pres) .kpis > .card:first-child, body:not(.print-pres) .kpis > .card:last-child:nth-child(even) { grid-column: 1 / -1 !important; }
+    body:not(.print-pres) .kpis .card h3 { font-size: 15px; }
+    body:not(.print-pres) .kpis .meta { font-size: 11.5px; }
+    body:not(.print-pres) .kpis .rnum { font-size: 140px; letter-spacing: -0.06em; }
+    body:not(.print-pres) .kpis .rlab { font-size: 16px; }
+    body:not(.print-pres) .kpis .kpi-foot { font-size: 12px; margin-top: 10px !important; }
+    body:not(.print-pres) .kpis .gwrap { flex-direction: row; align-items: center; gap: 18px; margin-top: 12px; }
+    body:not(.print-pres) .kpis .gauge { width: 150px; } body:not(.print-pres) .kpis .gval b { font-size: 44px; }
+    body:not(.print-pres) .kpis .gside { flex: 1; min-width: 0; }
+    body:not(.print-pres) .kpis .gstat { font-size: 13px; } body:not(.print-pres) .kpis .gstat b { font-size: 26px; }
+    body:not(.print-pres) .kpis .vlines { height: 70px; }
+    body:not(.print-pres) .kpis .big { font-size: 90px; }
+    body:not(.print-pres) .kpis + .sec { padding-top: 0; }
 
     /* Cercles de nota: tots en una sola fila */
-    .ggrid { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) !important; gap: 18px 14px; margin-top: 10px; }
-    .gcell .gauge { width: min(104px, 100%); margin-bottom: 4px; }
-    .gcell .gval b { font-size: 26px; }
-    .glab { font-size: 10.5px; } .gsub { font-size: 9.5px; }
+    body:not(.print-pres) .ggrid { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) !important; gap: 18px 14px; margin-top: 10px; }
+    body:not(.print-pres) .gcell .gauge { width: min(104px, 100%); margin-bottom: 4px; }
+    body:not(.print-pres) .gcell .gval b { font-size: 26px; }
+    body:not(.print-pres) .glab { font-size: 10.5px; } body:not(.print-pres) .gsub { font-size: 9.5px; }
 
     /* Gràfics més continguts */
-    .dwrap { gap: 10px; padding-top: 0; }
-    .dchart { width: 230px; }
-    .dc b { font-size: 24px; }
-    .radar { max-width: 300px; display: block; margin: 0 auto; }
+    body:not(.print-pres) .dwrap { gap: 10px; padding-top: 0; }
+    body:not(.print-pres) .dchart { width: 230px; }
+    body:not(.print-pres) .dc b { font-size: 24px; }
+    body:not(.print-pres) .radar { max-width: 300px; display: block; margin: 0 auto; }
   }
 </style>
 </head>
@@ -1473,7 +1497,8 @@ function buildSlides() {
     if (!g) { g = { title: "", items: [] }; groups.push(g); }
     const sb = ch.querySelector("[data-sum]"), sum = sb && SUMS[sb.dataset.sum];
     if (sum) { g.items.push({ wide: true, html: summaryHtml(sum) }); return; }
-    const wide = ch.classList.contains("w12") || !!ch.querySelector(".ggrid, .mapwrap, .wwrap, .cwrap, ul.answers");
+    const oneGauge = ch.querySelectorAll(".gcell").length === 1;
+    const wide = !oneGauge && (ch.classList.contains("w12") || !!ch.querySelector(".ggrid, .mapwrap, .wwrap, .cwrap, ul.answers"));
     g.items.push({ wide, node: ch, h: ch.offsetHeight });
   });
   // Empaqueta: les amples soles; les petites de 2 en 2, o de 4 en 4 si són baixes
@@ -1503,13 +1528,7 @@ function showSlide(i, dir = 1) {
   const s = p.slides[p.i], view = p.el.querySelector(".pview");
   closeGpop(); tip.style.display = "none";
   const slide = document.createElement("div"); slide.className = `pslide ${dir < 0 ? "back" : ""}`;
-  const stage = document.createElement("div"); stage.className = `pstage k-${s.kind}${s.wide ? " wide" : ""}${s.single ? " single" : ""}`;
-  if (s.kind === "group") {
-    stage.innerHTML = `${s.sec ? `<div class="psec-h">${esc(s.sec)}</div>` : ""}<div class="pgrid n${s.items.length}"></div>`;
-    const pg = stage.querySelector(".pgrid");
-    s.items.forEach((it, k) => { let c; if (it.node) c = cleanClone(it.node); else { const t = document.createElement("div"); t.innerHTML = it.html; c = t.firstElementChild; } c.style.setProperty("--k", k); pg.appendChild(c); });
-  } else stage.innerHTML = s.html;
-  if (s.fill) s.fill(stage);
+  const stage = slideStage(s);
   slide.appendChild(stage); view.replaceChildren(slide);
   fitStage(stage);
   stage.querySelectorAll(".gauge").forEach(g => { if (g.dataset.v !== "") setGauge(g, 0); });
@@ -1519,12 +1538,49 @@ function showSlide(i, dir = 1) {
   p.el.querySelector(".pprog i").style.width = `${100 * (p.i + 1) / p.slides.length}%`;
   p.el.querySelector(".pprev").disabled = p.i === 0; p.el.querySelector(".pnext").disabled = p.i === p.slides.length - 1;
 }
+function slideStage(s) {
+  const stage = document.createElement("div"); stage.className = `pstage k-${s.kind}${s.wide ? " wide" : ""}${s.single ? " single" : ""}`;
+  if (s.kind === "group") {
+    stage.innerHTML = `${s.sec ? `<div class="psec-h">${esc(s.sec)}</div>` : ""}<div class="pgrid n${s.items.length}"></div>`;
+    const pg = stage.querySelector(".pgrid");
+    s.items.forEach((it, k) => { let c; if (it.node) c = cleanClone(it.node); else { const t = document.createElement("div"); t.innerHTML = it.html; c = t.firstElementChild; } c.style.setProperty("--k", k); pg.appendChild(c); });
+  } else stage.innerHTML = s.html;
+  if (s.fill) s.fill(stage);
+  return stage;
+}
+function downloadPres() {
+  if (!pres.el) return;
+  closeGpop(); tip.style.display = "none";
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  const box = document.createElement("div"); box.id = "presprint";
+  pres.slides.forEach((s, i) => {
+    const pg = document.createElement("div"); pg.className = "pp-page";
+    const view = document.createElement("div"); view.className = "pp-view";
+    view.appendChild(slideStage(s)); pg.appendChild(view);
+    pg.insertAdjacentHTML("beforeend", `<div class="pp-foot"><span>${esc(pres.label)}</span><span>${i + 1} / ${pres.slides.length}</span></div>`);
+    box.appendChild(pg);
+  });
+  document.body.appendChild(box);
+  box.querySelectorAll(".pstage").forEach(fitStage);
+  box.querySelectorAll(".gauge").forEach(g => { if (g.dataset.v !== "") setGauge(g, Math.max(0, Math.min(gmax(g), parseFloat(g.dataset.v)))); else g.classList.add("empty"); });
+  box.querySelectorAll(".cnt[data-n]").forEach(c => c.textContent = c.dataset.n);
+  document.body.classList.add("print-pres");
+  const ps = document.createElement("style"); ps.id = "ppsize";
+  ps.textContent = "@page { size: 338.67mm 190.5mm; margin: 0; @bottom-center { content: none; } }";
+  document.head.appendChild(ps);
+  const oldTitle = document.title, now = new Date();
+  document.title = `Presentacio Capitalitat - ${pres.label} - ${dayKey(now)}`;
+  const done = () => { document.title = oldTitle; document.body.classList.remove("print-pres"); box.remove(); ps.remove(); removeEventListener("afterprint", done); };
+  addEventListener("afterprint", done);
+  setTimeout(() => { try { window.print(); } catch (e) { done(); } }, 60);
+}
 function openPres() {
   const v = VIEWS.find(v => v.key === current); if (!v || !loaded) return;
   pres.slides = buildSlides(); if (!pres.slides.length) return;
   pres.label = v.label;
   const el = document.createElement("div"); el.id = "pres"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Presentació");
   el.innerHTML = `<div class="ptop"><span class="pwhere"></span><span class="pcount"></span>
+      <button class="pbtn pdl" title="Descarrega la presentació (PDF)" aria-label="Descarrega la presentació"><svg viewBox="0 0 16 16"><path d="M8 2.5v7M5 7l3 3 3-3M3 11.5v1.5h10v-1.5"/></svg></button>
       <button class="pbtn pfs" title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 16 16"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg></button>
       <button class="pbtn pclose" title="Surt (Esc)" aria-label="Surt de la presentació"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
     <div class="pview"></div>
@@ -1533,6 +1589,7 @@ function openPres() {
       <button class="pbtn pnext" aria-label="Següent"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button></div>`;
   document.body.appendChild(el); pres.el = el; document.body.classList.add("presenting");
   el.querySelector(".pclose").onclick = closePres;
+  el.querySelector(".pdl").onclick = downloadPres;
   el.querySelector(".pprev").onclick = () => showSlide(pres.i - 1, -1);
   el.querySelector(".pnext").onclick = () => showSlide(pres.i + 1, 1);
   el.querySelector(".pfs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen && el.requestFullscreen().catch(() => {});
