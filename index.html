@@ -126,6 +126,14 @@
   .gval { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
   .gval b { font-size: 38px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
   .gval small { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .ggrid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 26px 18px; margin-top: 18px; }
+  .gcell { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+  .gcell .gauge { width: min(132px, 100%); margin-bottom: 8px; }
+  .gcell .gval b { font-size: 32px; }
+  .glab { font-size: 13px; font-weight: 500; line-height: 1.3; text-wrap: balance; max-width: 220px; }
+  .gsub { font-size: 11px; color: var(--muted); }
+  @media (max-width: 1100px) { .ggrid { grid-template-columns: repeat(min(var(--cols), 3), minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .ggrid { grid-template-columns: repeat(min(var(--cols), 2), minmax(0, 1fr)); } .gcell .gauge { width: 112px; } .gcell .gval b { font-size: 27px; } }
   .gside { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .gside .vlines { margin-top: 0; height: 60px; gap: 2px; }
   @media (min-width: 1101px) {
@@ -538,14 +546,15 @@ function renderScaleGroup(title, items, total, cls = "w12", range = [0, 10]) {
   const [lo, hi] = range, chip = `${lo} – ${hi}`, cut = highCut(hi);
   const stats = items.map(it => ({ label: it.label, ...scaleStats(it.values, range) }));
   const nMax = Math.max(0, ...stats.map(s => s.answered));
-  const meta = `La barra arriba fins a la nota mitjana (escala de ${lo} a ${hi}) · ${nMax} de ${total} respostes<span class="noprint"> · passa el ratolí per veure totes les notes</span>`;
+  const meta = `${items.length > 1 ? "Nota mitjana de cada aspecte" : `Nota mitjana (escala de ${lo} a ${hi})`} · ${nMax} de ${total} respostes<span class="noprint"> · passa el ratolí pel cercle per veure totes les notes</span>`;
   if (!stats.some(s => s.n)) return card(title, chip, meta, `<div class="empty">Encara no hi ha valoracions.</div>`, cls);
-  const body = stats.map(s => {
-    const t = `<b>${esc(s.label)}</b>Mitjana ${s.mean !== null ? fmt1(s.mean) : "–"} · ${s.n} valoracions${s.dk ? ` · ${s.dk} «No ho sé / no ho puc valorar»` : ""}${distHtml(s.dist, lo)}`;
-    return `<div class="scale-item"><div class="rl lab">${esc(s.label)}</div>
-      <div class="mbar" data-tip="${esc(t)}">${meanBar(s.mean, lo, hi)}</div>
-      <div class="sv">${s.mean !== null ? fmt1(s.mean) : "–"}<small>${s.n ? `${Math.round(100 * s.dist.slice(cut - lo).reduce((a, b) => a + b, 0) / s.n)}% notes ≥ ${cut}` : ""}</small></div></div>`;
-  }).join("") + scaleAxis(lo, hi);
+  const cols = stats.length <= 5 ? stats.length : Math.min(5, Math.ceil(stats.length / 2));
+  const body = `<div class="ggrid" style="--cols:${cols}">${stats.map(s => {
+    const hi7 = s.n ? Math.round(100 * s.dist.slice(cut - lo).reduce((a, b) => a + b, 0) / s.n) : null;
+    return `<div class="gcell">${gauge(s.mean, s.dist, s.n, lo, hi)}
+      ${stats.length > 1 ? `<div class="glab">${esc(s.label)}</div>` : ""}
+      <div class="gsub">${s.n} valoracions${hi7 !== null ? ` · ${hi7}% ≥ ${cut}` : ""}${s.dk ? ` · ${s.dk} sense nota` : ""}</div></div>`;
+  }).join("")}</div>`;
   return card(title, chip, meta, body, cls);
 }
 
