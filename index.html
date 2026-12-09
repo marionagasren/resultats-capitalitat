@@ -1204,7 +1204,7 @@ function renderMap(title, values, total) {
     ${BCN.f.map(f => { const r = byName.get(nk(f.n)); return r ? `<text class="mlab" x="${f.c[0]}" y="${f.c[1]}">${r.n}</text>` : ""; }).join("")}
   </svg>`;
   const legend = `<div class="mleg"><span>0</span><i style="background:var(--card-2)"></i>${[1, 2, 3, 4].map(k => `<i style="background:${shade(max * k / 4)}"></i>`).join("")}<span>${max}</span></div>`;
-  return card(title, "Mapa", meta, `<div class="mapwrap"><div>${svg}${legend}</div>${countRowsHtml(rows, respondents)}</div>`, "w12");
+  return card(title, "Mapa", meta, `<div class="mapwrap"><div>${svg}${legend}</div>${countRowsHtml([...rows].sort((a, b) => a.label.localeCompare(b.label, "ca")), respondents)}</div>`, "w12");
 }
 
 function renderWorld(title, values, total) {
@@ -1217,8 +1217,8 @@ function renderWorld(title, values, total) {
     if (iso) { const f = WORLD.f.find(f => f.i === iso); const e = by.get(iso) || { iso, label: f ? f.n : lab, n: 0, f }; e.n++; by.set(iso, e); }
     else { const k = normKey(lab); const e = unmatched.get(k) || { label: lab, n: 0 }; e.n++; unmatched.set(k, e); }
   });
-  const rows = [...by.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, "ca"));
-  const un = [...unmatched.values()].sort((a, b) => b.n - a.n);
+  const rows = [...by.values()].sort((a, b) => a.label.localeCompare(b.label, "ca"));
+  const un = [...unmatched.values()].sort((a, b) => a.label.localeCompare(b.label, "ca"));
   const max = Math.max(1, ...rows.map(r => r.n));
   const shade = n => n ? `color-mix(in oklab, var(--accent-ink) ${Math.round(25 + 75 * n / max)}%, var(--accent-soft))` : "var(--card-2)";
   const svg = `<svg class="wmap" viewBox="0 0 ${WORLD.w} ${WORLD.h}" role="img" aria-label="Mapamundi amb els països de les respostes">
