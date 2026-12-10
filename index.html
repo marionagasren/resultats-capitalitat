@@ -229,6 +229,63 @@
   footer { font-size: 11px; color: var(--muted); padding: 18px 4px 0; }
 
 
+
+  /* ── Filtrar clicant ── */
+  [data-pcol] .rl, [data-pcol] .rt, [data-pcol] div.rv, [data-pcol] .dl, [data-pcol] [data-tip] { cursor: pointer; }
+  [data-pcol] .rl:hover, [data-pcol] .dl:hover span { color: var(--accent-ink); }
+  [data-pcol] .rt:hover .f { filter: brightness(.92); }
+  .rl.picked { color: var(--accent-ink); font-weight: 600; }
+  .rt.picked { box-shadow: 0 0 0 2px var(--accent); border-radius: 999px; } .rt.picked .f { background: var(--accent-ink); }
+  .rv.picked { color: var(--accent-ink); font-weight: 600; }
+  .dl.picked span { color: var(--accent-ink); font-weight: 600; }
+  path.picked, circle.wdot.picked { stroke: var(--ink) !important; stroke-width: 1.6px; }
+  .rlab.picked text { fill: var(--accent-ink); font-weight: 600; }
+  .dseg.picked { stroke-width: 14; }
+  .tiph { display: block; margin-top: 6px; padding-top: 5px; border-top: 1px solid color-mix(in oklab, currentColor 18%, transparent); font-size: 10.5px; opacity: .7; }
+  .pkchip { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 3px 6px 3px 4px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 11.5px; font-weight: 500; vertical-align: middle; }
+  .pkchip span { background: var(--shell); border-radius: 999px; padding: 1px 6px; font-size: 10px; color: var(--muted); }
+  .pkchip i { font-style: normal; opacity: .6; } .pkchip:hover i { opacity: 1; }
+  .fhint2 { color: var(--faint); }
+  /* ── Vista: valors i comparar ── */
+  .ftools { gap: 10px 12px; }
+  .cmpbtn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .cmpbtn { border: 1px solid var(--hair); background: var(--shell); padding: 6px 12px; }
+  .cmpbtn.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .cmpsel { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+  .cmpsel .fsel span { display: inline-flex; align-items: center; gap: 5px; }
+  .cmpsel i, .cmpchip i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+  i.a, .cr i.a { background: var(--accent); } i.b, .cr i.b { background: var(--cmp-b); }
+  .fsel.ca select { border-color: var(--accent); } .fsel.cb select { border-color: var(--cmp-b); }
+  .cmp-vs2 { font-size: 11px; color: var(--muted); padding-bottom: 9px; }
+  :root { --cmp-b: #6f7f8f; }
+  html[data-theme="dark"] { --cmp-b: #9fb0c0; }
+  @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { --cmp-b: #9fb0c0; } }
+  .fstat b.ca { color: var(--accent-ink); } .fstat b.cb { color: var(--cmp-b); }
+  .cmpchip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); margin: 0 0 12px; }
+  .cmpchip i.b { margin-left: 6px; }
+  .card-h .cmpchip { margin: 0; }
+  .cmp-rows { display: flex; flex-direction: column; gap: 12px; }
+  .cr { display: grid; grid-template-columns: minmax(120px, 32%) 1fr auto 64px; align-items: center; gap: 4px 14px; font-size: 12.5px; }
+  .crl { line-height: 1.3; }
+  .crb { display: flex; flex-direction: column; gap: 4px; }
+  .crt { height: 8px; border-radius: 999px; background: var(--card-2); overflow: hidden; }
+  .crt i { display: block; height: 100%; border-radius: 999px; transition: width .7s cubic-bezier(.3,.8,.2,1); }
+  #content .card.inview .crt i { animation: barIn 1s calc(var(--rd, 0ms) + .15s) cubic-bezier(.2,.7,.2,1) both; transform-origin: left center; }
+  .crv { display: flex; flex-direction: column; gap: 1px; font-size: 11.5px; font-variant-numeric: tabular-nums; text-align: right; line-height: 1.15; white-space: nowrap; }
+  .crv .a { color: var(--accent-ink); font-weight: 600; } .crv .b { color: var(--cmp-b); font-weight: 600; }
+  .crd { font-size: 11px; color: var(--faint); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .crd.up { color: var(--accent-ink); font-weight: 600; } .crd.down { color: var(--cmp-b); font-weight: 600; }
+  .cmp-more { margin-top: 12px; font-size: 11px; color: var(--muted); }
+  .cmphead .cmp-top { display: flex; align-items: center; justify-content: center; gap: 24px 56px; flex-wrap: wrap; padding: 6px 0 4px; }
+  .cmp-g { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; min-width: 180px; }
+  .cmp-g > b { font-size: 18px; font-weight: 500; letter-spacing: -.01em; }
+  .cmp-n { font-size: 12px; color: var(--muted); }
+  .cmp-g .gauge { width: 150px; margin-top: 8px; }
+  .cmp-g.b .garc { stroke: var(--cmp-b); } .cmp-g.b .gdot { fill: var(--cmp-b); }
+  .cmp-tag { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 11px; font-weight: 700; color: #fff; }
+  .cmp-tag.a { background: var(--accent); color: var(--on-accent); } .cmp-tag.b { background: var(--cmp-b); }
+  .cmp-vs { font-size: 13px; color: var(--faint); text-transform: uppercase; letter-spacing: .12em; }
+  @media (max-width: 700px) { .cr { grid-template-columns: 1fr auto 52px; } .crl { grid-column: 1 / -1; } }
   /* ── Transicions entre pantalles (View Transitions) ── */
   ::view-transition-old(root) { animation: vtOut .25s ease both; }
   ::view-transition-new(root) { animation: vtIn .4s .12s ease both; }
@@ -982,9 +1039,11 @@ function moveTip(e) {
   if (y + h > innerHeight - 8) y = e.clientY - h - pad;
   tip.style.left = x + "px"; tip.style.top = y + "px";
 }
-document.addEventListener("mouseover", e => { const t = e.target.closest("[data-tip]"); if (t) { tip.innerHTML = t.dataset.tip; tip.style.display = "block"; moveTip(e); } });
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-tip]"); if (t) { tip.innerHTML = t.dataset.tip + (t.closest("[data-pcol]") && /person/.test(t.dataset.tip) ? `<span class="tiph">${(picks[current] || []).some(p => p.label === tipLabel(t)) ? "Clica per treure el filtre" : "Clica per filtrar"}</span>` : ""); tip.style.display = "block"; moveTip(e); } });
 document.addEventListener("mousemove", e => { if (tip.style.display === "block") moveTip(e); });
 document.addEventListener("mouseout", e => { if (e.target.closest("[data-tip]")) tip.style.display = "none"; });
+const tipBox = document.createElement("div");
+function tipLabel(el) { tipBox.innerHTML = el.dataset.tip || ""; const b = tipBox.querySelector("b"); return b ? b.textContent.trim() : ""; }
 function distHtml(dist, lo = 0) {
   const max = Math.max(1, ...dist);
   return `<div class="dist">${dist.map(d => `<div style="height:${d ? Math.max(3, 40 * d / max) : 0}px"></div>`).join("")}</div>
@@ -1209,6 +1268,15 @@ const dayKey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDa
 
 let period = { mode: "all", from: "", to: "" };
 const filters = { Ciutadania: {}, Voluntariat: {}, Mediacio: {} };
+// Filtres fets clicant un gràfic: [{ col, kind, label, q }]
+const picks = { Ciutadania: [], Voluntariat: [], Mediacio: [] };
+// Mode comparar: { on, num, a, b } (b = "__rest" vol dir «tota la resta»)
+const compare = { Ciutadania: {}, Voluntariat: {}, Mediacio: {} };
+// Valors als gràfics: "both" (% i nombre), "pct" o "n"
+let valMode = "both"; try { valMode = localStorage.getItem("vals") || "both"; } catch (e) {}
+if (!["both", "pct", "n"].includes(valMode)) valMode = "both";
+const fv = (n, resp, nFirst) => { const p = pct(n, resp); return valMode === "pct" ? p : valMode === "n" ? String(n) : nFirst ? `${n} · ${p}` : `${p} · ${n}`; };
+const fvHtml = (n, resp, big = "b", small = "em") => { const p = pct(n, resp); return valMode === "pct" ? `<${big}>${p}</${big}>` : valMode === "n" ? `<${big}>${n}</${big}>` : `<${big}>${p}</${big}><${small}>${n}</${small}>`; };
 
 function periodRange() {
   const now = new Date(), start = new Date(now); start.setHours(0, 0, 0, 0);
@@ -1258,12 +1326,29 @@ function itemCol(m, q, re) {
   const gr = m.g(q); const c = gr && gr.cols.find(c => c.item && re.test(c.item));
   return c ? c.i : null;
 }
-function filteredRows(m) {
-  const act = Object.entries(filters[m.cfg.key] || {}).filter(([, v]) => v);
+function filteredRows(m, skipNum) {
+  const act = Object.entries(filters[m.cfg.key] || {}).filter(([num, v]) => v && num !== skipNum);
+  const pk = picks[m.cfg.key] || [];
   return m.data.filter(r => inPeriod(r[0]) && act.every(([num, key]) => {
     const f = m.fopts.find(f => f.num === num);
     return !f || (!isBlank(r[f.col]) && normKey(r[f.col]) === key);
-  }));
+  }) && pk.every(p => pickMatch(r[p.col], p)));
+}
+// Comparació de valors tal com els compta countValues (sense el text entre parèntesis)
+const pkKey = x => String(x).replace(/\s*\([^)]*\)\s*/g, " ").trim().toLocaleLowerCase("ca").replace(/\s+/g, " ").replace(/[.\s]+$/, "");
+function pickMatch(v, p) {
+  if (isBlank(v)) return false;
+  const raw = String(v).trim().replace(/[.\s]+$/, "");
+  if (p.kind === "world" || p.kind === "cat") {
+    const M = p.kind === "world" ? WORLD : CAT, id = M.a[nk(raw)];
+    if (id) { const f = M.f.find(f => (p.kind === "world" ? f.i : f.i) === id); return !!f && f.n === p.label; }
+    return pkKey(raw) === pkKey(p.label);
+  }
+  if (p.kind === "multi") return splitMulti(v).some(x => pkKey(x) === pkKey(p.label));
+  return pkKey(raw) === pkKey(p.label);
+}
+function pickText() {
+  return (picks[current] || []).map(p => `${p.q}: ${p.label}`);
 }
 
 // ───────────────────────── Peces de gràfic ─────────────────────────
@@ -1271,7 +1356,7 @@ function countRowsHtml(rows, respondents, mx) {
   const max = mx || Math.max(1, ...rows.map(r => r.n));
   return `<div class="rows">${rows.map(r => {
     const t = `<b>${esc(r.label)}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, respondents)}`;
-    return `<div class="rl">${esc(r.label)}</div><div class="rt" data-tip="${esc(t)}"><div class="f" style="width:${100 * r.n / max}%"></div></div><div class="rv">${r.n}<em>${pct(r.n, respondents)}</em></div>`;
+    return `<div class="rl">${esc(r.label)}</div><div class="rt" data-tip="${esc(t)}"><div class="f" style="width:${100 * r.n / max}%"></div></div><div class="rv">${valMode === "pct" ? pct(r.n, respondents) : valMode === "n" ? r.n : `${r.n}<em>${pct(r.n, respondents)}</em>`}</div>`;
   }).join("")}</div>`;
 }
 
@@ -1323,7 +1408,7 @@ function renderRadar(title, values, total, multi, alpha) {
       const tip = esc(`<b>${r.label}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, respondents)}`);
       return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" class="rend"/>
         <g class="rlab" data-tip="${tip}"><text x="${lx.toFixed(1)}" y="${(ly + dy).toFixed(1)}" text-anchor="${anc}">${esc(r.label)}</text>
-        <text class="rv" x="${lx.toFixed(1)}" y="${(ly + dy + 13).toFixed(1)}" text-anchor="${anc}">${pct(r.n, respondents)} · ${r.n}</text></g>
+        <text class="rv" x="${lx.toFixed(1)}" y="${(ly + dy + 13).toFixed(1)}" text-anchor="${anc}">${fv(r.n, respondents)}</text></g>
         <line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="rhit" data-tip="${tip}"/>`; }).join("")}
   </svg>`;
   return card(title, multi ? "Múltiple" : `n = ${respondents}`, meta, `<div class="rwrap">${svg}</div>`);
@@ -1354,7 +1439,7 @@ function renderColumns(title, values, total) {
     const h = Math.max(3, 76 * r.n / max);
     const tip = esc(`<b>${r.label}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, respondents)}`);
     return `<div class="vcol${r.n === max ? " top" : ""}" style="--h:${h.toFixed(1)}%;--d:${(i * 0.08).toFixed(2)}s" data-tip="${tip}">
-      <div class="vtrack"><div class="vfill"></div><div class="vval"><b>${pct(r.n, respondents)}</b><span>${r.n}</span></div></div>
+      <div class="vtrack"><div class="vfill"></div><div class="vval">${fvHtml(r.n, respondents, "b", "span")}</div></div>
       <div class="vlab">${lab(r.label)}</div></div>`;
   }).join("");
   return card(title, "Múltiple", meta, `<div class="vchart" style="--n:${rows.length}">${cols}</div>`);
@@ -1399,7 +1484,7 @@ function renderDonut(title, rows, respondents, meta) {
   const segs = sorted.map((r, i) => {
     const len = C * r.n / respondents, l = Math.max(0, len - gap).toFixed(2);
     const a = (off + len / 2) / C * 2 * Math.PI - Math.PI / 2, cos = Math.cos(a);
-    labs.push({ x: 50 + 55 * cos, y: 50 + 55 * Math.sin(a), side: cos > 0.25 ? 1 : cos < -0.25 ? -1 : 0, t: `${r.n} · ${pct(r.n, respondents)}` });
+    labs.push({ x: 50 + 55 * cos, y: 50 + 55 * Math.sin(a), side: cos > 0.25 ? 1 : cos < -0.25 ? -1 : 0, t: fv(r.n, respondents, true) });
     const seg = `<circle class="dseg ${cls[i]}" r="${R}" cx="50" cy="50" stroke-dasharray="${l} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" style="--len:${l};--c:${C.toFixed(2)}" data-tip="${esc(`<b>${r.label}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, respondents)}`)}"></circle>`;
     off += len; return seg;
   }).join("");
@@ -1410,7 +1495,7 @@ function renderDonut(title, rows, respondents, meta) {
   }
   const texts = labs.map(L => `<text class="dlab" x="${L.x.toFixed(1)}" y="${L.y.toFixed(1)}" text-anchor="${L.side > 0 ? "start" : L.side < 0 ? "end" : "middle"}" dominant-baseline="middle">${esc(L.t)}</text>`).join("");
   const svg = `<svg class="donut" viewBox="-36 -14 172 128" role="img" aria-label="${esc(sorted.map(r => `${r.label} ${r.n} (${pct(r.n, respondents)})`).join(", "))}"><g transform="rotate(-90 50 50)">${segs}</g>${texts}</svg>`;
-  const legend = `<div class="dleg">${sorted.map((r, i) => `<div class="dl"><i class="${cls[i]}"></i><span>${esc(r.label)}</span><b>${pct(r.n, respondents)}</b><em>${r.n}</em></div>`).join("")}</div>`;
+  const legend = `<div class="dleg">${sorted.map((r, i) => `<div class="dl"><i class="${cls[i]}"></i><span>${esc(r.label)}</span>${fvHtml(r.n, respondents)}</div>`).join("")}</div>`;
   return card(title, `n = ${respondents}`, meta, `<div class="dwrap"><div class="dchart">${svg}<div class="dc"><b>${respondents}</b><span>respostes</span></div></div>${legend}</div>`);
 }
 
@@ -1955,6 +2040,9 @@ function renderSurveyView(m, data) {
     const values = data.map(r => r[g.cols[0].i]);
     if (/[a-z]$/.test(g.num) && values.every(isBlank)) continue;
     const title = `${g.num}. ${g.title}`;
+    const kind = (WORLDQ[cfg.key] || []).includes(g.num) ? "world" : (CATQ[cfg.key] || []).includes(g.num) ? "cat" : type === "multi" ? "multi" : "eq";
+    const tag = h => (isGrid || type === "scale" || type === "text") ? h : h.replace('<section class="card', `<section data-pcol="${g.cols[0].i}" data-pkind="${kind}" data-pq="${esc(g.num)}" class="card`);
+    const before = html.length;
     if (isGrid) html += renderScaleGroup(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total, "w12", rangeOf(cfg, g.num));
     else if (type === "scale") html += renderScaleGroup(title, [{ label: "Valoració", values }], total, "", rangeOf(cfg, g.num));
     else if (type === "text") html += renderText(title, values, total);
@@ -1965,9 +2053,87 @@ function renderSurveyView(m, data) {
     else if ((COLQ[cfg.key] || []).includes(g.num)) html += renderColumns(title, values, total);
     else if (type !== "multi" && (DONUTQ[cfg.key] || []).includes(g.num)) html += renderDonutQ(title, values, total);
     else html += renderCounts(title, values, type === "multi", total, (ALPHAQ[cfg.key] || []).includes(g.num));
+    html = html.slice(0, before) + tag(html.slice(before));
   }
   html += `</div>`;
   return { html, total };
+}
+
+// ───────────────────────── Mode comparar ─────────────────────────
+function resolveCompare(m) {
+  const c = compare[m.cfg.key]; if (!c || !c.on || !m.fopts.length) return null;
+  const f = m.fopts.find(f => f.num === c.num) || m.fopts.find(f => /g[eè]nere/i.test(f.label)) || m.fopts[0];
+  c.num = f.num;
+  if (!f.opts.some(o => o.key === c.a)) c.a = f.opts[0].key;
+  if (c.b !== "__rest" && (!f.opts.some(o => o.key === c.b) || c.b === c.a)) c.b = (f.opts.find(o => o.key !== c.a) || { key: "__rest" }).key;
+  return { f, c };
+}
+function compareGroups(m) {
+  const R = resolveCompare(m); if (!R) return null;
+  const { f, c } = R, base = filteredRows(m, f.num);
+  const is = (r, k) => !isBlank(r[f.col]) && normKey(r[f.col]) === k;
+  const lab = k => k === "__rest" ? "Tota la resta" : (f.opts.find(o => o.key === k) || {}).label || k;
+  return { f, base, A: base.filter(r => is(r, c.a)), B: base.filter(r => c.b === "__rest" ? !is(r, c.a) : is(r, c.b)), la: lab(c.a), lb: lab(c.b) };
+}
+function cmpRow(label, wa, wb, va, vb, diff, dcls) {
+  return `<div class="cr"><div class="crl">${esc(label)}</div><div class="crb"><div class="crt"><i class="a" style="width:${wa}%"></i></div><div class="crt"><i class="b" style="width:${wb}%"></i></div></div>
+    <div class="crv"><span class="a">${va}</span><span class="b">${vb}</span></div><div class="crd ${dcls}">${diff}</div></div>`;
+}
+function renderCompareView(m, G) {
+  const cfg = m.cfg, { A, B, la, lb, f } = G;
+  const chip = `<span class="cmpchip"><i class="a"></i>A <i class="b"></i>B</span>`;
+  const sgn = (d, s = "") => (d > 0 ? "+" : d < 0 ? "−" : "±") + s;
+  let head = "";
+  const hc = cfg.headline ? headlineCol(cfg, m) : null;
+  const side = (k, lab, rows) => {
+    let g = "";
+    if (hc !== null) { const [lo, hi] = rangeOf(cfg, cfg.headline.q), st = scaleStats(rows.map(r => r[hc]), [lo, hi]); g = gauge(st.mean, st.dist, st.n, lo, hi); }
+    return `<div class="cmp-g ${k}"><span class="cmp-tag ${k}">${k.toUpperCase()}</span><b>${esc(lab)}</b><span class="cmp-n"><span class="cnt" data-k="c${k}-${cfg.key}" data-n="${rows.length}">${rows.length}</span> respostes</span>${g}</div>`;
+  };
+  head = `<section class="card w12 cmphead"><div class="card-h"><h3>Comparació per ${esc(f.label.toLowerCase())}</h3>${chip}</div>
+    ${hc !== null ? `<div class="meta">${esc(cfg.headline.label)} · mitjana sobre ${rangeOf(cfg, cfg.headline.q)[1]}</div>` : ""}
+    <div class="cmp-top">${side("a", la, A)}<div class="cmp-vs">vs</div>${side("b", lb, B)}</div></section>`;
+  let html = `<div class="grid">${head}`;
+  if (!A.length || !B.length) html += `<section class="card w12"><div class="empty">Un dels dos grups no té cap resposta amb aquests filtres.</div></section>`;
+  else for (const g of m.groups) {
+    if (g.num === f.num) continue;
+    const isGrid = g.cols.some(c => c.item), type = cfg.types[g.num] || (isGrid ? "grid" : "single");
+    if (type === "text") continue;
+    const col = g.cols[0].i;
+    if (/[a-z]$/.test(g.num) && m.data.every(r => isBlank(r[col]))) continue;
+    const sec = cfg.sections[g.num];
+    if (sec) html += `<div class="sec" id="sec-${g.num}"><h2>${esc(sec)}</h2></div>`;
+    const title = `${g.num}. ${g.title}`;
+    if (isGrid || type === "scale") {
+      const [lo, hi] = rangeOf(cfg, g.num);
+      const items = isGrid ? g.cols.filter(c => c.item) : [g.cols[0]];
+      const rows = items.map(c => {
+        const a = scaleStats(A.map(r => r[c.i]), [lo, hi]), b = scaleStats(B.map(r => r[c.i]), [lo, hi]);
+        const d = a.mean !== null && b.mean !== null ? a.mean - b.mean : null;
+        return cmpRow(c.item || "Valoració", a.mean !== null ? posOf(a.mean, lo, hi) : 0, b.mean !== null ? posOf(b.mean, lo, hi) : 0,
+          a.mean !== null ? fmt1(a.mean) : "–", b.mean !== null ? fmt1(b.mean) : "–",
+          d === null ? "" : sgn(d) + fmt1(Math.abs(d)), d !== null && Math.abs(d) >= (hi - lo) / 20 ? (d > 0 ? "up" : "down") : "");
+      }).join("");
+      html += card(title, `${lo} – ${hi}`, `Nota mitjana · A: ${A.length} · B: ${B.length} respostes`, `${chip}<div class="cmp-rows">${rows}</div>`, isGrid ? "w12" : "");
+    } else {
+      const multi = type === "multi";
+      const ca = countValues(A.map(r => r[col]), multi), cb = countValues(B.map(r => r[col]), multi);
+      const map = new Map();
+      ca.rows.forEach(r => map.set(pkKey(r.label), { label: r.label.replace(/\s*\([^)]*\)\s*/g, " ").trim(), a: r.n, b: 0 }));
+      cb.rows.forEach(r => { const k = pkKey(r.label), e = map.get(k) || { label: r.label.replace(/\s*\([^)]*\)\s*/g, " ").trim(), a: 0, b: 0 }; e.b = r.n; map.set(k, e); });
+      const P = (n, d) => d ? 100 * n / d : 0;
+      let rows = [...map.values()].sort((x, y) => Math.max(P(y.a, ca.respondents), P(y.b, cb.respondents)) - Math.max(P(x.a, ca.respondents), P(x.b, cb.respondents)));
+      if (!rows.length) continue;
+      const more = rows.length - 12; rows = rows.slice(0, 12);
+      const mx = Math.max(1, ...rows.map(r => Math.max(P(r.a, ca.respondents), P(r.b, cb.respondents))));
+      const body = rows.map(r => { const d = P(r.a, ca.respondents) - P(r.b, cb.respondents);
+        return cmpRow(r.label, 100 * P(r.a, ca.respondents) / mx, 100 * P(r.b, cb.respondents) / mx, fv(r.a, ca.respondents, true), fv(r.b, cb.respondents, true),
+          sgn(Math.round(d)) + Math.abs(Math.round(d)) + " pp", Math.abs(d) >= 10 ? (d > 0 ? "up" : "down") : ""); }).join("");
+      html += card(title, multi ? "Múltiple" : "", `Respostes · A: ${ca.respondents} · B: ${cb.respondents}${multi ? " · el % és sobre les persones que responen" : ""}`,
+        `${chip}<div class="cmp-rows">${body}</div>${more > 0 ? `<div class="cmp-more">+${more} opcions més amb menys respostes</div>` : ""}`, rows.length > 6 ? "w12" : "");
+    }
+  }
+  return html + `</div>`;
 }
 
 // ───────────────────────── Càrrega de dades ─────────────────────────
@@ -2055,6 +2221,7 @@ function activeFilterText() {
       if (!key) return; const f = m.fopts.find(f => f.num === num); const o = f && f.opts.find(o => o.key === key);
       if (f && o) parts.push(`${f.label}: ${o.label}`);
     });
+    parts.push(...pickText());
   }
   return parts;
 }
@@ -2072,17 +2239,39 @@ function drawFilters() {
   }).join("");
   box.innerHTML = `<section class="fbar">
     ${sels ? `<details class="fdet" ${fdetOpen() ? "open" : ""}><summary class="frow"><span class="flab">${m && m.fopts.length > 1 ? "Perfil" : "Filtre"}</span><span class="fhint">${nActive() ? `${nActive()} filtre${nActive() > 1 ? "s" : ""} actiu${nActive() > 1 ? "s" : ""}` : (m.fopts.length > 1 ? "Filtra per edat, gènere, residència…" : "Filtra per " + m.fopts.map(f => f.label.toLowerCase()).join(", "))}</span></summary><div class="fsels">${sels}</div></details>` : current === "Resum" ? `<div class="frow"><span class="flab">Perfil</span><span class="fhint">Els filtres de perfil es fan dins de cada enquesta, perquè cada una pregunta coses diferents.</span></div>` : ""}
+    ${current !== "Resum" && m ? toolsRow(m) : ""}
     <div class="fstat" id="fstat"></div>
   </section>`;
 }
 
+function toolsRow(m) {
+  const vals = `<div class="rail" role="group" aria-label="Valors">${[["both", "% i nº"], ["pct", "%"], ["n", "Nº"]].map(([k, l]) => `<button class="pill ${valMode === k ? "on" : ""}" data-vals="${k}" aria-pressed="${valMode === k}">${l}</button>`).join("")}</div>`;
+  let cmp = "";
+  if (m.fopts.length) {
+    const R = resolveCompare(m), on = !!R;
+    cmp = `<button class="pill cmpbtn ${on ? "on" : ""}" id="cmpbtn" aria-pressed="${on}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h10M9 2l3 3-3 3M14 11H4M7 8l-3 3 3 3"/></svg>Comparar</button>`;
+    if (on) {
+      const { f, c } = R, opt = (k, sel) => `<option value="${esc(k)}" ${k === sel ? "selected" : ""}>`;
+      cmp += `<div class="cmpsel">
+        <label class="fsel"><span>Per</span><select data-cmp="num">${m.fopts.map(x => `${opt(x.num, f.num)}${esc(x.label)}</option>`).join("")}</select></label>
+        <label class="fsel ca"><span><i class="a"></i>Grup A</span><select data-cmp="a">${f.opts.map(o => `${opt(o.key, c.a)}${esc(o.label)} (${o.n})</option>`).join("")}</select></label>
+        <span class="cmp-vs2">vs</span>
+        <label class="fsel cb"><span><i class="b"></i>Grup B</span><select data-cmp="b">${f.opts.filter(o => o.key !== c.a).map(o => `${opt(o.key, c.b)}${esc(o.label)} (${o.n})</option>`).join("")}${opt("__rest", c.b)}Tota la resta</option></select></label></div>`;
+    }
+  }
+  return `<div class="frow ftools"><span class="flab">Vista</span>${vals}${cmp}</div>`;
+}
 function drawStat() {
   const el = document.getElementById("fstat"); if (!el || !lastView) return;
   const parts = activeFilterText();
   const all = current === "Resum" ? SURVEYS.reduce((a, s) => a + (models[s.key] ? models[s.key].data.length : 0), 0) : (models[current] ? models[current].data.length : 0);
+  const pk = current !== "Resum" ? (picks[current] || []) : [];
+  const other = parts.filter(t => !pickText().includes(t));
+  const chips = pk.map((p, i) => `<button class="pkchip" data-unpick="${i}" title="Treu aquest filtre"><span>${esc(p.q)}</span>${esc(p.label)}<i>✕</i></button>`).join("");
+  const cmp = lastView.cmp ? ` · comparant <b class="ca">${esc(lastView.cmp.la)}</b> (${lastView.cmp.A.length}) amb <b class="cb">${esc(lastView.cmp.lb)}</b> (${lastView.cmp.B.length})` : "";
   el.innerHTML = parts.length
-    ? `<span>Mostrant <b>${lastView.total}</b> de ${all} respostes · ${esc(parts.join(" · "))}</span><button class="pill clear" id="fclear">✕ Treu els filtres</button>`
-    : `<span>Mostrant totes les respostes (${all})</span>`;
+    ? `<span class="fst">Mostrant <b>${lastView.total}</b> de ${all} respostes${other.length ? " · " + esc(other.join(" · ")) : ""}${cmp}${chips}</span><button class="pill clear" id="fclear">✕ Treu els filtres</button>`
+    : `<span class="fst">Mostrant totes les respostes (${all})${cmp}<span class="fhint2">${current !== "Resum" && !lastView.cmp ? " · Clica una barra, una opció o una zona del mapa per filtrar" : ""}</span></span>`;
 }
 
 let morphNext = false;
@@ -2117,16 +2306,29 @@ function morphCharts(root, st) {
     c.querySelectorAll(".wmap path, .bcn path").forEach((p, j) => { const nf = getComputedStyle(p).fill; if (o.m[j] && o.m[j] !== nf) p.animate([{ fill: o.m[j] }, { fill: nf }], { duration: dur, easing: ease }); });
   });
 }
+function markPicks(root) {
+  (picks[current] || []).forEach(p => {
+    const c = root.querySelector(`[data-pcol="${p.col}"]`); if (!c) return;
+    c.classList.add("has-pick");
+    const k = pkKey(p.label);
+    c.querySelectorAll(".rl").forEach(el => { if (pkKey(el.textContent) === k) [el, el.nextElementSibling, el.nextElementSibling && el.nextElementSibling.nextElementSibling].forEach(x => x && x.classList.add("picked")); });
+    c.querySelectorAll(".dl").forEach(el => { const sp = el.querySelector("span"); if (sp && pkKey(sp.textContent) === k) el.classList.add("picked"); });
+    c.querySelectorAll("[data-tip]").forEach(el => { if (pkKey(tipLabel(el)) === k) el.classList.add("picked"); });
+  });
+}
 function drawContent() {
   const content = document.getElementById("content"); if (!content) return;
   if (!loaded) return;
   const morph = morphNext && !reduceMotion.matches && content.querySelector(".card"); morphNext = false;
   const snap = morph ? snapCharts(content) : null;
-  if (models[current]) lastView = renderSurveyView(models[current], filteredRows(models[current]));
+  const G = models[current] ? compareGroups(models[current]) : null;
+  if (G) { lastInsights = ""; lastView = { html: renderCompareView(models[current], G), total: G.base.length, cmp: G }; }
+  else if (models[current]) lastView = renderSurveyView(models[current], filteredRows(models[current]));
   else lastView = { html: `<div class="grid"><div class="status error">No s'ha trobat la pestanya d'aquesta enquesta al full.</div></div>`, total: 0 };
   content.innerHTML = lastView.html + `<footer>Dades en directe del full de respostes de les enquestes${mode === "gviz" ? " · via alternativa: Google pot ometre els «No ho sé» de les preguntes 0–10" : ""}. Mapa de districtes: Ajuntament de Barcelona (dades obertes).</footer>`;
   countUp();
   if (snap) { if (cardObs) cardObs.disconnect(); morphCharts(content, snap); } else observeCards();
+  markPicks(content);
   document.getElementById("hlbtn").hidden = !lastInsights;
   drawStat();
   drawToc();
@@ -2252,7 +2454,27 @@ document.addEventListener("mouseover", e => { if (gpopFor && e.target.closest("[
 mainEl.addEventListener("click", e => {
   const p = e.target.closest("[data-period]");
   if (p) { period.mode = p.dataset.period; if (period.mode !== "custom") { period.from = ""; period.to = ""; } drawFilters(); drawContent(); return; }
-  if (e.target.closest("#fclear")) { period = { mode: "all", from: "", to: "" }; if (filters[current]) filters[current] = {}; drawFilters(); morphNext = true; drawContent(); return; }
+  if (e.target.closest("#fclear")) { period = { mode: "all", from: "", to: "" }; if (filters[current]) filters[current] = {}; if (picks[current]) picks[current] = []; drawFilters(); morphNext = true; drawContent(); return; }
+  const up = e.target.closest("[data-unpick]"); if (up) { picks[current].splice(+up.dataset.unpick, 1); morphNext = true; drawContent(); return; }
+  const vb = e.target.closest("[data-vals]"); if (vb) { valMode = vb.dataset.vals; try { localStorage.setItem("vals", valMode); } catch (x) {} drawFilters(); morphNext = true; drawContent(); return; }
+  if (e.target.closest("#cmpbtn")) { const c = compare[current]; c.on = !c.on; drawFilters(); drawContent(); return; }
+  const pc = e.target.closest("[data-pcol]");
+  if (pc && !e.target.closest(".gauge, .sumbtn, a, button")) {
+    let el = e.target.closest(".rlab, .rl, .rt, div.rv, .dl, [data-tip]"), label = "";
+    if (el && el.closest("[data-pcol]") === pc) {
+      if (el.classList.contains("rt") && el.previousElementSibling) label = el.previousElementSibling.textContent;
+      else if (el.matches("div.rv")) { const rl = el.previousElementSibling && el.previousElementSibling.previousElementSibling; label = rl ? rl.textContent : ""; }
+      else if (el.classList.contains("rl")) label = el.textContent;
+      else if (el.classList.contains("dl")) label = (el.querySelector("span") || {}).textContent || "";
+      else if (/person/.test(el.dataset.tip || "")) label = tipLabel(el);
+    }
+    label = (label || "").trim();
+    if (label) {
+      const P = picks[current], col = +pc.dataset.pcol, i = P.findIndex(p => p.col === col && pkKey(p.label) === pkKey(label));
+      if (i >= 0) P.splice(i, 1); else P.push({ col, kind: pc.dataset.pkind, label, q: pc.dataset.pq });
+      tip.style.display = "none"; morphNext = true; drawContent(); return;
+    }
+  }
   const sb = e.target.closest("[data-sum]"); if (sb) { openSummary(sb.dataset.sum); return; }
   const g = e.target.closest("[data-goto]"); if (g) go(g.dataset.goto);
   const o = e.target.closest("[data-open]"); if (o) { e.preventDefault(); openSurvey(o.dataset.open); }
@@ -2260,6 +2482,8 @@ mainEl.addEventListener("click", e => {
 mainEl.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("fdet")) fdetState = e.target.open; }, true);
 mainEl.addEventListener("keydown", e => { const g = e.target.closest("[data-goto]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(g.dataset.goto); } });
 mainEl.addEventListener("change", e => {
+  const cs = e.target.closest("select[data-cmp]");
+  if (cs) { const c = compare[current]; if (cs.dataset.cmp === "num") { c.num = cs.value; c.a = c.b = ""; } else c[cs.dataset.cmp] = cs.value; drawFilters(); drawContent(); return; }
   const s = e.target.closest("select[data-f]");
   if (s) { filters[current][s.dataset.f] = s.value; s.closest(".fsel").classList.toggle("on", !!s.value); morphNext = true; drawContent(); return; }
   if (e.target.id === "pfrom" || e.target.id === "pto") {
