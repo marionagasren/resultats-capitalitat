@@ -230,6 +230,24 @@
 
 
 
+
+  /* ── Objectiu de respostes ── */
+  .goal { width: 100%; display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; }
+  .goal-l { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: var(--muted); }
+  .goal-l b { color: var(--ink); font-weight: 600; }
+  .goal-p { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .goal-t { height: 6px; border-radius: 999px; background: color-mix(in oklab, var(--ink) 9%, transparent); overflow: hidden; }
+  .goal-t i { display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--hc-dot, var(--accent)); animation: goalIn 1.4s .2s cubic-bezier(.2,.7,.2,1) backwards; }
+  .goal.done .goal-p { color: #2f8a4e; }
+  @keyframes goalIn { from { width: 0; } }
+  @media (prefers-reduced-motion: reduce) { .goal-t i { animation: none; } }
+  .hgoal { margin-top: 18px; max-width: 62%; position: relative; z-index: 1; }
+  .rgoal { max-width: 240px; margin: 14px auto 0; }
+  .rcard .rgoal .goal-l, .rcard .rgoal .goal-l b, .rcard .rgoal .goal-p { color: var(--on-accent); }
+  .rcard .rgoal .goal-l { opacity: .8; }
+  .rcard .rgoal .goal-t { background: color-mix(in oklab, var(--on-accent) 14%, transparent); }
+  .rcard .rgoal .goal-t i { background: var(--on-accent); }
+  @media print { .goal-t i { animation: none !important; } .rgoal { margin: 10px 0 0; } }
   /* ── Filtrar clicant ── */
   [data-pcol] .rl, [data-pcol] .rt, [data-pcol] div.rv, [data-pcol] .dl, [data-pcol] [data-tip] { cursor: pointer; }
   [data-pcol] .rl:hover, [data-pcol] .dl:hover span { color: var(--accent-ink); }
@@ -1268,6 +1286,15 @@ const dayKey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDa
 
 let period = { mode: "all", from: "", to: "" };
 const filters = { Ciutadania: {}, Voluntariat: {}, Mediacio: {} };
+// Objectius de nombre de respostes
+const GOALS = { Ciutadania: 200, Voluntariat: 100, Mediacio: 50 };
+function goalHtml(key, n, cls = "") {
+  const g = GOALS[key]; if (!g) return "";
+  const p = Math.round(100 * n / g), done = n >= g;
+  return `<div class="goal ${cls}${done ? " done" : ""}" title="${n} de ${g} respostes (${p}% de l'objectiu)">
+    <div class="goal-l"><span>Objectiu <b>${g}</b></span><span class="goal-p">${done ? "Assolit ✓" : p + "%"}</span></div>
+    <div class="goal-t"><i style="--w:${Math.min(100, p)}%"></i></div></div>`;
+}
 // Filtres fets clicant un gràfic: [{ col, kind, label, q }]
 const picks = { Ciutadania: [], Voluntariat: [], Mediacio: [] };
 // Mode comparar: { on, num, a, b } (b = "__rest" vol dir «tota la resta»)
@@ -1990,7 +2017,7 @@ function renderSurveyView(m, data) {
   const times = data.map(r => r[0]).filter(t => t instanceof Date).sort((a, b) => b - a);
 
   let kpis = card("Respostes", period.mode === "all" ? "en directe" : periodText(), "", `<div class="resp">
-    <div class="rnum"><span class="cnt" data-k="r-${cfg.key}" data-n="${total}">${total}</span></div><div class="rlab">${total === m.data.length ? "respostes" : `de ${m.data.length} respostes`}</div>
+    <div class="rnum"><span class="cnt" data-k="r-${cfg.key}" data-n="${total}">${total}</span></div><div class="rlab">${total === m.data.length ? "respostes" : `de ${m.data.length} respostes`}</div>${goalHtml(cfg.key, m.data.length, "rgoal")}
     <div class="kpi-foot">${times.length ? "Última: " + esc(times[0].toLocaleString("ca-ES", { dateStyle: "medium", timeStyle: "short" })) : "Cap resposta"}</div></div>`, "w4 rcard");
   if (cfg.headline) {
     const c = headlineCol(cfg, m);
@@ -2414,6 +2441,7 @@ function renderHome() {
       <div class="hart">${h.art}</div>
       <span class="hpill"><i></i>${loaded ? `<span class="cnt" data-k="h-${cfg.key}" data-n="${n}">${n}</span>` : n} ${n === 1 ? "resposta" : "respostes"}</span>
       <div class="hbody"><h2>${esc(cfg.label)}</h2><p>${esc(h.desc)}</p></div>
+      ${loaded && m ? goalHtml(cfg.key, n, "hgoal") : ""}
       <div class="hfoot"><span class="hgo">Veure resultats <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
       ${last ? `<span class="hlast">Última: ${esc(last.toLocaleDateString("ca-ES", { day: "numeric", month: "short" }))}</span>` : ""}</div></a>`;
   }).join("")}</div><div class="hstat"><i class="live"></i><span id="hupd">${esc(document.getElementById("updated").textContent)}</span> · dades en directe del full de respostes</div>`;
