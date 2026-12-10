@@ -2169,7 +2169,7 @@ function drawMain() {
 function go(key) {
   const next = VALID.includes(key) ? key : null, prev = current;
   const run = () => { current = next; drawTabs(); drawMain(); scrollTo({ top: 0 }); };
-  if (!document.startViewTransition || reduceMotion.matches || next === prev || document.hidden) { run(); return; }
+  if (!document.startViewTransition || reduceMotion.matches || next === prev || !next || document.hidden) { run(); return; }
   const hero = k => document.querySelector(`.hcard[data-open="${k}"]`), resp = () => document.querySelector("#content .rcard");
   const src = !prev ? hero(next) : (!next ? resp() : null);
   if (src) src.style.viewTransitionName = "hero";
