@@ -228,6 +228,50 @@
   .status.error { color: var(--bad); }
   footer { font-size: 11px; color: var(--muted); padding: 18px 4px 0; }
 
+
+  /* ── Transicions entre pantalles (View Transitions) ── */
+  ::view-transition-old(root) { animation: vtOut .25s ease both; }
+  ::view-transition-new(root) { animation: vtIn .4s .12s ease both; }
+  ::view-transition-group(hero) { animation-duration: .6s; animation-timing-function: cubic-bezier(.3,.8,.2,1); }
+  ::view-transition-old(hero), ::view-transition-new(hero) { height: 100%; object-fit: cover; }
+  ::view-transition-old(hero) { animation: vtOut .3s ease both; } ::view-transition-new(hero) { animation: vtIn .45s .1s ease both; }
+  @keyframes vtOut { to { opacity: 0; } } @keyframes vtIn { from { opacity: 0; } }
+  html.vt-color::view-transition-old(root), html.vt-color::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  /* ── Canvi de filtres: els gràfics es transformen en lloc de redibuixar-se ── */
+  #content .card.morph, #content .card.morph .rt .f, #content .card.morph .wmap path, #content .card.morph .bcn path, #content .card.morph .wdot,
+  #content .card.morph .vfill, #content .card.morph .vval { animation: none !important; }
+  /* ── Mapes: els territoris s'encenen de menys a més respostes ── */
+  @media (prefers-reduced-motion: no-preference) {
+    #content .card.inview .wmap path.on, #content .card.inview .bcn path.on { animation: mapLit .8s calc(var(--rd, 0ms) + .45s + var(--o, 0s)) cubic-bezier(.3,.7,.3,1) backwards; }
+    #content .card.inview .wmap .wdot { transform-box: fill-box; transform-origin: center; animation: dotPop .55s calc(var(--rd, 0ms) + .65s + var(--o, 0s)) cubic-bezier(.3,1.6,.5,1) backwards; }
+  }
+  @keyframes mapLit { from { opacity: 0; } 50% { opacity: 1; filter: brightness(1.22); } }
+  @keyframes dotPop { from { transform: scale(0); opacity: 0; } }
+  /* ── Formes vives a la portada ── */
+  @media (prefers-reduced-motion: no-preference) {
+    .hart svg > :not(defs) { transform-box: fill-box; transform-origin: center; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
+    .hc-Ciutadania .hart svg > :not(defs) { animation-name: hArrow; animation-duration: 2.6s; }
+    .hc-Ciutadania .hart svg > :nth-child(4), .hc-Ciutadania .hart svg > :nth-child(5) { animation-delay: -1.3s; }
+    .hc-Voluntariat .hart svg > :not(defs) { animation-name: hFloat; animation-duration: 3.4s; }
+    .hc-Voluntariat .hart svg > :nth-child(3) { animation-name: hOpenUp; } .hc-Voluntariat .hart svg > :nth-child(4) { animation-name: hOpenDown; }
+    .hc-Voluntariat .hart svg > :nth-child(5) { animation-delay: -1.7s; }
+    .hc-Mediació .hart svg > :not(defs), .hc-Mediacio .hart svg > :not(defs) { animation-name: hPulse; animation-duration: 3s; }
+    .hc-Mediació .hart svg > :nth-child(3), .hc-Mediacio .hart svg > :nth-child(3) { animation-delay: -.6s; }
+    .hc-Mediació .hart svg > :nth-child(4), .hc-Mediacio .hart svg > :nth-child(4) { animation-delay: -1.2s; }
+    .hc-Mediació .hart svg > :nth-child(5), .hc-Mediacio .hart svg > :nth-child(5) { animation-delay: -1.8s; }
+    .hcard:hover .hart svg > :not(defs) { animation-duration: 1.2s; }
+  }
+  @keyframes hArrow { from { transform: translateX(-7px); } to { transform: translateX(9px); } }
+  @keyframes hFloat { from { transform: translateY(-6px) rotate(-6deg); } to { transform: translateY(6px) rotate(6deg); } }
+  @keyframes hOpenUp { from { transform: translateY(2px); } to { transform: translateY(-7px); } }
+  @keyframes hOpenDown { from { transform: translateY(-2px); } to { transform: translateY(7px); } }
+  @keyframes hPulse { from { transform: scale(.9); } to { transform: scale(1.08); } }
+  /* ── Textura de paper ── */
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; opacity: .5; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .22 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  html[data-theme="dark"] body::after { mix-blend-mode: screen; opacity: .25; }
+  @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) body::after { mix-blend-mode: screen; opacity: .25; } }
+  @media print { body::after { display: none !important; } #content .wmap path, #content .bcn path, #content .wdot { animation: none !important; } }
   @media (max-width: 1100px) { .card.w3 { grid-column: span 6; } .card.w4 { grid-column: span 6; } .card.w8 { grid-column: span 12; } }
   @media (max-width: 900px) {
     .shell { grid-template-columns: 1fr; border-radius: 0; margin: 0; padding: 18px; }
@@ -1370,6 +1414,13 @@ function renderDonut(title, rows, respondents, meta) {
   return card(title, `n = ${respondents}`, meta, `<div class="dwrap"><div class="dchart">${svg}<div class="dc"><b>${respondents}</b><span>respostes</span></div></div>${legend}</div>`);
 }
 
+// Retard perquè els territoris s'encenguin de menys a més respostes
+function litDelay(r, rows) {
+  if (!r) return "0s";
+  const sorted = rows._lit || (rows._lit = [...rows].sort((a, b) => a.n - b.n || a.label.localeCompare(b.label, "ca")));
+  const step = Math.min(0.07, 1.6 / Math.max(1, sorted.length));
+  return (sorted.indexOf(r) * step).toFixed(3) + "s";
+}
 function renderMap(title, values, total) {
   const { rows, respondents } = countValues(values, false);
   const meta = `${respondents} de ${total} respostes · com més fosc, més persones`;
@@ -1379,7 +1430,7 @@ function renderMap(title, values, total) {
   const shade = n => n ? `color-mix(in oklab, var(--accent-ink) ${Math.round(20 + 80 * n / max)}%, var(--accent-soft))` : "var(--card-2)";
   const svg = `<svg class="bcn" viewBox="0 0 ${BCN.w} ${BCN.h}" role="img" aria-label="Mapa de districtes de Barcelona">
     ${BCN.f.map(f => { const r = byName.get(nk(f.n)), n = r ? r.n : 0;
-      return `<path d="${f.d}" style="fill:${shade(n)}" data-tip="${esc(`<b>${f.n}</b>${n} ${n === 1 ? "persona" : "persones"}${n ? " · " + pct(n, respondents) : ""}`)}"></path>`; }).join("")}
+      return `<path d="${f.d}"${n ? ` class="on"` : ""} style="fill:${shade(n)}${r ? `;--o:${litDelay(r, rows)}` : ""}" data-tip="${esc(`<b>${f.n}</b>${n} ${n === 1 ? "persona" : "persones"}${n ? " · " + pct(n, respondents) : ""}`)}"></path>`; }).join("")}
     ${BCN.f.map(f => { const r = byName.get(nk(f.n)); return r ? `<text class="mlab" x="${f.c[0]}" y="${f.c[1]}">${r.n}</text>` : ""; }).join("")}
   </svg>`;
   const legend = `<div class="mleg"><span>0</span><i style="background:var(--card-2)"></i>${[1, 2, 3, 4].map(k => `<i style="background:${shade(max * k / 4)}"></i>`).join("")}<span>${max}</span></div>`;
@@ -1402,8 +1453,8 @@ function renderWorld(title, values, total) {
   const shade = n => n ? `color-mix(in oklab, var(--accent-ink) ${Math.round(25 + 75 * n / max)}%, var(--accent-soft))` : "var(--card-2)";
   const svg = `<svg class="wmap" viewBox="0 0 ${WORLD.w} ${WORLD.h}" role="img" aria-label="Mapamundi amb els països de les respostes">
     ${WORLD.f.map(f => { const r = by.get(f.i), n = r ? r.n : 0;
-      return `<path d="${f.d}" class="${n ? "on" : ""}" style="fill:${shade(n)}"${n ? ` data-tip="${esc(`<b>${f.n}</b>${n} ${n === 1 ? "persona" : "persones"} · ${pct(n, answered.length)}`)}"` : ""}></path>`; }).join("")}
-    ${rows.filter(r => r.f).map(r => `<circle class="wdot" cx="${r.f.c[0]}" cy="${r.f.c[1]}" r="${3.5 + 3 * r.n / max}" data-tip="${esc(`<b>${r.label}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, answered.length)}`)}"></circle>`).join("")}
+      return `<path d="${f.d}" class="${n ? "on" : ""}" style="fill:${shade(n)}${n ? `;--o:${litDelay(by.get(f.i), rows)}` : ""}"${n ? ` data-tip="${esc(`<b>${f.n}</b>${n} ${n === 1 ? "persona" : "persones"} · ${pct(n, answered.length)}`)}"` : ""}></path>`; }).join("")}
+    ${rows.filter(r => r.f).map(r => `<circle class="wdot" style="--o:${litDelay(r, rows)}" cx="${r.f.c[0]}" cy="${r.f.c[1]}" r="${3.5 + 3 * r.n / max}" data-tip="${esc(`<b>${r.label}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, answered.length)}`)}"></circle>`).join("")}
   </svg>`;
   const list = countRowsHtml(rows, answered.length) + (un.length ? `<div class="wun"><b>No es poden situar al mapa</b>${countRowsHtml(un, answered.length)}</div>` : "");
   return card(title, "Mapamundi", meta, `<div class="wwrap"><div>${svg}</div><div>${list}</div></div>`, "w12");
@@ -1426,9 +1477,9 @@ function renderCat(title, values, total) {
   const tip = r => esc(`<b>${r.label}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, answered.length)}`);
   const bcn = CAT.f.find(f => f.n === "Barcelona");
   const body = (k) => `${CAT.f.map(f => { if (!f.d) return ""; const r = by.get(f.i), n = r ? r.n : 0;
-      return `<path d="${f.d}" class="${n ? "on" : ""}${f === bcn ? " ref" : ""}" style="fill:${shade(n)}"${n ? ` data-tip="${tip(r)}"` : f === bcn ? ` data-tip="${esc("<b>Barcelona</b>Referència")}"` : ""}></path>`; }).join("")}
+      return `<path d="${f.d}" class="${n ? "on" : ""}${f === bcn ? " ref" : ""}" style="fill:${shade(n)}${n ? `;--o:${litDelay(r, rows)}` : ""}"${n ? ` data-tip="${tip(r)}"` : f === bcn ? ` data-tip="${esc("<b>Barcelona</b>Referència")}"` : ""}></path>`; }).join("")}
     <path class="prov" d="${CAT.p}" style="stroke-width:${1.2 * k}"></path>
-    ${rows.map(r => `<circle class="wdot" cx="${r.f.c[0]}" cy="${r.f.c[1]}" r="${(3 + 3 * r.n / max) * k}" style="stroke-width:${1.5 * k}" data-tip="${tip(r)}"></circle>`).join("")}`;
+    ${rows.map(r => `<circle class="wdot" cx="${r.f.c[0]}" cy="${r.f.c[1]}" r="${(3 + 3 * r.n / max) * k}" style="stroke-width:${1.5 * k};--o:${litDelay(r, rows)}" data-tip="${tip(r)}"></circle>`).join("")}`;
   const svg = `<svg class="wmap cmap" viewBox="0 0 ${CAT.w} ${CAT.h}" role="img" aria-label="Mapa de Catalunya amb els municipis de les respostes">${body(1)}</svg>`;
   const list = countRowsHtml(rows, answered.length) + (un.length ? `<div class="wun"><b>No es poden situar al mapa</b>${countRowsHtml(un, answered.length, max)}</div>` : "");
   return card(title, "Mapa de Catalunya", meta, `<div class="cwrap"><div>${svg}</div><div>${list}</div></div>`, "w12");
@@ -1764,7 +1815,19 @@ document.getElementById("hlbtn").addEventListener("click", openInsights);
   let saved = ""; try { saved = localStorage.getItem("color") || ""; } catch (e) {}
   if (![...btns].some(b => b.dataset.acc === saved)) saved = "";
   apply(saved);
-  btns.forEach(b => b.addEventListener("click", () => { apply(b.dataset.acc); try { localStorage.setItem("color", b.dataset.acc); } catch (e) {} }));
+  btns.forEach(b => b.addEventListener("click", () => {
+    const k = b.dataset.acc; try { localStorage.setItem("color", k); } catch (e) {}
+    if ((root.dataset.accent || "") === k) return;
+    if (!document.startViewTransition || reduceMotion.matches) { apply(k); return; }
+    // Onada: el color nou s'escampa des de la rodona clicada
+    const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add("vt-color");
+    const vt = document.startViewTransition(() => apply(k));
+    vt.ready.then(() => root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] },
+      { duration: 900, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+    vt.finished.catch(() => {}).finally(() => root.classList.remove("vt-color"));
+  }));
 })();
 
 // Comptador: de 0 (o del darrer valor mostrat) fins al total
@@ -2022,13 +2085,48 @@ function drawStat() {
     : `<span>Mostrant totes les respostes (${all})</span>`;
 }
 
+let morphNext = false;
+const cardKey = (c, i) => (c.querySelector(".card-h h3") || {}).textContent || "c" + i;
+function snapCharts(root) {
+  const st = new Map();
+  root.querySelectorAll(".card").forEach((c, i) => {
+    const k = cardKey(c, i), cs = getComputedStyle.bind(window);
+    st.set(k, {
+      g: [...c.querySelectorAll(".gauge")].map(g => g.dataset.v === "" ? null : parseFloat(g.dataset.v)),
+      b: [...c.querySelectorAll(".rt .f, .mbar .f")].map(f => f.style.width),
+      v: [...c.querySelectorAll(".vfill")].map(f => cs(f).height),
+      m: [...c.querySelectorAll(".wmap path, .bcn path")].map(p => cs(p).fill),
+    });
+  });
+  return st;
+}
+function morphCharts(root, st) {
+  const ease = "cubic-bezier(.3,.8,.2,1)", dur = 750;
+  root.querySelectorAll(".card").forEach((c, i) => {
+    c.classList.add("inview", "morph");
+    const o = st.get(cardKey(c, i));
+    c.querySelectorAll(".gauge").forEach((g, j) => {
+      if (g.dataset.v === "") { g.classList.add("empty"); return; }
+      const to = Math.max(0, Math.min(gmax(g), parseFloat(g.dataset.v))), from = o && o.g[j] != null ? o.g[j] : 0, t0 = performance.now();
+      const step = now => { if (!g.isConnected) return; const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); setGauge(g, from + (to - from) * e); if (p < 1) requestAnimationFrame(step); };
+      setGauge(g, from); requestAnimationFrame(step);
+    });
+    if (!o) return;
+    c.querySelectorAll(".rt .f, .mbar .f").forEach((f, j) => { if (o.b[j] && o.b[j] !== f.style.width) f.animate([{ width: o.b[j] }, { width: f.style.width }], { duration: dur, easing: ease }); });
+    c.querySelectorAll(".vfill").forEach((f, j) => { if (o.v[j]) f.animate([{ height: o.v[j] }, { height: getComputedStyle(f).height }], { duration: dur, easing: ease }); });
+    c.querySelectorAll(".wmap path, .bcn path").forEach((p, j) => { const nf = getComputedStyle(p).fill; if (o.m[j] && o.m[j] !== nf) p.animate([{ fill: o.m[j] }, { fill: nf }], { duration: dur, easing: ease }); });
+  });
+}
 function drawContent() {
   const content = document.getElementById("content"); if (!content) return;
   if (!loaded) return;
+  const morph = morphNext && !reduceMotion.matches && content.querySelector(".card"); morphNext = false;
+  const snap = morph ? snapCharts(content) : null;
   if (models[current]) lastView = renderSurveyView(models[current], filteredRows(models[current]));
   else lastView = { html: `<div class="grid"><div class="status error">No s'ha trobat la pestanya d'aquesta enquesta al full.</div></div>`, total: 0 };
   content.innerHTML = lastView.html + `<footer>Dades en directe del full de respostes de les enquestes${mode === "gviz" ? " · via alternativa: Google pot ometre els «No ho sé» de les preguntes 0–10" : ""}. Mapa de districtes: Ajuntament de Barcelona (dades obertes).</footer>`;
-  countUp(); observeCards();
+  countUp();
+  if (snap) { if (cardObs) cardObs.disconnect(); morphCharts(content, snap); } else observeCards();
   document.getElementById("hlbtn").hidden = !lastInsights;
   drawStat();
   drawToc();
@@ -2069,8 +2167,20 @@ function drawMain() {
 }
 
 function go(key) {
-  current = VALID.includes(key) ? key : null;
-  drawTabs(); drawMain(); scrollTo({ top: 0 });
+  const next = VALID.includes(key) ? key : null, prev = current;
+  const run = () => { current = next; drawTabs(); drawMain(); scrollTo({ top: 0 }); };
+  if (!document.startViewTransition || reduceMotion.matches || next === prev || document.hidden) { run(); return; }
+  const hero = k => document.querySelector(`.hcard[data-open="${k}"]`), resp = () => document.querySelector("#content .rcard");
+  const src = !prev ? hero(next) : (!next ? resp() : null);
+  if (src) src.style.viewTransitionName = "hero";
+  const vt = document.startViewTransition(() => {
+    if (src) src.style.viewTransitionName = "";
+    run();
+    const dst = !prev ? resp() : (!next ? hero(prev) : null);
+    if (src && dst) { dst.classList.add("inview"); dst.style.viewTransitionName = "hero"; }
+  });
+  vt.ready.catch(() => {});
+  vt.finished.catch(() => {}).finally(() => document.querySelectorAll("[style*='view-transition-name']").forEach(e => e.style.viewTransitionName = ""));
 }
 function openSurvey(key) { cameFromHome = true; location.hash = key; }
 function goHome() {
@@ -2142,7 +2252,7 @@ document.addEventListener("mouseover", e => { if (gpopFor && e.target.closest("[
 mainEl.addEventListener("click", e => {
   const p = e.target.closest("[data-period]");
   if (p) { period.mode = p.dataset.period; if (period.mode !== "custom") { period.from = ""; period.to = ""; } drawFilters(); drawContent(); return; }
-  if (e.target.closest("#fclear")) { period = { mode: "all", from: "", to: "" }; if (filters[current]) filters[current] = {}; drawFilters(); drawContent(); return; }
+  if (e.target.closest("#fclear")) { period = { mode: "all", from: "", to: "" }; if (filters[current]) filters[current] = {}; drawFilters(); morphNext = true; drawContent(); return; }
   const sb = e.target.closest("[data-sum]"); if (sb) { openSummary(sb.dataset.sum); return; }
   const g = e.target.closest("[data-goto]"); if (g) go(g.dataset.goto);
   const o = e.target.closest("[data-open]"); if (o) { e.preventDefault(); openSurvey(o.dataset.open); }
@@ -2151,7 +2261,7 @@ mainEl.addEventListener("toggle", e => { if (e.target.classList && e.target.clas
 mainEl.addEventListener("keydown", e => { const g = e.target.closest("[data-goto]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(g.dataset.goto); } });
 mainEl.addEventListener("change", e => {
   const s = e.target.closest("select[data-f]");
-  if (s) { filters[current][s.dataset.f] = s.value; s.closest(".fsel").classList.toggle("on", !!s.value); drawContent(); return; }
+  if (s) { filters[current][s.dataset.f] = s.value; s.closest(".fsel").classList.toggle("on", !!s.value); morphNext = true; drawContent(); return; }
   if (e.target.id === "pfrom" || e.target.id === "pto") {
     period = { mode: "custom", from: document.getElementById("pfrom").value, to: document.getElementById("pto").value };
     if (!period.from && !period.to) period.mode = "all";
