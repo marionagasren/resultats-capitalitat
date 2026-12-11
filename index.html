@@ -1798,7 +1798,6 @@ function buildSlides() {
       cur.items.push(...r.items); used += (used ? GAP : 0) + r.h;
     });
   });
-  out.push({ kind: "end", html: `<div class="pend"><img src="logo.png" alt=""><h2>Gràcies</h2><p>${esc(v.label)} · ${lastView ? lastView.total : 0} respostes</p></div>` });
   return out;
 }
 function fitStage(stage) {
