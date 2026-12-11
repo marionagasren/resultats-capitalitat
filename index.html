@@ -220,6 +220,14 @@
   #tooltip { position: fixed; pointer-events: none; z-index: 100; display: none; background: var(--shell); color: var(--ink);
     border: 1px solid var(--hair); box-shadow: 0 12px 32px -8px rgba(0,0,0,.2); border-radius: 12px; padding: 10px 12px; font-size: 12px; max-width: 280px; }
   #tooltip b { display: block; margin-bottom: 4px; font-weight: 600; }
+  #tooltip .tdist { display: flex; gap: 4px; align-items: flex-end; margin-top: 10px; }
+  #tooltip .tc { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 18px; }
+  #tooltip .tc em { font-style: normal; font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+  #tooltip .tc em.z { color: var(--faint); font-weight: 400; }
+  #tooltip .tc i { display: block; width: 12px; background: var(--accent-2); border-radius: 2px 2px 0 0; }
+  #tooltip .tc.top i { background: var(--accent); }
+  #tooltip .tc span { font-size: 9.5px; color: var(--muted); border-top: 1px solid var(--hair); width: 100%; text-align: center; padding-top: 2px; }
+  #tooltip .tdist-f { margin-top: 6px; font-size: 10px; color: var(--muted); }
   #tooltip .dist { display: flex; gap: 3px; align-items: flex-end; height: 40px; margin-top: 8px; }
   #tooltip .dist div { width: 12px; background: var(--accent); border-radius: 2px 2px 0 0; }
   #tooltip .dist-l { display: flex; gap: 3px; font-size: 9px; color: var(--muted); }
@@ -722,7 +730,8 @@
   .pnav .pt { flex: 1; line-height: 1.25; }
   .pnav .pc { font-size: 10px; padding: 1px 7px; border-radius: 999px; background: color-mix(in oklab, currentColor 14%, transparent); }
   .pnav-l ol { margin: 6px 0 8px 19px; padding-left: 10px; border-left: 1px solid var(--hair); animation: dfade .35s ease; }
-  .pnav-l ol button { padding: 5px 8px; font-size: 11.5px; color: var(--muted); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pnav-l ol button { padding: 5px 8px; font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+  .pnav-l ol .qt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .pnav-l ol button:hover { color: var(--ink); background: var(--shell); }
   .pnav-l ol li.here button { color: var(--accent-ink); font-weight: 600; }
   .pnav button:focus-visible { outline: 2px solid var(--accent); }
@@ -1167,8 +1176,9 @@ const tipBox = document.createElement("div");
 function tipLabel(el) { tipBox.innerHTML = el.dataset.tip || ""; const b = tipBox.querySelector("b"); return b ? b.textContent.trim() : ""; }
 function distHtml(dist, lo = 0) {
   const max = Math.max(1, ...dist);
-  return `<div class="dist">${dist.map(d => `<div style="height:${d ? Math.max(3, 40 * d / max) : 0}px"></div>`).join("")}</div>
-          <div class="dist-l">${dist.map((_, i) => `<span>${i + lo}</span>`).join("")}</div>`;
+  const n = dist.reduce((a, b) => a + b, 0);
+  return `<div class="tdist">${dist.map((d, i) => `<div class="tc${d === max && d ? " top" : ""}"><em class="${d ? "" : "z"}">${d}</em><i style="height:${d ? Math.max(3, 44 * d / max) : 0}px"></i><span>${i + lo}</span></div>`).join("")}</div>
+          <div class="tdist-f">Quantes persones han posat cada nota${n ? "" : ""}</div>`;
 }
 
 // ───────────────────────── Peces ─────────────────────────
@@ -1919,7 +1929,7 @@ function drawPresNav() {
     const on = cur.kind === "group" ? e.si === cur.si : sl[e.i] === cur;
     const num = e.n || String(++k).padStart(2, "0");
     return `<li class="${on ? "on" : ""}"><button data-ps="${e.i}"><span class="pn">${num}</span><span class="pt">${esc(e.t)}</span>${e.qs ? `<span class="pc">${e.qs.length}</span>` : ""}</button>
-      ${on && e.qs ? `<ol>${e.qs.map(q => `<li class="${q.i === pres.i ? "here" : ""}"><button data-ps="${q.i}" title="${esc(q.t)}">${esc(q.t.replace(/^(\d+[a-z]?)\.\s*/, "$1 · "))}</button></li>`).join("")}</ol>` : ""}</li>`;
+      ${on && e.qs ? `<ol>${e.qs.map(q => `<li class="${q.i === pres.i ? "here" : ""}"><button data-ps="${q.i}" title="${esc(q.t)}"><span class="qt">${esc(q.t.replace(/^(\d+[a-z]?)\.\s*/, "$1 · "))}</span></button></li>`).join("")}</ol>` : ""}</li>`;
   }).join("");
 }
 function slideStage(s) {
@@ -1979,6 +1989,7 @@ function openPres() {
       <button class="pbtn pprev" aria-label="Anterior"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></button>
       <button class="pbtn pnext" aria-label="Següent"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button></div></div>`;
   document.body.appendChild(el); pres.el = el; document.body.classList.add("presenting");
+  el.appendChild(tip); el.appendChild(gpop);
   el.querySelector(".pclose").onclick = closePres;
   el.querySelector(".pgridb").onclick = () => togglePresOverview();
   el.querySelector(".plaser").onclick = () => togglePresLaser();
@@ -2068,7 +2079,8 @@ function togglePresHelp() {
 function closePres() {
   if (!pres.el) return;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  closeGpop(); pres.el.remove(); pres.el = null; document.body.classList.remove("presenting");
+  closeGpop(); document.body.appendChild(tip); document.body.appendChild(gpop); tip.style.display = "none";
+  pres.el.remove(); pres.el = null; document.body.classList.remove("presenting");
 }
 document.addEventListener("keydown", e => {
   if (!pres.el) return;
