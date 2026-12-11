@@ -626,7 +626,27 @@
 
   /* ── Mode presentació ── */
   body.presenting { overflow: hidden; }
-  #pres { position: fixed; inset: 0; z-index: 50; background: var(--shell); color: var(--ink); display: grid; grid-template-rows: auto 1fr auto; animation: pIn .35s ease; }
+  #pres { position: fixed; inset: 0; z-index: 50; background: var(--shell); color: var(--ink); display: grid; grid-template-columns: 250px minmax(0, 1fr); animation: pIn .35s ease; transition: grid-template-columns .3s ease; }
+  #pres.navoff { grid-template-columns: 0 minmax(0, 1fr); }
+  .pmain { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; min-height: 0; }
+  .pnav { overflow: hidden auto; border-right: 1px solid var(--hair); background: var(--card); padding: 18px 12px 18px 14px; scrollbar-width: thin; }
+  #pres.navoff .pnav { padding: 0; border: 0; }
+  .pnav-h { display: flex; flex-direction: column; gap: 10px; padding: 2px 8px 16px; margin-bottom: 8px; border-bottom: 1px solid var(--hair); }
+  .pnav-h img { width: 130px; height: auto; } [data-theme="dark"] .pnav-h img { filter: invert(1); }
+  .pnav-h span { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); }
+  .pnav-l, .pnav-l ol { list-style: none; margin: 0; padding: 0; }
+  .pnav button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; align-items: center; gap: 10px; border-radius: 10px; }
+  .pnav-l > li > button { padding: 9px 10px; font-size: 13px; font-weight: 500; color: var(--muted); transition: background .2s, color .2s; }
+  .pnav-l > li > button:hover { background: var(--shell); color: var(--ink); }
+  .pnav-l > li.on > button { background: var(--accent); color: var(--on-accent); }
+  .pnav .pn { font-size: 10.5px; font-variant-numeric: tabular-nums; opacity: .7; width: 18px; flex: none; }
+  .pnav .pt { flex: 1; line-height: 1.25; }
+  .pnav .pc { font-size: 10px; padding: 1px 7px; border-radius: 999px; background: color-mix(in oklab, currentColor 14%, transparent); }
+  .pnav-l ol { margin: 6px 0 8px 19px; padding-left: 10px; border-left: 1px solid var(--hair); animation: dfade .35s ease; }
+  .pnav-l ol button { padding: 5px 8px; font-size: 11.5px; color: var(--muted); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pnav-l ol button:hover { color: var(--ink); background: var(--shell); }
+  .pnav-l ol li.here button { color: var(--accent-ink); font-weight: 600; }
+  .pnav button:focus-visible { outline: 2px solid var(--accent); }
   #pres:fullscreen { background: var(--shell); }
   @keyframes pIn { from { opacity: 0; } }
   .ptop { display: flex; align-items: center; gap: 12px; padding: 14px 22px 0; font-size: 12px; color: var(--muted); }
@@ -637,14 +657,17 @@
   .pbtn:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); border-color: transparent; transform: scale(1.06); }
   .pbtn:disabled { opacity: .3; cursor: default; }
   .pview { position: relative; overflow: hidden; display: grid; place-items: center; }
-  .pslide { position: absolute; inset: 0; display: grid; place-items: center; animation: slIn .55s cubic-bezier(.2,.8,.2,1); }
+  .pslide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation: slIn .55s cubic-bezier(.2,.8,.2,1); }
+  .pslide > .pstage { flex: none; }
   .pslide.back { animation-name: slBack; }
   @keyframes slIn { from { opacity: 0; transform: translateX(40px); } }
   @keyframes slBack { from { opacity: 0; transform: translateX(-40px); } }
   .pstage { width: 720px; transform-origin: center center; }
   .pstage.wide { width: 1080px; }
-  .pstage.k-cover, .pstage.k-end, .pstage.k-group { width: 1100px; }
+  .pstage.k-cover, .pstage.k-end { width: 1100px; } .pstage.k-group { width: 1500px; }
   .pstage.k-group.single { width: 760px; }
+  .psec-h { display: flex; align-items: baseline; gap: 14px; } .psec-h em { font-style: normal; font-size: 13px; font-weight: 500; letter-spacing: .04em; text-transform: none; color: var(--muted); }
+  .pgrid.g6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
   .psec-h { font-size: 22px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin: 0 0 14px 4px; animation: slIn .5s cubic-bezier(.2,.8,.2,1) both; }
   .pgrid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: stretch; }
   .pgrid.n2, .pgrid.n3, .pgrid.n4 { grid-template-columns: 1fr 1fr; }
@@ -691,7 +714,8 @@
   /* Descàrrega de la presentació: una diapositiva 16:9 per pàgina */
   #presprint { position: fixed; left: -20000px; top: 0; }
   .pp-page { width: 1280px; height: 720px; position: relative; background: var(--shell); color: var(--ink); overflow: hidden; display: grid; grid-template-rows: 1fr auto; }
-  .pp-view { position: relative; display: grid; place-items: center; overflow: hidden; padding: 24px 30px 0; }
+  .pp-view { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 24px 30px 0; }
+  .pp-view > .pstage { flex: none; }
   .pp-foot { display: flex; justify-content: space-between; padding: 0 34px 16px; font-size: 11px; color: var(--muted); letter-spacing: .04em; }
   .pp-foot span:first-child { font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--accent-ink); }
   #presprint *, #presprint *::before, #presprint *::after { animation: none !important; transition: none !important; }
@@ -1745,27 +1769,35 @@ function buildSlides() {
     <img src="logo.png" alt="Barcelona 2026 · Capital Mundial de l'Arquitectura"></div><div class="pc-kpis"></div></div>`, fill: el => { if (kp) [...kp.children].forEach(c => el.querySelector(".pc-kpis").appendChild(cleanClone(c))); } });
   // Preguntes agrupades per apartat
   const groups = []; let g = null;
+  const qtitle = t => t.replace(/\s+/g, " ").trim();
   [...grid.children].forEach(ch => {
     if (ch.classList.contains("sec")) { g = { title: ch.querySelector("h2").textContent, items: [] }; groups.push(g); return; }
     if (!ch.classList.contains("card")) return;
     if (!g) { g = { title: "", items: [] }; groups.push(g); }
+    const t = qtitle((ch.querySelector(".card-h h3") || {}).textContent || "");
     const sb = ch.querySelector("[data-sum]"), sum = sb && SUMS[sb.dataset.sum];
-    if (sum) { g.items.push({ wide: true, html: summaryHtml(sum) }); return; }
+    if (sum) { g.items.push({ span: 3, h: 500, t, html: summaryHtml(sum) }); return; }
     const oneGauge = ch.querySelectorAll(".gcell").length === 1;
-    const wide = !oneGauge && (ch.classList.contains("w12") || !!ch.querySelector(".ggrid, .mapwrap, .wwrap, .cwrap, ul.answers"));
-    g.items.push({ wide, node: ch, h: ch.offsetHeight });
+    const big = !oneGauge && (ch.classList.contains("w12") || !!ch.querySelector(".ggrid, .mapwrap, .wwrap, .cwrap, ul.answers"));
+    const maps = !!ch.querySelector(".mapwrap, .wwrap, .cwrap");
+    g.items.push({ span: big ? (maps ? 6 : 6) : 2, node: ch, t, h: ch.offsetHeight });
   });
-  // Empaqueta: les amples soles; les petites de 2 en 2, o de 4 en 4 si són baixes
-  groups.forEach(gr => {
-    let buf = [];
-    const flush = () => { while (buf.length) {
-      const small = buf.length >= 4 && Math.max(buf[0].h, buf[1].h) + Math.max(buf[2].h, buf[3].h) <= 760;
-      out.push({ kind: "group", sec: gr.title, items: buf.splice(0, small ? 4 : 2) });
-    } };
-    gr.items.forEach(it => { if (it.wide) { flush(); out.push({ kind: "group", sec: gr.title, wide: true, items: [it] }); } else buf.push(it); });
-    flush();
+  // Diapositives denses: graella de 6 columnes; s'omple fins a l'alçada disponible
+  const BUDGET = 900, GAP = 14;
+  groups.forEach((gr, gi) => {
+    const rows = []; let row = null;
+    gr.items.forEach(it => {
+      if (!row || row.w + it.span > 6) { row = { w: 0, h: 0, items: [] }; rows.push(row); }
+      row.items.push(it); row.w += it.span; row.h = Math.max(row.h, it.h);
+    });
+    // si l'última fila queda amb una sola targeta petita, l'eixamplem
+    rows.forEach(r => { if (r.w < 6 && r.items.length) { const ex = Math.floor((6 - r.w) / r.items.length); r.items.forEach(it => it.span += ex); r.items[r.items.length - 1].span += 6 - r.items.reduce((a, it) => a + it.span, 0); } });
+    let cur = null, used = 0;
+    rows.forEach(r => {
+      if (!cur || used + GAP + r.h > BUDGET) { cur = { kind: "group", sec: gr.title, si: gi, items: [] }; out.push(cur); used = 0; }
+      cur.items.push(...r.items); used += (used ? GAP : 0) + r.h;
+    });
   });
-  out.forEach(s => { if (s.kind === "group" && s.items.length === 1 && !s.wide) s.single = true; });
   out.push({ kind: "end", html: `<div class="pend"><img src="logo.png" alt=""><h2>Gràcies</h2><p>${esc(v.label)} · ${lastView ? lastView.total : 0} respostes</p></div>` });
   return out;
 }
@@ -1791,13 +1823,32 @@ function showSlide(i, dir = 1) {
   p.el.querySelector(".pwhere").textContent = p.label;
   p.el.querySelector(".pprog i").style.width = `${100 * (p.i + 1) / p.slides.length}%`;
   p.el.querySelector(".pprev").disabled = p.i === 0; p.el.querySelector(".pnext").disabled = p.i === p.slides.length - 1;
+  drawPresNav();
+}
+// Franja lateral amb els apartats de la presentació
+function drawPresNav() {
+  const nav = pres.el && pres.el.querySelector(".pnav"); if (!nav) return;
+  const sl = pres.slides, cur = sl[pres.i], secs = [];
+  sl.forEach((s, i) => {
+    if (s.kind === "cover") secs.push({ t: "Portada", i, n: "★" });
+    else if (s.kind === "end") secs.push({ t: "Gràcies", i, n: "✓" });
+    else { let e = secs.find(x => x.si === s.si); if (!e) { e = { t: s.sec || "Preguntes", i, si: s.si, qs: [] }; secs.push(e); }
+      s.items.forEach(it => e.qs.push({ t: it.t, i })); }
+  });
+  let k = 0;
+  nav.querySelector(".pnav-l").innerHTML = secs.map(e => {
+    const on = cur.kind === "group" ? e.si === cur.si : sl[e.i] === cur;
+    const num = e.n || String(++k).padStart(2, "0");
+    return `<li class="${on ? "on" : ""}"><button data-ps="${e.i}"><span class="pn">${num}</span><span class="pt">${esc(e.t)}</span>${e.qs ? `<span class="pc">${e.qs.length}</span>` : ""}</button>
+      ${on && e.qs ? `<ol>${e.qs.map(q => `<li class="${q.i === pres.i ? "here" : ""}"><button data-ps="${q.i}" title="${esc(q.t)}">${esc(q.t.replace(/^(\d+[a-z]?)\.\s*/, "$1 · "))}</button></li>`).join("")}</ol>` : ""}</li>`;
+  }).join("");
 }
 function slideStage(s) {
   const stage = document.createElement("div"); stage.className = `pstage k-${s.kind}${s.wide ? " wide" : ""}${s.single ? " single" : ""}`;
   if (s.kind === "group") {
-    stage.innerHTML = `${s.sec ? `<div class="psec-h">${esc(s.sec)}</div>` : ""}<div class="pgrid n${s.items.length}"></div>`;
+    stage.innerHTML = `${s.sec ? `<div class="psec-h"><span>${esc(s.sec)}</span><em>${s.items.length} ${s.items.length === 1 ? "pregunta" : "preguntes"}</em></div>` : ""}<div class="pgrid g6"></div>`;
     const pg = stage.querySelector(".pgrid");
-    s.items.forEach((it, k) => { let c; if (it.node) c = cleanClone(it.node); else { const t = document.createElement("div"); t.innerHTML = it.html; c = t.firstElementChild; } c.style.setProperty("--k", k); pg.appendChild(c); });
+    s.items.forEach((it, k) => { let c; if (it.node) c = cleanClone(it.node); else { const t = document.createElement("div"); t.innerHTML = it.html; c = t.firstElementChild; } c.style.setProperty("--k", k); c.style.setProperty("grid-column", `span ${it.span}`, "important"); c.classList.add(`sp${it.span}`); pg.appendChild(c); });
   } else stage.innerHTML = s.html;
   if (s.fill) s.fill(stage);
   return stage;
@@ -1815,7 +1866,7 @@ function downloadPres() {
     box.appendChild(pg);
   });
   document.body.appendChild(box);
-  box.querySelectorAll(".pstage").forEach(fitStage);
+  box.querySelectorAll(".pstage").forEach(st => { fitStage(st); if (st.classList.contains("k-group")) { const k = +st.dataset.k * 0.88; st.style.transform = `scale(${k})`; } });
   box.querySelectorAll(".gauge").forEach(g => { if (g.dataset.v !== "") setGauge(g, Math.max(0, Math.min(gmax(g), parseFloat(g.dataset.v)))); else g.classList.add("empty"); });
   box.querySelectorAll(".cnt[data-n]").forEach(c => c.textContent = c.dataset.n);
   document.body.classList.add("print-pres");
@@ -1833,16 +1884,20 @@ function openPres() {
   pres.slides = buildSlides(); if (!pres.slides.length) return;
   pres.label = v.label;
   const el = document.createElement("div"); el.id = "pres"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Presentació");
-  el.innerHTML = `<div class="ptop"><span class="pwhere"></span><span class="pcount"></span>
+  el.innerHTML = `<aside class="pnav"><div class="pnav-h"><img src="logo.png" alt=""><span>${esc(v.label)}</span></div><ol class="pnav-l"></ol></aside>
+    <div class="pmain"><div class="ptop"><button class="pbtn pnavt" title="Mostra o amaga els apartats" aria-label="Apartats"><svg viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button><span class="pwhere"></span><span class="pcount"></span>
       <button class="pbtn pdl" title="Descarrega la presentació (PDF)" aria-label="Descarrega la presentació"><svg viewBox="0 0 16 16"><path d="M8 2.5v7M5 7l3 3 3-3M3 11.5v1.5h10v-1.5"/></svg></button>
       <button class="pbtn pfs" title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 16 16"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg></button>
       <button class="pbtn pclose" title="Surt (Esc)" aria-label="Surt de la presentació"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
     <div class="pview"></div>
     <div class="pbot"><div class="pprog"><i></i></div>
       <button class="pbtn pprev" aria-label="Anterior"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></button>
-      <button class="pbtn pnext" aria-label="Següent"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button></div>`;
+      <button class="pbtn pnext" aria-label="Següent"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button></div></div>`;
   document.body.appendChild(el); pres.el = el; document.body.classList.add("presenting");
   el.querySelector(".pclose").onclick = closePres;
+  el.querySelector(".pnav").addEventListener("click", e => { const b = e.target.closest("[data-ps]"); if (b) { const to = +b.dataset.ps; if (to !== pres.i) showSlide(to, to > pres.i ? 1 : -1); } });
+  el.querySelector(".pnavt").onclick = () => { el.classList.toggle("navoff"); const st = el.querySelector(".pstage"); setTimeout(() => st && fitStage(st), 320); };
+  if (innerWidth < 900) el.classList.add("navoff");
   el.querySelector(".pdl").onclick = downloadPres;
   el.querySelector(".pprev").onclick = () => showSlide(pres.i - 1, -1);
   el.querySelector(".pnext").onclick = () => showSlide(pres.i + 1, 1);
