@@ -240,20 +240,55 @@
 
 
 
+  /* ── Franja lateral de la presentació ── */
+  #pres .pnav { position: relative; z-index: 1; top: auto; align-self: stretch; height: 100%; min-height: 0; max-height: none; display: flex; flex-direction: column; gap: 0;
+    overflow: hidden auto; scrollbar-width: none; padding: 26px 18px 22px 22px;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--card) 92%, transparent), color-mix(in oklab, var(--accent-soft) 22%, var(--card))); backdrop-filter: blur(12px);
+    box-shadow: inset -1px 0 0 var(--hair); }
+  #pres.navoff .pnav { padding: 0; box-shadow: none; }
+  .pmain { position: relative; z-index: 1; }
+  .pnav-h { padding: 0 0 22px; }
+  .pnav-h img { width: 108px; height: auto; display: block; } [data-theme="dark"] .pnav-h img { filter: invert(1); }
+  .pnav-k { margin-top: 26px; font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .pnav-t { font-size: 30px; font-weight: 300; letter-spacing: -.035em; line-height: 1.05; margin-top: 4px; color: var(--ink); }
+  .pnav-l, .pnav-l ol { list-style: none; margin: 0; padding: 0; }
+  .pnav-l { flex: 1; position: relative; padding-top: 6px; }
+  .pnav button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; }
+  .pnav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+  /* línia de temps */
+  .pnav-l > li { position: relative; padding-left: 26px; }
+  .pnav-l > li::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 1.5px; background: var(--hair); }
+  .pnav-l > li:first-child::before { top: 17px; } .pnav-l > li:last-child::before { bottom: calc(100% - 17px); }
+  .pnav-l > li.done::before, .pnav-l > li.on::before { background: var(--accent); }
+  .pnav-l > li.on::before { background: linear-gradient(var(--accent) 17px, var(--hair) 17px); }
+  .pnav-l > li:first-child.on::before { background: var(--hair); }
+  .pdot { position: absolute; left: 0; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--shell); box-shadow: inset 0 0 0 1.5px var(--faint); transition: all .35s cubic-bezier(.2,.8,.2,1); }
+  li.done > .pdot { background: var(--accent); box-shadow: none; transform: scale(.7); }
+  li.on > .pdot { background: var(--accent); box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 22%, transparent), 0 0 18px var(--accent); }
+  .pnav-l > li > button { align-items: baseline; gap: 10px; padding: 7px 4px 7px 2px; color: var(--muted); transition: color .2s, transform .25s; }
+  .pnav-l > li > button:hover { color: var(--ink); transform: translateX(3px); }
+  .pnav .pn { font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; width: 18px; flex: none; color: var(--faint); }
+  .pnav .pt { flex: 1; font-size: 13.5px; font-weight: 400; line-height: 1.3; }
+  .pnav .pt small { display: block; font-size: 10.5px; color: var(--faint); margin-top: 1px; }
+  .pnav-l > li.on > button { color: var(--ink); }
+  .pnav-l > li.on .pt { font-weight: 600; } .pnav-l > li.on .pn { color: var(--accent-ink); }
+  .pnav-l ol { margin: 2px 0 10px 28px; animation: dfade .4s ease; }
+  .pnav-l ol button { padding: 5px 8px; margin-left: -8px; border-radius: 8px; font-size: 11.5px; color: var(--muted); line-height: 1.35; position: relative; }
+  .pnav-l ol .qt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pnav-l ol button:hover { color: var(--ink); background: color-mix(in oklab, var(--shell) 70%, transparent); }
+  .pnav-l ol li.here button { color: var(--accent-ink); font-weight: 600; background: color-mix(in oklab, var(--accent-soft) 60%, transparent); }
+  .pnav-f { margin-top: 20px; padding-top: 18px; position: relative; }
+  .pnav-f::before { content: ""; position: absolute; left: 0; top: 0; width: 34px; height: 2px; border-radius: 2px; background: var(--accent); }
+  .pnav-f span { display: block; font-size: 15px; font-weight: 300; letter-spacing: -.015em; line-height: 1.2; color: var(--ink); }
+  .pnav-f em { display: block; margin-top: 8px; font-style: normal; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); font-variant-numeric: tabular-nums; }
   /* ── Presentació èpica ── */
-  #pres .pnav { display: flex; flex-direction: column; gap: 0; position: relative; top: auto; align-self: stretch; min-height: 0; max-height: none; height: 100%; }
   #pres { grid-template-rows: minmax(0, 1fr); }
-  .pnav-l { flex: 1; }
-  .pnav-f { margin-top: 18px; padding: 16px 8px 2px; border-top: 1px solid var(--hair); }
-  .pnav-f span { display: block; font-size: 17px; font-weight: 300; letter-spacing: -.02em; line-height: 1.15; color: var(--ink); }
   .pbg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
   .pbg i { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(80px); opacity: .32; background: var(--accent-soft); animation: pBlob 26s ease-in-out infinite alternate; }
   .pbg i:nth-child(1) { left: -10vmax; top: -16vmax; }
   .pbg i:nth-child(2) { right: -14vmax; bottom: -20vmax; background: var(--accent-2); opacity: .22; animation-duration: 32s; animation-delay: -8s; }
   .pbg i:nth-child(3) { left: 40%; top: 30%; width: 30vmax; height: 30vmax; background: var(--sun-1); opacity: .35; animation-duration: 38s; animation-delay: -15s; }
   @keyframes pBlob { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(8vmax, 5vmax) scale(1.15); } 100% { transform: translate(-6vmax, 8vmax) scale(.92); } }
-  .pnav, .pmain { position: relative; z-index: 1; }
-  .pnav { background: color-mix(in oklab, var(--card) 85%, transparent); backdrop-filter: blur(10px); }
   .pstage { position: relative; }
   .pwm { position: absolute; right: -10px; top: -78px; font-size: 230px; font-weight: 200; letter-spacing: -.06em; line-height: 1; color: var(--accent); opacity: .09; pointer-events: none; animation: pwmIn 1.1s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes pwmIn { from { opacity: 0; transform: translateY(30px); } }
@@ -716,25 +751,6 @@
   #pres { position: fixed; inset: 0; z-index: 50; background: var(--shell); color: var(--ink); display: grid; grid-template-columns: 250px minmax(0, 1fr); animation: pIn .35s ease; transition: grid-template-columns .3s ease; }
   #pres.navoff { grid-template-columns: 0 minmax(0, 1fr); }
   .pmain { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; min-height: 0; }
-  .pnav { overflow: hidden auto; border-right: 1px solid var(--hair); background: var(--card); padding: 18px 12px 18px 14px; scrollbar-width: thin; }
-  #pres.navoff .pnav { padding: 0; border: 0; }
-  .pnav-h { display: flex; flex-direction: column; gap: 10px; padding: 2px 8px 16px; margin-bottom: 8px; border-bottom: 1px solid var(--hair); }
-  .pnav-h img { width: 130px; height: auto; } [data-theme="dark"] .pnav-h img { filter: invert(1); }
-  .pnav-h span { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); }
-  .pnav-l, .pnav-l ol { list-style: none; margin: 0; padding: 0; }
-  .pnav button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; align-items: center; gap: 10px; border-radius: 10px; }
-  .pnav-l > li > button { padding: 9px 10px; font-size: 13px; font-weight: 500; color: var(--muted); transition: background .2s, color .2s; }
-  .pnav-l > li > button:hover { background: var(--shell); color: var(--ink); }
-  .pnav-l > li.on > button { background: var(--accent); color: var(--on-accent); }
-  .pnav .pn { font-size: 10.5px; font-variant-numeric: tabular-nums; opacity: .7; width: 18px; flex: none; }
-  .pnav .pt { flex: 1; line-height: 1.25; }
-  .pnav .pc { font-size: 10px; padding: 1px 7px; border-radius: 999px; background: color-mix(in oklab, currentColor 14%, transparent); }
-  .pnav-l ol { margin: 6px 0 8px 19px; padding-left: 10px; border-left: 1px solid var(--hair); animation: dfade .35s ease; }
-  .pnav-l ol button { padding: 5px 8px; font-size: 11.5px; color: var(--muted); line-height: 1.3; }
-  .pnav-l ol .qt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .pnav-l ol button:hover { color: var(--ink); background: var(--shell); }
-  .pnav-l ol li.here button { color: var(--accent-ink); font-weight: 600; }
-  .pnav button:focus-visible { outline: 2px solid var(--accent); }
   #pres:fullscreen { background: var(--shell); }
   @keyframes pIn { from { opacity: 0; } }
   .ptop { display: flex; align-items: center; gap: 12px; padding: 14px 22px 0; font-size: 12px; color: var(--muted); }
@@ -1926,11 +1942,12 @@ function drawPresNav() {
   });
   let k = 0;
   nav.querySelector(".pnav-l").innerHTML = secs.map(e => {
-    const on = cur.kind === "group" ? e.si === cur.si : sl[e.i] === cur;
-    const num = e.n || String(++k).padStart(2, "0");
-    return `<li class="${on ? "on" : ""}"><button data-ps="${e.i}"><span class="pn">${num}</span><span class="pt">${esc(e.t)}</span>${e.qs ? `<span class="pc">${e.qs.length}</span>` : ""}</button>
+    const on = cur.kind === "group" ? e.si === cur.si : sl[e.i] === cur, done = !on && e.i < pres.i;
+    const num = e.n ? "" : String(++k).padStart(2, "0");
+    return `<li class="${on ? "on" : done ? "done" : ""}"><i class="pdot"></i><button data-ps="${e.i}"><span class="pn">${num}</span><span class="pt">${esc(e.t)}${e.qs ? `<small>${e.qs.length} ${e.qs.length === 1 ? "pregunta" : "preguntes"}</small>` : ""}</span></button>
       ${on && e.qs ? `<ol>${e.qs.map(q => `<li class="${q.i === pres.i ? "here" : ""}"><button data-ps="${q.i}" title="${esc(q.t)}"><span class="qt">${esc(q.t.replace(/^(\d+[a-z]?)\.\s*/, "$1 · "))}</span></button></li>`).join("")}</ol>` : ""}</li>`;
   }).join("");
+  const c = nav.querySelector(".pnav-c"); if (c) c.textContent = `Diapositiva ${pres.i + 1} de ${sl.length}`;
 }
 function slideStage(s) {
   const stage = document.createElement("div"); stage.className = `pstage k-${s.kind}${s.wide ? " wide" : ""}${s.single ? " single" : ""}`;
@@ -1976,7 +1993,7 @@ function openPres() {
   pres.slides = buildSlides(); if (!pres.slides.length) return;
   pres.label = v.label;
   const el = document.createElement("div"); el.id = "pres"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Presentació");
-  el.innerHTML = `<div class="pbg"><i></i><i></i><i></i></div><div class="plaserdot"></div><aside class="pnav"><div class="pnav-h"><img src="logo.png" alt=""><span>${esc(v.label)}</span></div><ol class="pnav-l"></ol><div class="pnav-f"><span>Qüestionari de satisfacció i impacte</span></div></aside>
+  el.innerHTML = `<div class="pbg"><i></i><i></i><i></i></div><div class="plaserdot"></div><aside class="pnav"><div class="pnav-h"><img src="logo.png" alt=""><div class="pnav-k">Resultats</div><div class="pnav-t">${esc(v.label)}</div></div><ol class="pnav-l"></ol><div class="pnav-f"><span>Qüestionari de satisfacció i impacte</span><em class="pnav-c"></em></div></aside>
     <div class="pmain"><div class="ptop"><button class="pbtn pnavt" title="Mostra o amaga els apartats" aria-label="Apartats"><svg viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button><span class="pwhere"></span><span class="pcount"></span>
       <button class="pbtn pgridb" title="Vista general (G)" aria-label="Vista general"><svg viewBox="0 0 16 16"><path d="M2.5 2.5h4v4h-4zM9.5 2.5h4v4h-4zM2.5 9.5h4v4h-4zM9.5 9.5h4v4h-4z"/></svg></button>
       <button class="pbtn plaser" title="Punter làser (L)" aria-label="Punter làser" aria-pressed="false"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5"/></svg></button>
