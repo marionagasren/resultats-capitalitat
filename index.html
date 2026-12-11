@@ -233,7 +233,8 @@
 
 
   /* ── Presentació èpica ── */
-  .pnav { display: flex; flex-direction: column; }
+  #pres .pnav { display: flex; flex-direction: column; gap: 0; position: relative; top: auto; align-self: stretch; min-height: 0; max-height: none; height: 100%; }
+  #pres { grid-template-rows: minmax(0, 1fr); }
   .pnav-l { flex: 1; }
   .pnav-f { margin-top: 18px; padding: 16px 8px 2px; border-top: 1px solid var(--hair); }
   .pnav-f span { display: block; font-size: 17px; font-weight: 300; letter-spacing: -.02em; line-height: 1.15; color: var(--ink); }
@@ -1908,7 +1909,7 @@ function drawPresNav() {
   const nav = pres.el && pres.el.querySelector(".pnav"); if (!nav) return;
   const sl = pres.slides, cur = sl[pres.i], secs = [];
   sl.forEach((s, i) => {
-    if (s.kind === "cover") secs.push({ t: "Portada", i, n: "★" });
+    if (s.kind === "cover") secs.push({ t: "Inici", i, n: "★" });
     else if (s.kind === "end") secs.push({ t: "Gràcies", i, n: "✓" });
     else { let e = secs.find(x => x.si === s.si); if (!e) { e = { t: s.sec || "Preguntes", i, si: s.si, qs: [] }; secs.push(e); }
       s.items.forEach(it => e.qs.push({ t: it.t, i })); }
@@ -2045,7 +2046,7 @@ function togglePresOverview() {
   const grid = L.querySelector(".po-grid");
   pres.slides.forEach((s, i) => {
     const t = document.createElement("button"); t.className = `po-t${i === pres.i ? " on" : ""}`; t.style.setProperty("--i", i);
-    t.innerHTML = `<div class="po-f"></div><span><b>${i + 1}</b>${esc(s.kind === "cover" ? "Portada" : s.sec || "")}</span>`;
+    t.innerHTML = `<div class="po-f"></div><span><b>${i + 1}</b>${esc(s.kind === "cover" ? "Inici" : s.sec || "")}</span>`;
     const st = slideStage(s); t.querySelector(".po-f").appendChild(st); grid.appendChild(t);
     t.onclick = () => { closePresLayers(); showSlide(i, i >= pres.i ? 1 : -1); };
   });
