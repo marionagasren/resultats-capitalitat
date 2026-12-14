@@ -1620,8 +1620,12 @@ function renderRadar(title, values, total, multi, alpha) {
   const ang = i => -Math.PI / 2 + i * 2 * Math.PI / n;
   const pt = (i, v) => [cx + Rr * v / top * Math.cos(ang(i)), cy + Rr * v / top * Math.sin(ang(i))];
   const P = pc.map((v, i) => pt(i, Math.max(v, top * 0.04)));
-  // polígon amb costats rectes
-  const d = P.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("");
+  // corba tancada suau (Catmull-Rom → Bézier)
+  let d = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n], t = 0.2;
+    d += `C${(p1[0] + (p2[0] - p0[0]) * t).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) * t).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) * t).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) * t).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
   const rings = []; for (let v = step; v <= top; v += step) rings.push(v);
   // eix de les xifres: entre les dues opcions amb valors més baixos
   let gi = 0; for (let i = 1; i < n; i++) if (pc[i] + pc[(i + 1) % n] < pc[gi] + pc[(gi + 1) % n]) gi = i;
