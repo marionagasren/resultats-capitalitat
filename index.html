@@ -747,6 +747,32 @@
   .sumb q { display: block; font-size: 12px; font-style: italic; color: var(--muted); padding-left: 10px; border-left: 2px solid var(--accent-soft); margin-top: 4px; quotes: "«" "»"; }
   @media (max-width: 600px) { .sumbox { padding: 24px 18px 20px; } .sumh { flex-direction: column; gap: 2px; } }
 
+  /* Resum amb doble pantalla: totes les respostes a la dreta */
+  #sumdlg.sumd { width: min(774px, calc(100vw - 24px)); overflow: hidden; transition: width .5s cubic-bezier(.2,.8,.2,1); }
+  #sumdlg.sumd.split { width: min(1560px, calc(100vw - 24px)); }
+  .sumwrap { display: grid; grid-template-columns: minmax(0, 1fr) 54px 0fr; max-height: calc(100vh - 40px); transition: grid-template-columns .5s cubic-bezier(.2,.8,.2,1); }
+  .sumd .sumwrap > .sumbox { overflow-y: auto; max-height: calc(100vh - 40px); scrollbar-width: thin; }
+  .split .sumwrap { grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr); height: calc(100vh - 40px); }
+  .sumside { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 18px 0;
+    background: linear-gradient(180deg, var(--accent-soft), color-mix(in oklab, var(--accent-soft) 55%, var(--card))); border-left: 1px solid var(--hair); color: var(--accent-ink); transition: background .25s; }
+  .split .sumside { border-right: 1px solid var(--hair); }
+  .sumside:hover { background: var(--accent); color: var(--on-accent); }
+  .sumside:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -4px; }
+  .sumside span { writing-mode: vertical-rl; font-size: 12.5px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
+  .sumside span b { display: inline-block; margin-top: 8px; padding: 6px 2px; border-radius: 999px; background: color-mix(in oklab, currentColor 14%, transparent); }
+  .sumside svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+  .sumside:hover svg { animation: sideNudge .9s ease-in-out infinite; }
+  @keyframes sideNudge { 50% { translate: 3px 0; } }
+  .split .sumside svg { transform: rotate(180deg); } .split .sumside:hover svg { animation-direction: reverse; }
+  .sumpick { cursor: pointer; border-radius: 12px; margin: 0 -10px; padding-left: 10px !important; padding-right: 10px !important; transition: background .2s; }
+  .sumpick:hover { background: color-mix(in oklab, var(--accent-soft) 45%, transparent); }
+  .sumpick.on { background: var(--accent-soft); }
+  .sumall { position: relative; overflow: hidden; min-width: 0; }
+  .sumall-in { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 30px 30px 20px 32px; opacity: 0; transform: translateX(24px); transition: opacity .3s, transform .45s cubic-bezier(.2,.8,.2,1); }
+  .split .sumall-in { opacity: 1; transform: none; transition-delay: .15s; }
+  .sumall-in h2 { font-size: 21px; font-weight: 500; line-height: 1.25; margin: 6px 0 0; letter-spacing: -0.01em; }
+  .sumall .pl-list { columns: 1; flex: 1; min-height: 0; }
+  @media (max-width: 900px) { .split .sumwrap { grid-template-columns: 0px 44px minmax(0, 1fr); } .split .sumwrap > .sumbox { visibility: hidden; padding: 0; } .sumwrap { grid-template-columns: minmax(0, 1fr) 44px 0fr; } .sumall-in { padding: 24px 18px 16px; } }
   /* Efecte en passar el ratolí: llum que segueix el cursor */
   @media (hover: hover) and (pointer: fine) {
     .card { isolation: isolate; transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease; }
@@ -1393,13 +1419,27 @@ function openSummary(id) {
     dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest(".sumclose")) dlg.close(); });
   }
   const max = Math.max(1, ...s.res.map(r => r.n));
-  dlg.innerHTML = `<div class="sumbox"><button class="sumclose" aria-label="Tanca">✕</button>
+  dlg.classList.remove("split"); dlg.classList.add("sumd");
+  dlg.innerHTML = `<div class="sumwrap"><div class="sumbox"><button class="sumclose" aria-label="Tanca">✕</button>
     <div class="sumk">Resum de les respostes</div><h2>${esc(s.title)}</h2>
     <p class="sumsub">Els 5 temes que més es repeteixen en les ${s.total} respostes. Una resposta pot tocar més d'un tema.</p>
     <ol class="sumlist">${s.res.map((r, i) => `<li><span class="sumn">${i + 1}</span><div class="sumb">
       <div class="sumh"><b>${esc(r.t)}</b><span>${r.n} ${r.n === 1 ? "resposta" : "respostes"} · ${Math.round(100 * r.n / s.total)}%</span></div>
       <div class="sumbar"><i style="width:${100 * r.n / max}%"></i></div>
-      <p>${esc(r.d)}</p>${r.quotes.map(q => `<q>${esc(q)}</q>`).join("")}</div></li>`).join("")}</ol></div>`;
+      <p>${esc(r.d)}</p>${r.quotes.map(q => `<q>${esc(q)}</q>`).join("")}</div></li>`).join("")}</ol></div>
+    <button class="sumside" aria-expanded="false" title="Mostra totes les respostes al costat"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg><span>Totes les respostes <b>${s.all.length}</b></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+    <div class="sumall"><div class="sumall-in"><div class="sumk">Totes les respostes · ${s.all.length}</div><h2>${esc(s.title)}</h2>${ansTools(s)}</div></div></div>`;
+  bindAnswers(dlg.querySelector(".sumall"), s);
+  dlg.querySelector(".sumside").addEventListener("click", e => { const on = dlg.classList.toggle("split"); e.currentTarget.setAttribute("aria-expanded", on);
+    e.currentTarget.title = on ? "Amaga les respostes" : "Mostra totes les respostes al costat"; });
+  // clicar un tema del resum filtra la llista de la dreta
+  dlg.querySelectorAll(".sumlist > li").forEach((li, i) => { li.classList.add("sumpick"); li.title = "Llegeix les respostes d'aquest tema";
+    li.addEventListener("click", () => { if (!dlg.classList.contains("split")) dlg.querySelector(".sumside").click();
+      dlg.querySelectorAll(".sumlist > li").forEach(x => x.classList.toggle("on", x === li));
+      const ch = dlg.querySelector(`.sumall .pl-chips [data-th="${i}"]`); if (ch) ch.click(); }); });
+  dlg.querySelector(".sumall .pl-chips").addEventListener("click", e => { const b = e.target.closest("[data-th]"); if (!b) return;
+    dlg.querySelectorAll(".sumlist > li").forEach((x, i) => x.classList.toggle("on", i === +b.dataset.th)); });
+  dlg.addEventListener("close", () => dlg.classList.remove("sumd", "split"), { once: true });
   dlg.showModal();
   dlg.querySelectorAll(".sumbar i").forEach(el => { const w = el.style.width; el.style.width = "0"; requestAnimationFrame(() => requestAnimationFrame(() => el.style.width = w)); });
 }
@@ -2118,14 +2158,13 @@ function presLayer(cls, html) {
   pres.el.appendChild(L); return L;
 }
 function closePresLayers() { if (!pres.el) return false; const L = pres.el.querySelectorAll(".player"); L.forEach(l => l.remove()); return L.length > 0; }
-function openAllAnswers(key) {
-  const s = SUMS[key]; if (!s) return;
-  const L = presLayer("pall", `<div class="pl-box"><div class="pl-h"><div><div class="pl-k">Totes les respostes · ${s.all.length}</div><h2>${esc(s.title)}</h2></div><button class="pbtn pl-x" aria-label="Tanca"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
-    <div class="pl-tools"><label class="pl-q"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><input type="search" placeholder="Cerca a les respostes…"></label>
+// Llista de totes les respostes amb cerca i filtres per tema
+const ansTools = s => `<div class="pl-tools"><label class="pl-q"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><input type="search" placeholder="Cerca a les respostes…"></label>
     <div class="pl-chips"><button class="on" data-th="-1">Totes <b>${s.all.length}</b></button>${s.res.map((r, i) => `<button data-th="${i}">${esc(r.t)} <b>${r.n}</b></button>`).join("")}</div></div>
-    <div class="pl-n"></div><ol class="pl-list"></ol></div>`);
+    <div class="pl-n"></div><ol class="pl-list"></ol>`;
+function bindAnswers(R, s) {
   let th = -1;
-  const inp = L.querySelector("input"), list = L.querySelector(".pl-list"), cnt = L.querySelector(".pl-n");
+  const inp = R.querySelector("input"), list = R.querySelector(".pl-list"), cnt = R.querySelector(".pl-n");
   const draw = () => {
     const q = fold(inp.value.trim()), base = th < 0 ? s.all : s.res[th].hits;
     const rows = q ? base.filter(a => fold(a).includes(q)) : base;
@@ -2134,8 +2173,14 @@ function openAllAnswers(key) {
     list.innerHTML = rows.map((a, i) => `<li style="--i:${Math.min(i, 30)}">${hl(a)}</li>`).join("") || `<li class="pl-empty">Cap resposta coincideix amb la cerca.</li>`;
   };
   inp.addEventListener("input", draw);
-  L.querySelector(".pl-chips").addEventListener("click", e => { const b = e.target.closest("[data-th]"); if (!b) return; th = +b.dataset.th; L.querySelectorAll(".pl-chips button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
-  draw(); setTimeout(() => inp.focus({ preventScroll: true }), 50);
+  R.querySelector(".pl-chips").addEventListener("click", e => { const b = e.target.closest("[data-th]"); if (!b) return; th = +b.dataset.th; R.querySelectorAll(".pl-chips button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
+  draw();
+}
+function openAllAnswers(key) {
+  const s = SUMS[key]; if (!s) return;
+  const L = presLayer("pall", `<div class="pl-box"><div class="pl-h"><div><div class="pl-k">Totes les respostes · ${s.all.length}</div><h2>${esc(s.title)}</h2></div><button class="pbtn pl-x" aria-label="Tanca"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    ${ansTools(s)}</div>`);
+  bindAnswers(L, s); setTimeout(() => L.querySelector("input").focus({ preventScroll: true }), 50);
 }
 function zoomCard(card) {
   if (!card) return;
