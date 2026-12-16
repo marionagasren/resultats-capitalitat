@@ -651,7 +651,7 @@
   @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .hlogo { filter: invert(1); } }
   :root[data-theme="dark"] .hlogo { filter: invert(1); }
   .hsub { margin: 0 4px 22px; color: var(--muted); font-size: 15px; }
-  .hgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .hgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
   .hcard { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 360px; padding: 22px 24px; border-radius: 22px; background: var(--hc-bg); color: var(--ink); text-decoration: none; transition: transform .25s ease, box-shadow .25s ease; isolation: isolate; }
   .hcard:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -22px rgba(60,40,20,.35); }
   .hcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -666,6 +666,7 @@
   .hwrow { display: flex; align-items: flex-end; gap: 28px; margin-top: 44px; }
   .hwide .hbody { max-width: 34%; margin-top: 0; flex: 1; }
   .hwide .hbody p { min-height: 0; }
+  @media (max-width: 1350px) and (min-width: 1101px) { .hbody p { min-height: calc(5 * 1.45em) !important; } }
   .hopts { flex: 1.4; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-right: 26%; }
   .hopt { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: 16px; background: color-mix(in oklab, var(--shell) 78%, transparent); color: var(--ink); text-decoration: none; border: 1px solid color-mix(in oklab, var(--hc-a) 22%, transparent); transition: transform .25s ease, background .25s, box-shadow .25s; }
   .hopt:hover { transform: translateY(-3px); background: var(--shell); box-shadow: 0 16px 30px -20px rgba(40,60,20,.45); }
@@ -675,7 +676,8 @@
   .hopt .hgo { margin-top: 8px; align-self: flex-start; }
   @media (max-width: 1100px) { .hwrow { flex-direction: column; align-items: stretch; } .hwide .hbody { max-width: 70%; } .hopts { margin-right: 0; } }
   @media (max-width: 600px) { .hopts { grid-template-columns: 1fr; } }
-  .qswitch { display: flex; gap: 4px; margin-top: 10px; padding: 4px; border-radius: 999px; background: var(--shell); border: 1px solid var(--hair); }
+  .qsl { margin-top: 14px; }
+  .qswitch { display: flex; gap: 4px; margin-top: 6px; padding: 4px; border-radius: 999px; background: var(--shell); border: 1px solid var(--hair); }
   .qswitch a { flex: 1; text-align: center; padding: 6px 8px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--muted); text-decoration: none; transition: background .2s, color .2s; }
   .qswitch a em { font-style: normal; font-weight: 400; margin-left: 6px; opacity: .75; font-variant-numeric: tabular-nums; }
   .qswitch a:hover { color: var(--ink); } .qswitch a.on { background: var(--accent); color: var(--on-accent); }
@@ -696,7 +698,7 @@
   .hpill i { width: 9px; height: 9px; border-radius: 50%; background: var(--hc-dot); }
   .hbody { margin-top: auto; max-width: 62%; }
   .hbody h2 { font-size: clamp(26px, 2.4vw, 34px); font-weight: 400; letter-spacing: -0.03em; margin: 0 0 10px; }
-  .hbody p { margin: 0; font-size: 13px; line-height: 1.45; min-height: calc(3 * 1.45em); color: color-mix(in oklab, var(--ink) 70%, transparent); }
+  .hbody p { margin: 0; font-size: 13px; line-height: 1.45; min-height: calc(4 * 1.45em); color: color-mix(in oklab, var(--ink) 70%, transparent); }
   .hfoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 28px; }
   .hgo { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; border-bottom: 1.5px solid currentColor; padding-bottom: 3px; }
   .hgo svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
@@ -2842,7 +2844,7 @@ function drawTabs() {
       <span class="n">${esc(v.label)}</span><span class="cnt" title="Respostes">${n}</span><span class="d">${esc(NAVINFO[current].d)}</span></div>
       ${(() => { const cfg = SURVEYS.find(c => c.key === current); if (!cfg || !cfg.group) return "";
         const sib = SURVEYS.filter(c => c.group === cfg.group);
-        return `<div class="qswitch" role="group" aria-label="${esc(cfg.group)}">${sib.map(c => `<a href="#${c.key}" class="${c.key === current ? "on" : ""}"${c.key === current ? ' aria-current="page"' : ""}>${esc(c.short)}<em>${loaded && models[c.key] ? models[c.key].data.length : "…"}</em></a>`).join("")}</div>`; })()}</div>`;
+        return `<div class="sgl qsl">Formulari</div><div class="qswitch" role="group" aria-label="${esc(cfg.group)}">${sib.map(c => `<a href="#${c.key}" class="${c.key === current ? "on" : ""}"${c.key === current ? ' aria-current="page"' : ""}>${esc(c.short)}<em>${loaded && models[c.key] ? models[c.key].data.length : "…"}</em></a>`).join("")}</div>`; })()}</div>`;
 }
 function activeFilterText() {
   const parts = [];
@@ -3037,22 +3039,20 @@ const HOME = {
     art: `<svg viewBox="0 0 200 220" aria-hidden="true"><defs><radialGradient id="hgM" cx=".55" cy=".5" r=".6"><stop offset="0" stop-color="var(--hc-a)"/><stop offset="1" stop-color="var(--hc-a)" stop-opacity=".08"/></radialGradient></defs>
       <ellipse cx="125" cy="110" rx="95" ry="100" fill="url(#hgM)" opacity=".55"/><ellipse cx="130" cy="110" rx="62" ry="68" fill="url(#hgM)" opacity=".7"/><ellipse cx="136" cy="110" rx="32" ry="36" fill="var(--hc-a)" opacity=".55"/><ellipse cx="140" cy="110" rx="14" ry="16" fill="var(--hc-a)" opacity=".8"/></svg>` },
 };
-HOME.Entitats = { desc: "Valoració de les propostes per part de les entitats que les han organitzat: públic, formats, comunicació i relació amb la Capitalitat.",
+HOME.Entitats = { desc: "Valoració de les propostes per part de les entitats que les han organitzat.",
   art: `<svg viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="hgE" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--hc-a)" stop-opacity=".9"/><stop offset="1" stop-color="var(--hc-a)" stop-opacity=".15"/></linearGradient></defs>
     <rect x="30" y="120" width="40" height="90" rx="4" fill="url(#hgE)"/><rect x="80" y="70" width="40" height="140" rx="4" fill="url(#hgE)" opacity=".85"/><rect x="130" y="30" width="40" height="180" rx="4" fill="url(#hgE)" opacity=".7"/><circle cx="150" cy="14" r="9" fill="var(--hc-a)" opacity=".6"/></svg>` };
 function entHomeCard() {
   const sib = SURVEYS.filter(c => c.group === "Entitats"); if (!sib.length) return "";
-  const N = k => loaded ? (models[k] ? models[k].data.length : 0) : "…";
-  const tot = loaded ? sib.reduce((a, c) => a + N(c.key), 0) : "…";
-  return `<div class="hcard hc-Entitats hwide">
-    <div class="hart">${HOME.Entitats.art}</div>
-    <span class="hpill"><i></i>${loaded ? `<span class="cnt" data-k="h-Entitats" data-n="${tot}">${tot}</span>` : tot} respostes</span>
-    <div class="hwrow"><div class="hbody"><h2>Entitats</h2><p>${esc(HOME.Entitats.desc)}</p></div>
-    <div class="hopts">${sib.map(c => { const n = N(c.key), m = models[c.key];
-      const last = m ? m.data.map(r => r[0]).filter(t => t instanceof Date).sort((a, b) => b - a)[0] : null;
-      return `<a class="hopt" href="#${c.key}" data-open="${c.key}"><span class="hopt-k">${esc(c.short)}</span>
-        <span class="hopt-n">${loaded ? `<span class="cnt" data-k="h-${c.key}" data-n="${n}">${n}</span>` : n} ${n === 1 ? "resposta" : "respostes"}${last ? ` · última ${esc(last.toLocaleDateString("ca-ES", { day: "numeric", month: "short" }))}` : ""}</span>
-        <span class="hgo">Veure resultats <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>`; }).join("")}</div></div></div>`;
+  const tot = loaded ? sib.reduce((a, c) => a + (models[c.key] ? models[c.key].data.length : 0), 0) : "…";
+  const last = sib.flatMap(c => models[c.key] ? models[c.key].data.map(r => r[0]) : []).filter(t => t instanceof Date).sort((a, b) => b - a)[0];
+  return `<a class="hcard hc-Entitats" href="#${sib[0].key}" data-open="${sib[0].key}">
+      <div class="hart">${HOME.Entitats.art}</div>
+      <span class="hpill"><i></i>${loaded ? `<span class="cnt" data-k="h-Entitats" data-n="${tot}">${tot}</span>` : tot} ${tot === 1 ? "resposta" : "respostes"}</span>
+      <div class="hbody"><h2>Entitats</h2><p>${esc(HOME.Entitats.desc)}</p></div>
+      ${loaded ? `<div class="goal hgoal" aria-hidden="true" style="visibility:hidden"><div class="goal-l"><span>Objectiu <b>0</b></span><span class="goal-p">0%</span></div><div class="goal-t"><i></i></div></div>` : ""}
+      <div class="hfoot"><span class="hgo">Veure resultats <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+      ${last ? `<span class="hlast">Última: ${esc(last.toLocaleDateString("ca-ES", { day: "numeric", month: "short" }))}</span>` : ""}</div></a>`;
 }
 function renderHome() {
   return `<p class="hsub">Tria un qüestionari per veure'n els resultats.</p><div class="hgrid">${SURVEYS.filter(c => !c.group).map(cfg => {
