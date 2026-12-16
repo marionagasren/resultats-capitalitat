@@ -677,6 +677,9 @@
   @media (max-width: 1100px) { .hwrow { flex-direction: column; align-items: stretch; } .hwide .hbody { max-width: 70%; } .hopts { margin-right: 0; } }
   @media (max-width: 600px) { .hopts { grid-template-columns: 1fr; } }
   .qsl { margin-top: 14px; }
+  .big.kcost small { font-size: .42em; font-weight: 400; color: var(--muted); vertical-align: baseline; position: static; top: auto; margin-left: 4px; }
+  .kfin { margin-top: 14px; } .kfin-l { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; color: var(--muted); }
+  .kfin-l b { font-size: 15px; color: var(--accent-ink); }
   .qswitch { display: flex; gap: 4px; margin-top: 6px; padding: 4px; border-radius: 999px; background: var(--shell); border: 1px solid var(--hair); }
   .qswitch a { flex: 1; text-align: center; padding: 6px 8px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--muted); text-decoration: none; transition: background .2s, color .2s; }
   .qswitch a em { font-style: normal; font-weight: 400; margin-left: 6px; opacity: .75; font-variant-numeric: tabular-nums; }
@@ -1212,6 +1215,7 @@ function entCfg() {
     scales: Object.fromEntries([["8", [1, 10]], ["23", [1, 10]], ["25", [1, 10]], ["37", [1, 10]], ...["12", "16", "17", "18", "19", "20", "21", "30", "31", "32"].map(q => [q, [1, 5]])]),
     headline: { q: "37", label: "Valoració global del projecte" },
     sumKpi: { q: "99", label: "Públic total de les propostes" },
+    costKpi: { q: "35" },
     sections: { "1": "Proposta i entitats col·laboradores", "7": "Públic i assistència", "12": "Valoració de la proposta", "16": "Valoració per format",
       "22": "Accessibilitat i sostenibilitat", "26": "Comunicació", "30": "Relació amb l'organització", "34": "Valor afegit, cost i valoració global" },
     types: { "1":"single","2":"multi","3":"single","4":"single","5":"multi","6":"single","7":"sums","8":"scale","9":"multi","10":"text","11":"single",
@@ -2573,7 +2577,17 @@ function renderSurveyView(m, data) {
   const allScale = [];
   const gridGroups = groups.filter(g => isGridQ(cfg, g));
   gridGroups.forEach(g => g.cols.forEach(c => data.forEach(r => allScale.push(r[c.i]))));
-  if (allScale.length || gridGroups.length) {
+  const cg = cfg.costKpi && m.g(cfg.costKpi.q);
+  if (cg) {
+    const cc = cg.cols.find(x => /cost/i.test(x.item || "")), fc = cg.cols.find(x => /finan/i.test(x.item || ""));
+    let sum = 0, n = 0, a = 0, b = 0;
+    if (cc) data.forEach(r => { const c = parseNum(r[cc.i]); if (c > 0) { sum += c; n++; if (fc) { const f = parseNum(r[fc.i]); if (f !== null && f >= 0) { a += c; b += Math.min(f, c); } } } });
+    const eur = v => v >= 1e6 ? fmt1(v / 1e6) + "<small> M€</small>" : Math.round(v).toLocaleString("ca-ES") + "<small> €</small>";
+    kpis += card("Cost total de les propostes", "IVA inclòs", "", `<div class="big kcost">${n ? eur(sum) : "–"}</div>
+      <div class="kpi-foot">${n} propostes amb import${n ? ` · ${eur(sum / n).replace(/<\/?small>/g, "")} de mitjana` : ""}</div>
+      ${a ? `<div class="kfin"><div class="kfin-l"><span>Finançat per la Capitalitat</span><b>${Math.round(100 * b / a)}%</b></div><div class="sumt-bar"><i style="width:${Math.min(100, Math.round(100 * b / a))}%"></i></div></div>` : ""}`, "w4");
+  }
+  if (!cfg.costKpi && (allScale.length || gridGroups.length)) {
     const [lo, hi] = gridGroups.length ? rangeOf(cfg, gridGroups[0].num) : [0, 10], cut = highCut(hi);
     const s = scaleStats(allScale, [lo, hi]), mx = Math.max(1, ...s.dist);
     const qs = gridGroups.map(g => `${g.num} (${g.cols.filter(c => c.item).length} ítems)`);
