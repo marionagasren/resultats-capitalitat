@@ -484,6 +484,7 @@
     #content .card.inview .wmap .wdot { transform-box: fill-box; transform-origin: center; animation: dotPop .55s calc(var(--rd, 0ms) + .65s + var(--o, 0s)) cubic-bezier(.3,1.6,.5,1) backwards; }
   }
   @keyframes mapLit { from { opacity: 0; } 50% { opacity: 1; filter: brightness(1.22); } }
+  @keyframes hGrow { from { transform: scaleY(.82); } to { transform: scaleY(1); } }
   @keyframes dotPop { from { transform: scale(0); opacity: 0; } }
   /* ── Formes vives a la portada ── */
   @media (prefers-reduced-motion: no-preference) {
@@ -497,6 +498,9 @@
     .hc-Mediació .hart svg > :nth-child(3), .hc-Mediacio .hart svg > :nth-child(3) { animation-delay: -.6s; }
     .hc-Mediació .hart svg > :nth-child(4), .hc-Mediacio .hart svg > :nth-child(4) { animation-delay: -1.2s; }
     .hc-Mediació .hart svg > :nth-child(5), .hc-Mediacio .hart svg > :nth-child(5) { animation-delay: -1.8s; }
+    .hc-Entitats .hart svg > rect { transform-origin: bottom center; animation-name: hGrow; animation-duration: 2.8s; }
+    .hc-Entitats .hart svg > :nth-child(3) { animation-delay: -.9s; } .hc-Entitats .hart svg > :nth-child(4) { animation-delay: -1.8s; }
+    .hc-Entitats .hart svg > circle { animation-name: hFloat; animation-duration: 3s; }
     .hcard:hover .hart svg > :not(defs) { animation-duration: 1.2s; }
   }
   @keyframes hArrow { from { transform: translateX(-7px); } to { transform: translateX(9px); } }
@@ -654,6 +658,35 @@
   .hc-Ciutadania { --hc-bg: #f7e2d1; --hc-a: #e0884f; --hc-dot: #e39a68; }
   .hc-Voluntariat { --hc-bg: #ecebe8; --hc-a: #8f8a84; --hc-dot: #2a2826; }
   .hc-Mediacio { --hc-bg: #e7e4f1; --hc-a: #8c84c4; --hc-dot: #8c84c4; }
+  .hc-Entitats { --hc-bg: #e3e9da; --hc-a: #7f9a62; --hc-dot: #6f8a54; }
+  :root[data-theme="dark"] .hc-Entitats { --hc-bg: #262d20; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .hc-Entitats { --hc-bg: #262d20; } }
+  .hcard.hwide { grid-column: 1 / -1; min-height: 0; }
+  .hwide .hart { width: 24%; right: 2%; }
+  .hwrow { display: flex; align-items: flex-end; gap: 28px; margin-top: 44px; }
+  .hwide .hbody { max-width: 34%; margin-top: 0; flex: 1; }
+  .hwide .hbody p { min-height: 0; }
+  .hopts { flex: 1.4; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-right: 26%; }
+  .hopt { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: 16px; background: color-mix(in oklab, var(--shell) 78%, transparent); color: var(--ink); text-decoration: none; border: 1px solid color-mix(in oklab, var(--hc-a) 22%, transparent); transition: transform .25s ease, background .25s, box-shadow .25s; }
+  .hopt:hover { transform: translateY(-3px); background: var(--shell); box-shadow: 0 16px 30px -20px rgba(40,60,20,.45); }
+  .hopt:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .hopt-k { font-size: 38px; font-weight: 400; letter-spacing: -.03em; line-height: 1; }
+  .hopt-n { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .hopt .hgo { margin-top: 8px; align-self: flex-start; }
+  @media (max-width: 1100px) { .hwrow { flex-direction: column; align-items: stretch; } .hwide .hbody { max-width: 70%; } .hopts { margin-right: 0; } }
+  @media (max-width: 600px) { .hopts { grid-template-columns: 1fr; } }
+  .qswitch { display: flex; gap: 4px; margin-top: 10px; padding: 4px; border-radius: 999px; background: var(--shell); border: 1px solid var(--hair); }
+  .qswitch a { flex: 1; text-align: center; padding: 6px 8px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--muted); text-decoration: none; transition: background .2s, color .2s; }
+  .qswitch a em { font-style: normal; font-weight: 400; margin-left: 6px; opacity: .75; font-variant-numeric: tabular-nums; }
+  .qswitch a:hover { color: var(--ink); } .qswitch a.on { background: var(--accent); color: var(--on-accent); }
+  .sumtop { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 14px; } .sumtop b { font-size: 40px; font-weight: 300; letter-spacing: -.04em; color: var(--accent-ink); } .sumtop span { color: var(--muted); font-size: 13px; }
+  .sumt { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .sumt-i { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border-radius: 16px; background: var(--shell); border: 1px solid var(--hair); }
+  .sumt-i span { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .sumt-i b { font-size: 34px; font-weight: 300; letter-spacing: -.03em; line-height: 1.15; color: var(--ink); }
+  .sumt-i em { font-style: normal; font-size: 12.5px; color: var(--muted); }
+  .sumt-i.acc { background: var(--accent-soft); border-color: transparent; } .sumt-i.acc b { color: var(--accent-ink); }
+  .sumt-bar { height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--card) 60%, transparent); margin-top: 8px; overflow: hidden; } .sumt-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
   @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .hc-Ciutadania { --hc-bg: #3a281c; } :root:where(:not([data-theme="light"])) .hc-Voluntariat { --hc-bg: #292724; --hc-a: #a29d96; --hc-dot: #e9e5df; } :root:where(:not([data-theme="light"])) .hc-Mediacio { --hc-bg: #29263a; } }
   :root[data-theme="dark"] .hc-Ciutadania { --hc-bg: #3a281c; } :root[data-theme="dark"] .hc-Voluntariat { --hc-bg: #292724; --hc-a: #a29d96; --hc-dot: #e9e5df; } :root[data-theme="dark"] .hc-Mediacio { --hc-bg: #29263a; }
   .hart { position: absolute; right: -6px; top: 18px; bottom: 18px; width: 46%; z-index: -1; transition: transform .4s ease; }
@@ -1167,10 +1200,87 @@ const SURVEYS = [
     sections: { "1": "Participació", "3": "Valoració", "6": "Aprenentatges i descobriments", "10": "Accessibilitat i suports", "15": "Perfil de les persones participants" },
     types: { "1":"multi","2":"single","3":"single","4":"single","5":"text","6":"multi","7":"multi","8":"multi","9":"multi","10":"single","11":"multi","12":"single","13":"single","14":"text","15":"single","16":"single","17":"single" },
   },
+  // Entitats: dos formularis (A i B C) d'un altre full; les columnes es numeren amb ENT_MAP
+  { key: "EntitatsA", label: "Entitats · A", short: "A", group: "Entitats", src: { gid: "1877311308" }, ...entCfg() },
+  { key: "EntitatsBC", label: "Entitats · B C", short: "B C", group: "Entitats", src: { gid: "499282301" }, ...entCfg() },
+];
+function entCfg() {
+  return {
+    profileFrom: 999, insightQ: "2",
+    scales: Object.fromEntries([["8", [1, 10]], ["23", [1, 10]], ["25", [1, 10]], ["37", [1, 10]], ...["12", "16", "17", "18", "19", "20", "21", "30", "31", "32"].map(q => [q, [1, 5]])]),
+    headline: { q: "37", label: "Valoració global del projecte" },
+    sumKpi: { q: "99", label: "Públic total de les propostes" },
+    sections: { "1": "Proposta i entitats col·laboradores", "7": "Públic i assistència", "12": "Valoració de la proposta", "16": "Valoració per format",
+      "22": "Accessibilitat i sostenibilitat", "26": "Comunicació", "30": "Relació amb l'organització", "34": "Valor afegit, cost i valoració global" },
+    types: { "1":"single","2":"multi","3":"single","4":"single","5":"multi","6":"single","7":"sums","8":"scale","9":"multi","10":"text","11":"single",
+      "13":"single","14":"multi","14a":"text","15":"text","16a":"text","17a":"text","18a":"text","19a":"text","20a":"text","21a":"text",
+      "22":"multi","22a":"text","23":"scale","24":"multi","24a":"text","25":"scale","26":"multi","26a":"text","27":"single","28":"multi","29":"multi","29a":"text",
+      "33":"text","34":"multi","34a":"text","35":"sums","36":"text","37":"scale","38":"text","39":"text","98":"hidden","99":"hidden" },
+    sums: { "7": { unit: "persones" }, "35": { unit: "€", money: true } },
+  };
+}
+const ENT_SHEET = "1ETqqqz27cHkKMbrpfA8I6tuvJuQmKAUH7Gfof5DKeuE";
+// Pregunta del formulari (capçalera, sense accents) → número i títol curt del tauler
+const ENT_MAP = [
+  ["1", "Temporalitat de l'activitat", /^temporalitat/],
+  ["2", "Formats que inclou la proposta", /^tipologia\s*-/, "formats"],
+  ["3", "Hi ha entitats col·laboradores?", /^hi ha entitats col/],
+  ["4", "Nombre d'entitats col·laboradores", /^nom de l.entitat col/, "ncount"],
+  ["5", "Tipus d'entitats col·laboradores", /^rol de l.entitat col/, "roles"],
+  ["6", "Nombre d'espais de la proposta", /^espai \d+$/, "spaces"],
+  ["7", "Públic per format", /^public\s*-/, "items"],
+  ["8", "Grau d'assistència del públic respecte a les expectatives", /^grau d.assistencia/],
+  ["9", "Motius d'una assistència per sota de l'esperada (notes d'1 a 7)", /^com que heu valorat el grau d.assistencia/],
+  ["10", "Acció que hauria ajudat a assolir la participació esperada", /^quina accio concreta/],
+  ["11", "Disposeu de dades sobre el perfil del públic?", /^disposeu de dades sobre el perfil/],
+  ["12", "Valoració del projecte com a proposta integrada", /^valora el projecte com a proposta integrada/],
+  ["13", "Respecte a la proposta inicial…", /^respecte a la proposta inicial/],
+  ["14", "Àmbits dels canvis o ajustos", /^si s.han produit canvis/],
+  ["14a", "Altres canvis o ajustos", /^si heu seleccionat .altres., especifiqueu quins\b/],
+  ["15", "Principals dificultats o aspectes a millorar del projecte", /^principals dificultats/],
+  ["16", "Exposicions", /^valoracio per format - exposicions/],
+  ["16a", "Comentaris sobre les exposicions", /^comentaris rellevants sobre les exposicions/],
+  ["17", "Rutes", /^valoracio per format - rutes/],
+  ["17a", "Comentaris sobre les rutes", /^comentaris rellevants sobre les rutes/],
+  ["18", "Tallers", /^valoracio per format - tallers/],
+  ["18a", "Comentaris sobre els tallers", /^comentaris rellevants sobre els tallers/],
+  ["19", "Debats i conferències", /^valoracio per format - debats/],
+  ["19a", "Comentaris sobre els debats i conferències", /^comentaris rellevants sobre els debats/],
+  ["20", "Educació", /^valoracio per format - educacio/],
+  ["20a", "Comentaris sobre educació", /^comentaris rellevants sobre educacio/],
+  ["21", "Cultura contemporània", /^valoracio per format - cultura/],
+  ["21a", "Comentaris sobre cultura contemporània", /^comentaris rellevants sobre cultura/],
+  ["22", "Mesures d'accessibilitat incorporades", /^mesures d.accessibilitat/],
+  ["22a", "Mesures concretes d'accessibilitat", /^enumera les mesures concretes d.accessibilitat/],
+  ["23", "Grau d'accessibilitat global de l'activitat", /^grau d.accessibilitat/],
+  ["24", "Mesures de sostenibilitat aplicades", /^mesures de sostenibilitat/],
+  ["24a", "Mesures concretes de sostenibilitat", /^enumera les mesures concretes de sostenibilitat/],
+  ["25", "Grau de sostenibilitat global de l'activitat", /^grau de sostenibilitat/],
+  ["26", "Accions de comunicació dutes a terme", /^quines accions de comunicacio/],
+  ["26a", "Altres accions de comunicació", /especifiqueu quines accions de comunicacio s.han dut/],
+  ["27", "S'han generat materials de comunicació propis?", /^s.han generat materials de comunicacio propis/],
+  ["28", "En quin moment s'han generat els materials propis?", /^en quin moment s.han generat/],
+  ["29", "Accions de comunicació pròpies", /^s.han generat accions de comunicacio propies/],
+  ["29a", "Altres accions de comunicació pròpies", /especifiqueu quines accions de comunicacio propies/],
+  ["30", "Relació amb el Cap de Projecte", /^relacio amb el cap de projecte/],
+  ["31", "Relació amb l'equip de Comunicació", /^relacio amb l.equip de comunicacio/],
+  ["32", "Relació amb l'equip de Producció", /^relacio amb l.equip de produccio/],
+  ["33", "Comentaris sobre la relació amb l'organització", /^espai obert a comentaris/],
+  ["34", "Valor afegit de participar en la Capitalitat", /^quin valor afegit/],
+  ["34a", "Altres valors afegits", /especifiqueu quin valor afegit/],
+  ["35", "Cost i finançament de les propostes", /^quin ha estat el cost total|^quin import ha financat/, "money"],
+  ["36", "Comentaris sobre l'impacte o llegat de la proposta", /^comentaris sobre l.impacte/],
+  ["37", "Valoració global del projecte", /^valoracio global del projecte/],
+  ["38", "Aspectes a millorar en el futur", /^aspectes de millora/],
+  ["39", "Punts forts: què hem fet realment bé", /^valoracio dels punts forts/],
+  ["98", "Assistència prevista", /^assistencia global prevista/],
+  ["99", "Públic total", /^nombre total de public/],
 ];
 
 // Ordres lògics per a respostes ordinals (la resta s'ordena per freqüència)
 const ORDINAL_HINTS = [
+  /^cap entitat/i, /^1 entitat/i, /^2 entitats/i, /^3 o 4 entitats/i, /^5 o més entitats/i,
+  /^1 espai/i, /^2 espais/i, /^de 3 a 5 espais/i, /^6 o més espais/i,
   /^1 activitat|^una/i, /^de 2 a 4/i, /^de 5 a 9/i, /^10 activitats/i,
   /^menys de 18|^menys/i, /^de 18 a 29|^de 16|^de 18/i, /^de 30 a 65/i, /^més de 65/i,
 ];
@@ -1223,6 +1333,7 @@ function countValues(values, multi) {
   return { rows, respondents };
 }
 
+const isGridQ = (cfg, g) => g.cols.some(c => c.item) && !["sums", "hidden"].includes(cfg.types[g.num]);
 const rangeOf = (cfg, q) => (cfg.scales && cfg.scales[q]) || [0, 10];
 function scaleStats(values, range = [0, 10]) {
   const [lo, hi] = range;
@@ -1400,6 +1511,29 @@ const THEMES = {
 const fold = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 const isJunk = s => { const f = fold(s); return f.length < 2 || /^(-|\.+|n\/?a|blabla\w*)$/.test(f) || (!/\s/.test(f) && f.length >= 8 && /(kj|jf|fd|dk|ñl|lk[aj]|df[ak])/.test(f)); };
 const SUMS = {};
+// Entitats: temes de les respostes obertes (iguals per als dos formularis)
+{
+  const MILL = [
+    { t: "Més comunicació i difusió", d: "És la demanda més repetida: més difusió de les activitats des dels canals de la Capitalitat i als mitjans generals, i amb més antelació.", re: /comunica|difus|visibil|propagand|publicit|premsa|prensa|mitjans|agenda|butllet/ },
+    { t: "Coordinació i acompanyament", d: "Es demana més seguiment, una persona referent clara i més coordinació entre la Capitalitat, la producció i les entitats.", re: /coordina|acompanya|seguiment|vincula|relacio|proximitat|interlocut|dialeg|implica|integracio|referent|conexi|connexi/ },
+    { t: "Planificació i antelació", d: "Disposar de més temps i planificar amb més antelació el calendari, la producció i les respostes.", re: /antelaci|anticipa|previsi|planifica|calendari|mes temps|temps massa|marge de temps|retard|terminis|massa tard/ },
+    { t: "Pressupost i finançament", d: "Més suport econòmic, pressupostos més clars i no haver d'avançar despeses.", re: /pressupost|presupuest|financ|economic|remunera|diners/ },
+    { t: "Burocràcia i gestió administrativa", d: "Tràmits, convenis, permisos i documentació que s'han fet feixucs o lents.", re: /burocr|administra|conveni|tramit|documentaci|permis/ },
+    { t: "Massa activitats alhora", d: "L'oferta tan àmplia i els solapaments han dificultat arribar al públic i cuidar cada proposta.", re: /quantitat|elevat|acumula|solapa|simultan|coincid|menys de coses|menos cantidad|ajustar el numero|tantes propostes|moltes activitats/ },
+    { t: "Espais i logística", d: "Trobar l'espai adequat, adaptar-s'hi i resoldre aspectes tècnics o de muntatge.", re: /espai|ubicaci|montaje|muntatge|electric|termic|sinal|aforament/ },
+    { t: "Arribar al públic i assistència", d: "Costa arribar a més públic i moltes persones inscrites després no hi van.", re: /arribar a mes|gran public|absent|apuntan|asistentes|assistencia|afluencia|inscrits/ },
+    { t: "Tot ha anat bé", d: "Una part de les entitats no veu aspectes destacats a millorar.", re: /^(cap|res|tot)\b|ha anat (tot )?(be|bastant be|rodat)|tot ha (anat|funcionat)|cap (comentari|dificultat)|forca be|no veiem|res a (dir|comentar)|no se nos ocurren|cap ni una|sense cap incid|segons el previst/ },
+  ];
+  const FORTS = [
+    { t: "Difusió i visibilitat", d: "La difusió i la visibilitat que ha donat la Capitalitat han ajudat a arribar a més públic.", re: /difus|visibil|comunica|premsa|prensa|abast|projecci|notorietat|newsletter|repercus/ },
+    { t: "Acompanyament i suport de l'equip", d: "Es valora el suport, la proximitat i el seguiment dels equips de la Capitalitat en totes les fases.", re: /acompanya|suport|recolza|seguiment|atenci|ajuda|apoy|coordina|enteniment/ },
+    { t: "Marca i marc de ciutat", d: "Formar part d'un projecte de ciutat amb prestigi dona context, valor i reconeixement a les propostes.", re: /marca|prestigi|reconeix|marc comu|marc general|enmarca|context|valid|posiciona|popularitat|projecte compartit|projecte de ciutat|posar en valor|posa molt en valor/ },
+    { t: "Diversitat i obertura a propostes", d: "L'obertura a iniciatives diverses, independents i internacionals, i la varietat de temes i formats.", re: /divers|obertura|obrir|obri|acceptaci|variet|multidisciplin|noves propostes|donar veu|iniciatives/ },
+    { t: "Organització i gestió àgil", d: "Una organització professional, respostes ràpides i facilitats en la producció i la gestió.", re: /organitza|gestio|rapid|produccio|professional|flexib|eficac|facilitat|eines/ },
+    { t: "Finançament", d: "El suport econòmic ha fet possibles projectes que sense ell no s'haurien pogut fer.", re: /financ|economic|injecci|inyecci/ },
+  ];
+  ["EntitatsA", "EntitatsBC"].forEach(k => { THEMES[`${k}|38`] = MILL; THEMES[`${k}|15`] = MILL; THEMES[`${k}|39`] = FORTS; });
+}
 function summarize(key, title, ans) {
   const themes = THEMES[key]; if (!themes) return null;
   const valid = ans.filter(a => !isJunk(a)), fa = valid.map(fold);
@@ -1513,6 +1647,8 @@ const FILTERS = {
   Ciutadania: { "2": "Activitats", "17": "Gènere", "18": "Edat", "19": "Naixement", "20": "Residència", "20a": "Districte", "21": "Estudis", "22": "Estudis d'arquitectura" },
   Voluntariat: { "12": "Continuïtat" },
   Mediacio: { "2": "Activitats", "15": "Edat", "16": "Gènere", "17": "On viu" },
+  EntitatsA: { "1": "Temporalitat", "3": "Col·laboracions", "13": "Canvis" },
+  EntitatsBC: { "1": "Temporalitat", "3": "Col·laboracions", "13": "Canvis" },
 };
 // Pregunta de districte que es mostra com a mapa
 const MAPQ = { Ciutadania: "20a" };
@@ -1534,7 +1670,7 @@ const pad2 = n => String(n).padStart(2, "0");
 const dayKey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 
 let period = { mode: "all", from: "", to: "" };
-const filters = { Ciutadania: {}, Voluntariat: {}, Mediacio: {} };
+const filters = Object.fromEntries(SURVEYS.map(c => [c.key, {}]));
 // Objectius de nombre de respostes
 const GOALS = { Ciutadania: 400, Voluntariat: 100, Mediacio: 25 };
 function goalHtml(key, n, cls = "") {
@@ -1545,9 +1681,9 @@ function goalHtml(key, n, cls = "") {
     <div class="goal-t"><i style="--w:${Math.min(100, p)}%"></i></div></div>`;
 }
 // Filtres fets clicant un gràfic: [{ col, kind, label, q }]
-const picks = { Ciutadania: [], Voluntariat: [], Mediacio: [] };
+const picks = Object.fromEntries(SURVEYS.map(c => [c.key, []]));
 // Mode comparar: { on, num, a, b } (b = "__rest" vol dir «tota la resta»)
-const compare = { Ciutadania: {}, Voluntariat: {}, Mediacio: {} };
+const compare = Object.fromEntries(SURVEYS.map(c => [c.key, {}]));
 // Valors als gràfics: "both" (% i nombre), "pct" o "n"
 let valMode = "both"; try { valMode = localStorage.getItem("vals") || "both"; } catch (e) {}
 if (!["both", "pct", "n"].includes(valMode)) valMode = "both";
@@ -1644,6 +1780,32 @@ function renderCounts(title, values, multi, total, alpha = false) {
   if (!rows.length) return card(title, multi ? "Múltiple" : "", meta, `<div class="empty">Sense respostes${total ? " amb aquests filtres" : ""}.</div>`);
   if (!multi && isBinary(rows)) return renderDonut(title, rows, respondents, meta);
   return card(title, multi ? "Múltiple" : `n = ${respondents}`, meta, countRowsHtml(rows, respondents), rows.length > 9 ? "w12" : "");
+}
+
+// Sumes de xifres (públic per format, cost i finançament)
+function renderSums(title, items, total, o) {
+  const money = !!o.money, F = n => money ? (n >= 1e6 ? fmt1(n / 1e6) + " M€" : Math.round(n).toLocaleString("ca-ES") + " €") : Math.round(n).toLocaleString("ca-ES");
+  const st = items.map(it => { const nums = it.values.map(parseNum).filter(n => n !== null && n > 0).sort((a, b) => a - b);
+    const sum = nums.reduce((a, b) => a + b, 0), med = nums.length ? (nums.length % 2 ? nums[(nums.length - 1) / 2] : (nums[nums.length / 2 - 1] + nums[nums.length / 2]) / 2) : 0;
+    return { label: it.label, n: nums.length, sum, mean: nums.length ? sum / nums.length : 0, med }; });
+  const grand = st.reduce((a, b) => a + b.sum, 0), nAny = Math.max(0, ...st.map(s => s.n));
+  if (!grand) return card(title, money ? "€" : "Suma", "", `<div class="empty">Encara no hi ha xifres.</div>`);
+  if (money) {
+    const cost = st.find(s => /cost/i.test(s.label)), fin = st.find(s => /finan/i.test(s.label));
+    let ratio = null, nPair = 0;
+    if (cost && fin) { const ic = items.find(it => it.label === cost.label), iff = items.find(it => it.label === fin.label); let a = 0, b = 0;
+      ic.values.forEach((v, k) => { const c = parseNum(v), f = parseNum(iff.values[k]); if (c > 0 && f !== null && f >= 0) { a += c; b += Math.min(f, c); nPair++; } });
+      if (a) ratio = Math.round(100 * b / a); }
+    const body = `<div class="sumt">${st.map(s => `<div class="sumt-i"><span>${esc(s.label)}</span><b>${F(s.sum)}</b>
+      <em>Mitjana ${F(s.mean)} · mediana ${F(s.med)}</em><em>${s.n} propostes amb import</em></div>`).join("")}
+      ${ratio !== null ? `<div class="sumt-i acc"><span>Part finançada per la Capitalitat</span><b>${ratio}%</b><em>del cost de les ${nPair} propostes que declaren les dues xifres</em><div class="sumt-bar"><i style="width:${Math.min(100, ratio)}%"></i></div></div>` : ""}</div>`;
+    return card(title, "€ IVA inclòs", `Suma dels imports declarats · ${total} respostes`, body, "w12");
+  }
+  const rows = st.filter(s => s.sum).sort((a, b) => b.sum - a.sum), max = Math.max(1, ...rows.map(s => s.sum));
+  const body = `<div class="sumtop"><b>${F(grand)}</b><span>${esc(o.unit || "")} en total</span></div><div class="rows">${rows.map(s => {
+    const t = `<b>${esc(s.label)}</b>${F(s.sum)} ${esc(o.unit || "")} · ${s.n} ${s.n === 1 ? "proposta" : "propostes"}`;
+    return `<div class="rl">${esc(s.label)}</div><div class="rt" data-tip="${esc(t)}"><div class="f" style="width:${100 * s.sum / max}%"></div></div><div class="rv">${F(s.sum)}<em>${pct(s.sum, grand)}</em></div>`; }).join("")}</div>`;
+  return card(title, "Suma", `Suma de les xifres declarades · ${nAny} propostes amb dades`, body);
 }
 
 // Gràfic de columnes per a preguntes destacades
@@ -2348,7 +2510,7 @@ function renderInsights(m, data) {
   // Notes: aspecte millor i pitjor valorat
   const items = [];
   m.groups.forEach(g => {
-    const isGrid = g.cols.some(c => c.item), type = cfg.types[g.num] || (isGrid ? "grid" : "single");
+    const isGrid = isGridQ(cfg, g), type = cfg.types[g.num] || (isGrid ? "grid" : "single");
     if (!isGrid && type !== "scale") return;
     const [lo, hi] = rangeOf(cfg, g.num), cut = highCut(hi);
     (isGrid ? g.cols.filter(c => c.item) : [g.cols[0]]).forEach(c => {
@@ -2366,7 +2528,7 @@ function renderInsights(m, data) {
     }
   }
   // Opció més triada de la primera pregunta de participació
-  const firstQ = m.groups.find(g => parseInt(g.num) < prof && !g.cols.some(c => c.item) && ["multi", "single"].includes(cfg.types[g.num] || "single"));
+  const firstQ = (cfg.insightQ && m.g(cfg.insightQ)) || m.groups.find(g => parseInt(g.num) < prof && !g.cols.some(c => c.item) && ["multi", "single"].includes(cfg.types[g.num] || "single"));
   if (firstQ) {
     const { rows, respondents } = countValues(data.map(r => r[firstQ.cols[0].i]), (cfg.types[firstQ.num] || "single") === "multi");
     if (rows.length && respondents) { const top = [...rows].sort((a, b) => b.n - a.n)[0];
@@ -2374,7 +2536,7 @@ function renderInsights(m, data) {
   }
   // Respostes obertes: el que més agrada i la millora més demanada
   const textQ = re => m.groups.find(g => (cfg.types[g.num] === "text") && re.test(g.title));
-  [[/millor/i, "La millora més demanada"], [/agradat|a gust/i, "El que més agrada"]].forEach(([re, lab]) => {
+  [[/millor/i, "La millora més demanada"], [/agradat|a gust|punts forts/i, "El que més agrada"]].forEach(([re, lab]) => {
     if (ins.length >= 4) return;
     const g = textQ(re); if (!g) return;
     const ans = data.map(r => r[g.cols[0].i]).filter(v => !isBlank(v)).map(v => String(v).trim());
@@ -2407,12 +2569,12 @@ function renderSurveyView(m, data) {
     }
   }
   const allScale = [];
-  const gridGroups = groups.filter(g => g.cols.some(c => c.item));
+  const gridGroups = groups.filter(g => isGridQ(cfg, g));
   gridGroups.forEach(g => g.cols.forEach(c => data.forEach(r => allScale.push(r[c.i]))));
   if (allScale.length || gridGroups.length) {
     const [lo, hi] = gridGroups.length ? rangeOf(cfg, gridGroups[0].num) : [0, 10], cut = highCut(hi);
     const s = scaleStats(allScale, [lo, hi]), mx = Math.max(1, ...s.dist);
-    const qs = groups.filter(g => g.cols.some(c => c.item)).map(g => `${g.num} (${g.cols.filter(c => c.item).length} ítems)`);
+    const qs = gridGroups.map(g => `${g.num} (${g.cols.filter(c => c.item).length} ítems)`);
     const qtxt = qs.length > 1 ? qs.slice(0, -1).join(", ") + " i " + qs[qs.length - 1] : qs[0];
     kpis += card(`Totes les valoracions ${lo}–${hi}`, `${s.n}`, `<span class="src">Mitjana de totes les notes ${qs.length > 1 ? "de les preguntes" : "de la pregunta"} ${esc(qtxt)}. No hi compten els «No ho sé»${lo ? " ni «No ho puc valorar»" : ""}.</span>`, `<div class="gwrap">${gauge(s.mean, s.dist, s.n, lo, hi)}
       <div class="gside"><div class="vlines">${s.dist.map((n, k) => { const i = k + lo; return `<div class="c" data-tip="${esc(`<b>Nota ${i}</b>${n} puntuacions`)}"><div class="l ${i >= cut ? "acc" : ""}" style="height:${n ? Math.max(4, 44 * n / mx) : 2}px"></div><span>${i}</span></div>`; }).join("")}</div></div>`, "w4");
@@ -2427,6 +2589,12 @@ function renderSurveyView(m, data) {
     }
   }
 
+  if (cfg.sumKpi && m.g(cfg.sumKpi.q)) {
+    const c = m.g(cfg.sumKpi.q).cols[0].i, nums = data.map(r => parseNum(r[c])).filter(n => n !== null);
+    const tot = nums.reduce((a, b) => a + b, 0);
+    kpis += card(cfg.sumKpi.label, "", "", `<div class="big">${tot.toLocaleString("ca-ES")}</div>
+      <div class="kpi-foot">Suma de ${nums.length} propostes · ${nums.length ? Math.round(tot / nums.length).toLocaleString("ca-ES") : "–"} de mitjana</div>`, "w4");
+  }
   if ((kpis.match(/class="card w4/g) || []).length === 4) kpis = kpis.replace(/class="card w4/g, 'class="card w3');
   let html = `<div class="grid"><div class="kpis">${kpis}</div>`;
   if (!m.data.length) html += `<section class="card w12"><div class="empty">Aquesta enquesta encara no té respostes. Les gràfiques apareixeran automàticament quan n'arribin.</div></section>`;
@@ -2439,15 +2607,17 @@ function renderSurveyView(m, data) {
   if (total) for (const g of groups) {
     const sec = cfg.sections[g.num];
     if (sec) html += `<div class="sec" id="sec-${g.num}"><h2>${esc(sec)}</h2></div>`;
-    const isGrid = g.cols.some(c => c.item);
-    const type = cfg.types[g.num] || (isGrid ? "grid" : "single");
+    const type = cfg.types[g.num] || (g.cols.some(c => c.item) ? "grid" : "single");
+    if (type === "hidden") continue;
+    const isGrid = isGridQ(cfg, g);
     const values = data.map(r => r[g.cols[0].i]);
     if (/[a-z]$/.test(g.num) && values.every(isBlank)) continue;
     const title = `${g.num}. ${g.title}`;
     const kind = (WORLDQ[cfg.key] || []).includes(g.num) ? "world" : (CATQ[cfg.key] || []).includes(g.num) ? "cat" : type === "multi" ? "multi" : "eq";
-    const tag = h => (isGrid || type === "scale" || type === "text") ? h : h.replace('<section class="card', `<section data-pcol="${g.cols[0].i}" data-pkind="${kind}" data-pq="${esc(g.num)}" class="card`);
+    const tag = h => (isGrid || ["scale", "text", "sums"].includes(type)) ? h : h.replace('<section class="card', `<section data-pcol="${g.cols[0].i}" data-pkind="${kind}" data-pq="${esc(g.num)}" class="card`);
     const before = html.length;
-    if (isGrid) html += renderScaleGroup(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total, "w12", rangeOf(cfg, g.num));
+    if (type === "sums") html += renderSums(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total, (cfg.sums || {})[g.num] || {});
+    else if (isGrid) html += renderScaleGroup(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total, "w12", rangeOf(cfg, g.num));
     else if (type === "scale") html += renderScaleGroup(title, [{ label: "Valoració", values }], total, "", rangeOf(cfg, g.num));
     else if (type === "text") html += renderText(title, values, total);
     else if (MAPQ[cfg.key] === g.num) html += renderMap(title, values, total);
@@ -2501,8 +2671,8 @@ function renderCompareView(m, G) {
   if (!A.length || !B.length) html += `<section class="card w12"><div class="empty">Un dels dos grups no té cap resposta amb aquests filtres.</div></section>`;
   else for (const g of m.groups) {
     if (g.num === f.num) continue;
-    const isGrid = g.cols.some(c => c.item), type = cfg.types[g.num] || (isGrid ? "grid" : "single");
-    if (type === "text") continue;
+    const isGrid = isGridQ(cfg, g), type = cfg.types[g.num] || (isGrid ? "grid" : "single");
+    if (["text", "sums", "hidden"].includes(type)) continue;
     const col = g.cols[0].i;
     if (/[a-z]$/.test(g.num) && m.data.every(r => isBlank(r[col]))) continue;
     const sec = cfg.sections[g.num];
@@ -2551,11 +2721,64 @@ async function loadXlsx() {
   const wb = XLSX.read(await res.arrayBuffer(), { type: "array", cellDates: true });
   const norm = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const out = {};
-  for (const cfg of SURVEYS) {
+  for (const cfg of SURVEYS.filter(c => !c.src)) {
     const name = wb.SheetNames.find(n => n === cfg.sheet) || wb.SheetNames.find(n => norm(n) === norm(cfg.sheet));
     out[cfg.key] = name ? XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: null }) : null;
   }
   return out;
+}
+
+// Entitats: cada formulari es llegeix com a CSV de la seva pestanya (el full sencer és massa gran)
+function parseCSV(t) {
+  const out = []; let row = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; row.push(f); out.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); out.push(row); }
+  return out;
+}
+const entFold = h => String(h || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
+const parseNum = v => { if (isBlank(v)) return null; const t = String(v).replace(/[€\s]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", "."); const n = Number(t); return Number.isFinite(n) ? n : null; };
+const capFirst = t => { t = String(t).trim().toLocaleLowerCase("ca"); return t.charAt(0).toLocaleUpperCase("ca") + t.slice(1); };
+function entDate(v) {
+  const m = String(v || "").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  return m ? new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)) : (isBlank(v) ? null : v);
+}
+function entTable(raw) {
+  const [H = [], ...rows] = raw;
+  const F = H.map(entFold), itemOf = h => { h = String(h); return h.includes("[") ? h.slice(h.lastIndexOf("[") + 1).replace(/\]\s*$/, "").trim() : h.split(/\s+-\s+/).slice(1).join(" - ").trim(); };
+  const out = [["Marca temporal"]], cols = [];
+  for (const [num, title, re, kind] of ENT_MAP) {
+    const idx = F.map((h, i) => re.test(h) ? i : -1).filter(i => i >= 0);
+    if (!idx.length) continue;
+    if (kind === "items" || kind === "money" || (!kind && /\[/.test(H[idx[0]]))) {
+      idx.forEach(i => { const it = kind === "money" ? (/financat/.test(F[i]) ? "Import finançat per la Capitalitat" : "Cost total de la proposta") : itemOf(H[i]).replace(/^-\s*/, "");
+        out[0].push(`${num}. ${title} [${it}]`); cols.push(r => r[i]); });
+    } else {
+      out[0].push(`${num}. ${title}`);
+      if (kind === "formats") cols.push(r => idx.filter(i => (parseNum(r[i]) || 0) > 0).map(i => itemOf(H[i]).replace(/^-\s*/, "")).join(", "));
+      else if (kind === "ncount") cols.push(r => { const n = idx.filter(i => !isBlank(r[i])).length; return n === 0 ? "Cap entitat" : n === 1 ? "1 entitat" : n === 2 ? "2 entitats" : n <= 4 ? "3 o 4 entitats" : "5 o més entitats"; });
+      else if (kind === "roles") cols.push(r => [...new Set(idx.filter(i => !isBlank(r[i])).map(i => capFirst(r[i])))].join(", "));
+      else if (kind === "spaces") cols.push(r => { const n = idx.filter(i => !isBlank(r[i]) && !/no aplica/i.test(r[i])).length; return !n ? "" : n === 1 ? "1 espai" : n === 2 ? "2 espais" : n <= 5 ? "De 3 a 5 espais" : "6 o més espais"; });
+      else { const i = idx[0]; cols.push(r => r[i]); }
+    }
+  }
+  const t0 = F.findIndex(h => /^marca temporal/.test(h));
+  for (const r of rows) {
+    if (!r.some(v => !isBlank(v))) continue;
+    out.push([entDate(t0 >= 0 ? r[t0] : null), ...cols.map(f => { const v = f(r); return isBlank(v) ? null : String(v).trim(); })]);
+  }
+  return out;
+}
+async function loadSrc(cfg) {
+  const res = await fetch(`https://docs.google.com/spreadsheets/d/${ENT_SHEET}/export?format=csv&gid=${cfg.src.gid}`, { cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return entTable(parseCSV(await res.text()));
 }
 
 // Via 2 (obert com a fitxer local): API de visualització de Google via JSONP.
@@ -2589,7 +2812,7 @@ function gvizSheet(sheet) {
 }
 async function loadGviz() {
   const out = {};
-  await Promise.all(SURVEYS.map(async cfg => { out[cfg.key] = await gvizSheet(cfg.sheet); }));
+  await Promise.all(SURVEYS.filter(c => !c.src).map(async cfg => { out[cfg.key] = await gvizSheet(cfg.sheet); }));
   return out;
 }
 
@@ -2605,6 +2828,8 @@ let models = {}, mode = "xlsx", lastView = null, loaded = false;
 const NAVINFO = {
   Ciutadania: { d: "Públic de les activitats", ic: '<circle cx="6" cy="5.5" r="2.2"/><path d="M2 13c.4-2.3 2-3.6 4-3.6s3.6 1.3 4 3.6"/><circle cx="11.3" cy="6" r="1.7"/><path d="M11 9.5c1.6.1 2.7 1.2 3 3"/>' },
   Voluntariat: { d: "Persones voluntàries", ic: '<path d="M8 13.5S2.5 10.4 2.5 6.4A2.9 2.9 0 0 1 8 5a2.9 2.9 0 0 1 5.5 1.4c0 4-5.5 7.1-5.5 7.1z"/>' },
+  EntitatsA: { d: "Entitats organitzadores", ic: '<path d="M2.5 13.5V5l5.5-3 5.5 3v8.5"/><path d="M5.5 13.5v-4h5v4M2 13.5h12"/>' },
+  EntitatsBC: { d: "Entitats organitzadores", ic: '<path d="M2.5 13.5V5l5.5-3 5.5 3v8.5"/><path d="M5.5 13.5v-4h5v4M2 13.5h12"/>' },
   Mediacio: { d: "Activitats de mediació", ic: '<path d="M2.5 3.5h8v5.5H6L3.5 11V9h-1zM10.5 6h3v5.5h-1V13L10 11.5H7.5V9.5"/>' },
 };
 function drawTabs() {
@@ -2614,7 +2839,10 @@ function drawTabs() {
   tabs.innerHTML = `<div class="navg"><button class="back" id="back"><span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5"/></svg></span><span class="n">Tots els qüestionaris</span></button></div>
     <div class="navg"><div class="sgl">Qüestionari</div>
       <div class="curq"><span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true">${NAVINFO[current].ic}</svg></span>
-      <span class="n">${esc(v.label)}</span><span class="cnt" title="Respostes">${n}</span><span class="d">${esc(NAVINFO[current].d)}</span></div></div>`;
+      <span class="n">${esc(v.label)}</span><span class="cnt" title="Respostes">${n}</span><span class="d">${esc(NAVINFO[current].d)}</span></div>
+      ${(() => { const cfg = SURVEYS.find(c => c.key === current); if (!cfg || !cfg.group) return "";
+        const sib = SURVEYS.filter(c => c.group === cfg.group);
+        return `<div class="qswitch" role="group" aria-label="${esc(cfg.group)}">${sib.map(c => `<a href="#${c.key}" class="${c.key === current ? "on" : ""}"${c.key === current ? ' aria-current="page"' : ""}>${esc(c.short)}<em>${loaded && models[c.key] ? models[c.key].data.length : "…"}</em></a>`).join("")}</div>`; })()}</div>`;
 }
 function activeFilterText() {
   const parts = [];
@@ -2776,7 +3004,7 @@ function go(key) {
   const next = VALID.includes(key) ? key : null, prev = current;
   const run = () => { current = next; drawTabs(); drawMain(); scrollTo({ top: 0 }); };
   if (!document.startViewTransition || reduceMotion.matches || next === prev || !next || document.hidden) { run(); return; }
-  const hero = k => document.querySelector(`.hcard[data-open="${k}"]`), resp = () => document.querySelector("#content .rcard");
+  const hero = k => document.querySelector(`.hcard[data-open="${k}"], .hopt[data-open="${k}"]`), resp = () => document.querySelector("#content .rcard");
   const src = !prev ? hero(next) : (!next ? resp() : null);
   if (src) src.style.viewTransitionName = "hero";
   const vt = document.startViewTransition(() => {
@@ -2809,8 +3037,25 @@ const HOME = {
     art: `<svg viewBox="0 0 200 220" aria-hidden="true"><defs><radialGradient id="hgM" cx=".55" cy=".5" r=".6"><stop offset="0" stop-color="var(--hc-a)"/><stop offset="1" stop-color="var(--hc-a)" stop-opacity=".08"/></radialGradient></defs>
       <ellipse cx="125" cy="110" rx="95" ry="100" fill="url(#hgM)" opacity=".55"/><ellipse cx="130" cy="110" rx="62" ry="68" fill="url(#hgM)" opacity=".7"/><ellipse cx="136" cy="110" rx="32" ry="36" fill="var(--hc-a)" opacity=".55"/><ellipse cx="140" cy="110" rx="14" ry="16" fill="var(--hc-a)" opacity=".8"/></svg>` },
 };
+HOME.Entitats = { desc: "Valoració de les propostes per part de les entitats que les han organitzat: públic, formats, comunicació i relació amb la Capitalitat.",
+  art: `<svg viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="hgE" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--hc-a)" stop-opacity=".9"/><stop offset="1" stop-color="var(--hc-a)" stop-opacity=".15"/></linearGradient></defs>
+    <rect x="30" y="120" width="40" height="90" rx="4" fill="url(#hgE)"/><rect x="80" y="70" width="40" height="140" rx="4" fill="url(#hgE)" opacity=".85"/><rect x="130" y="30" width="40" height="180" rx="4" fill="url(#hgE)" opacity=".7"/><circle cx="150" cy="14" r="9" fill="var(--hc-a)" opacity=".6"/></svg>` };
+function entHomeCard() {
+  const sib = SURVEYS.filter(c => c.group === "Entitats"); if (!sib.length) return "";
+  const N = k => loaded ? (models[k] ? models[k].data.length : 0) : "…";
+  const tot = loaded ? sib.reduce((a, c) => a + N(c.key), 0) : "…";
+  return `<div class="hcard hc-Entitats hwide">
+    <div class="hart">${HOME.Entitats.art}</div>
+    <span class="hpill"><i></i>${loaded ? `<span class="cnt" data-k="h-Entitats" data-n="${tot}">${tot}</span>` : tot} respostes</span>
+    <div class="hwrow"><div class="hbody"><h2>Entitats</h2><p>${esc(HOME.Entitats.desc)}</p></div>
+    <div class="hopts">${sib.map(c => { const n = N(c.key), m = models[c.key];
+      const last = m ? m.data.map(r => r[0]).filter(t => t instanceof Date).sort((a, b) => b - a)[0] : null;
+      return `<a class="hopt" href="#${c.key}" data-open="${c.key}"><span class="hopt-k">${esc(c.short)}</span>
+        <span class="hopt-n">${loaded ? `<span class="cnt" data-k="h-${c.key}" data-n="${n}">${n}</span>` : n} ${n === 1 ? "resposta" : "respostes"}${last ? ` · última ${esc(last.toLocaleDateString("ca-ES", { day: "numeric", month: "short" }))}` : ""}</span>
+        <span class="hgo">Veure resultats <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>`; }).join("")}</div></div></div>`;
+}
 function renderHome() {
-  return `<p class="hsub">Tria un qüestionari per veure'n els resultats.</p><div class="hgrid">${SURVEYS.map(cfg => {
+  return `<p class="hsub">Tria un qüestionari per veure'n els resultats.</p><div class="hgrid">${SURVEYS.filter(c => !c.group).map(cfg => {
     const h = HOME[cfg.key], m = models[cfg.key];
     const n = loaded ? (m ? m.data.length : 0) : "…";
     const last = m ? m.data.map(r => r[0]).filter(t => t instanceof Date).sort((a, b) => b - a)[0] : null;
@@ -2821,7 +3066,7 @@ function renderHome() {
       ${loaded && m ? goalHtml(cfg.key, n, "hgoal") : ""}
       <div class="hfoot"><span class="hgo">Veure resultats <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
       ${last ? `<span class="hlast">Última: ${esc(last.toLocaleDateString("ca-ES", { day: "numeric", month: "short" }))}</span>` : ""}</div></a>`;
-  }).join("")}</div><div class="hstat"><i class="live"></i><span id="hupd">${esc(document.getElementById("updated").textContent)}</span> · dades en directe del full de respostes</div>`;
+  }).join("")}${entHomeCard()}</div><div class="hstat"><i class="live"></i><span id="hupd">${esc(document.getElementById("updated").textContent)}</span> · dades en directe del full de respostes</div>`;
 }
 
 const mainEl = document.getElementById("main");
@@ -2905,7 +3150,9 @@ async function load() {
   upd.textContent = "Actualitzant…";
   try {
     let tables; mode = "xlsx";
+    const extP = Promise.all(SURVEYS.filter(c => c.src).map(c => loadSrc(c).then(t => [c.key, t], e => { console.warn(c.key, e); return [c.key, null]; })));
     try { tables = await loadXlsx(); } catch (e) { console.warn("xlsx:", e); tables = await loadGviz(); mode = "gviz"; }
+    (await extP).forEach(([k, t]) => { tables[k] = t; });
     models = {};
     for (const cfg of SURVEYS) { const t = tables[cfg.key]; if (t && t.length) models[cfg.key] = buildModel(cfg, t); }
     loaded = true;
