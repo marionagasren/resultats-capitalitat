@@ -1495,7 +1495,7 @@ const dayKey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDa
 let period = { mode: "all", from: "", to: "" };
 const filters = { Ciutadania: {}, Voluntariat: {}, Mediacio: {} };
 // Objectius de nombre de respostes
-const GOALS = { Ciutadania: 400, Voluntariat: 100, Mediacio: 50 };
+const GOALS = { Ciutadania: 400, Voluntariat: 100, Mediacio: 25 };
 function goalHtml(key, n, cls = "") {
   const g = GOALS[key]; if (!g) return "";
   const p = Math.round(100 * n / g), done = n >= g;
