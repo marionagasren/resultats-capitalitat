@@ -656,11 +656,11 @@
   .hcard:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -22px rgba(60,40,20,.35); }
   .hcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .hc-Ciutadania { --hc-bg: #f7e2d1; --hc-a: #e0884f; --hc-dot: #e39a68; }
-  .hc-Voluntariat { --hc-bg: #ecebe8; --hc-a: #8f8a84; --hc-dot: #2a2826; }
+  .hc-Voluntariat { --hc-bg: #f5e1e4; --hc-a: #ce8690; --hc-dot: #ce8690; }
   .hc-Mediacio { --hc-bg: #e7e4f1; --hc-a: #8c84c4; --hc-dot: #8c84c4; }
-  .hc-Entitats { --hc-bg: #e3e9da; --hc-a: #7f9a62; --hc-dot: #6f8a54; }
-  :root[data-theme="dark"] .hc-Entitats { --hc-bg: #262d20; }
-  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .hc-Entitats { --hc-bg: #262d20; } }
+  .hc-Entitats { --hc-bg: #dfeaef; --hc-a: #8dacba; --hc-dot: #7fa0b0; }
+  :root[data-theme="dark"] .hc-Entitats { --hc-bg: #1f2c32; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .hc-Entitats { --hc-bg: #1f2c32; } }
   .hcard.hwide { grid-column: 1 / -1; min-height: 0; }
   .hwide .hart { width: 24%; right: 2%; }
   .hwrow { display: flex; align-items: flex-end; gap: 28px; margin-top: 44px; }
@@ -692,8 +692,8 @@
   .sumt-i em { font-style: normal; font-size: 12.5px; color: var(--muted); }
   .sumt-i.acc { background: var(--accent-soft); border-color: transparent; } .sumt-i.acc b { color: var(--accent-ink); }
   .sumt-bar { height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--card) 60%, transparent); margin-top: 8px; overflow: hidden; } .sumt-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
-  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .hc-Ciutadania { --hc-bg: #3a281c; } :root:where(:not([data-theme="light"])) .hc-Voluntariat { --hc-bg: #292724; --hc-a: #a29d96; --hc-dot: #e9e5df; } :root:where(:not([data-theme="light"])) .hc-Mediacio { --hc-bg: #29263a; } }
-  :root[data-theme="dark"] .hc-Ciutadania { --hc-bg: #3a281c; } :root[data-theme="dark"] .hc-Voluntariat { --hc-bg: #292724; --hc-a: #a29d96; --hc-dot: #e9e5df; } :root[data-theme="dark"] .hc-Mediacio { --hc-bg: #29263a; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .hc-Ciutadania { --hc-bg: #3a281c; } :root:where(:not([data-theme="light"])) .hc-Voluntariat { --hc-bg: #3a2428; } :root:where(:not([data-theme="light"])) .hc-Mediacio { --hc-bg: #29263a; } }
+  :root[data-theme="dark"] .hc-Ciutadania { --hc-bg: #3a281c; } :root[data-theme="dark"] .hc-Voluntariat { --hc-bg: #3a2428; } :root[data-theme="dark"] .hc-Mediacio { --hc-bg: #29263a; }
   .hart { position: absolute; right: -6px; top: 18px; bottom: 18px; width: 46%; z-index: -1; transition: transform .4s ease; }
   .hart svg { width: 100%; height: 100%; display: block; }
   .hcard:hover .hart { transform: translateX(-6px); }
@@ -1123,6 +1123,10 @@
   html:root[data-accent="verd"][data-theme="dark"] { --accent: #9ba380; --accent-soft: #343826; --accent-ink: #bcc4a0; --accent-2: #5d6447; --sun-1: #2b2e21; }
   @media (prefers-color-scheme: dark) { html:root[data-accent="verd"]:not([data-theme="light"]) { --accent: #9ba380; --accent-soft: #343826; --accent-ink: #bcc4a0; --accent-2: #5d6447; --sun-1: #2b2e21; } }
   @media print { html:root[data-accent="verd"][data-accent] { --accent: #777f5d; --accent-soft: #e3e6d6; --accent-ink: #555c3f; --accent-2: #b5bb9c; --on-accent: #ffffff; } }
+  html:root[data-accent="lila"] { --accent: #8c84c4; --accent-soft: #e7e4f1; --accent-ink: #5d5599; --accent-2: #c3bee0; --sun-1: #ece9f5; --on-accent: #221c47; --rc-1: #e3e0f2; --rc-2: #958dcc; --rc-3: #b8b2dc; }
+  html:root[data-accent="lila"][data-theme="dark"] { --accent: #a39cd6; --accent-soft: #2e2a45; --accent-ink: #c6c1ea; --accent-2: #5d5791; --sun-1: #25223a; }
+  @media (prefers-color-scheme: dark) { html:root[data-accent="lila"]:not([data-theme="light"]) { --accent: #a39cd6; --accent-soft: #2e2a45; --accent-ink: #c6c1ea; --accent-2: #5d5791; --sun-1: #25223a; } }
+  @media print { html:root[data-accent="lila"][data-accent] { --accent: #8c84c4; --accent-soft: #e7e4f1; --accent-ink: #5d5599; --accent-2: #c3bee0; --on-accent: #221c47; } }
   html:root[data-accent="blau"] { --accent: #8dacba; --accent-soft: #dce7ec; --accent-ink: #4f7384; --accent-2: #bcd0d9; --sun-1: #e3edf1; --on-accent: #1d3440; --rc-1: #dde9ee; --rc-2: #8fb0bf; --rc-3: #b2cad5; }
   html:root[data-accent="blau"][data-theme="dark"] { --accent: #9dbac7; --accent-soft: #26353c; --accent-ink: #b8d0db; --accent-2: #4d6a77; --sun-1: #1f2c32; }
   @media (prefers-color-scheme: dark) { html:root[data-accent="blau"]:not([data-theme="light"]) { --accent: #9dbac7; --accent-soft: #26353c; --accent-ink: #b8d0db; --accent-2: #4d6a77; --sun-1: #1f2c32; } }
@@ -1162,7 +1166,7 @@
       <span>Color</span>
       <button type="button" data-acc="" style="--sw:#e39a68" title="Taronja" aria-label="Taronja"></button>
       <button type="button" data-acc="rosa" style="--sw:#ce8690" title="Rosa" aria-label="Rosa"></button>
-      <button type="button" data-acc="verd" style="--sw:#777f5d" title="Verd" aria-label="Verd"></button>
+      <button type="button" data-acc="lila" style="--sw:#8c84c4" title="Lila" aria-label="Lila"></button>
       <button type="button" data-acc="blau" style="--sw:#8dacba" title="Blau" aria-label="Blau"></button>
     </div>
     <div class="print-meta" id="printmeta"></div>
@@ -2465,15 +2469,16 @@ function openInsights() {
 }
 document.getElementById("hlbtn").addEventListener("click", openInsights);
 
-// Paleta de color
+// Paleta de color: cada qüestionari té el seu color (es pot canviar mentre s'hi és)
+const SURVEY_ACCENT = { Ciutadania: "", Voluntariat: "rosa", Mediacio: "lila", EntitatsA: "blau", EntitatsBC: "blau" };
+const surveyAccent = k => SURVEY_ACCENT[k] || "";
+let applyAccent = () => {};
 (() => {
   const root = document.documentElement, btns = document.querySelectorAll(".palette button");
   const apply = k => { if (k) root.dataset.accent = k; else delete root.dataset.accent; btns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.acc === (k || "")))); };
-  let saved = ""; try { saved = localStorage.getItem("color") || ""; } catch (e) {}
-  if (![...btns].some(b => b.dataset.acc === saved)) saved = "";
-  apply(saved);
+  applyAccent = apply;
   btns.forEach(b => b.addEventListener("click", () => {
-    const k = b.dataset.acc; try { localStorage.setItem("color", k); } catch (e) {}
+    const k = b.dataset.acc;
     if ((root.dataset.accent || "") === k) return;
     if (!document.startViewTransition || reduceMotion.matches) { apply(k); return; }
     // Onada: el color nou s'escampa des de la rodona clicada
@@ -3008,7 +3013,9 @@ document.getElementById("toc").addEventListener("click", e => {
 });
 document.getElementById("toc").addEventListener("toggle", e => { if (e.target.classList.contains("toc")) tocOpen = e.target.open; }, true);
 
+let accentFor;
 function drawMain() {
+  if (accentFor !== current) { accentFor = current; applyAccent(surveyAccent(current)); }
   const main = document.getElementById("main");
   document.body.classList.toggle("home", !current);
   if (!current) { main.innerHTML = renderHome(); countUp(); lastView = null; drawToc(); return; }
