@@ -1861,7 +1861,7 @@ function renderSums(title, items, total, o) {
 // Gràfic de columnes per a preguntes destacades
 const COLQ = {};
 // Preguntes amb gràfic de radar
-const RADARQ = { Ciutadania: ["1", "2"], EntitatsA: ["1", "2", "4", "6", "7", "28", "29"], EntitatsBC: ["1", "2", "4", "6", "7", "28", "29"] };
+const RADARQ = { Ciutadania: ["1", "2"], EntitatsA: ["1", "2", "4", "6", "28", "29"], EntitatsBC: ["1", "2", "4", "6", "28", "29"] };
 function renderRadar(title, values, total, multi, alpha, pre) {
   let { rows, respondents } = pre || countValues(values, multi);
   const meta = pre ? pre.meta : `${respondents} de ${total} respostes${multi ? " · el % és sobre les persones que responen" : ""}`;
