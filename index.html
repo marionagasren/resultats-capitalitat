@@ -565,6 +565,18 @@
   .note-row { font-size: 12px; color: var(--muted); } .note-row b { color: var(--ink); }
   /* Evolució */
   .evo { display: flex; flex-direction: column; }
+  .pa-top { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 4px; } .pa-top b { font-size: 44px; font-weight: 300; letter-spacing: -.04em; color: var(--accent-ink); line-height: 1; } .pa-top span { color: var(--muted); font-size: 13px; }
+  .pa { position: relative; height: 230px; margin: 26px 8px 38px 40px; cursor: crosshair; }
+  .pa svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .pa .pa-area { fill: url(#paGrad); } .pa .pa-line { fill: none; stroke: var(--accent); stroke-width: 2.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+  .pa .gl { position: absolute; left: 0; right: 0; height: 1px; background: var(--hair); opacity: .7; }
+  .pa .yl { position: absolute; left: -44px; width: 36px; text-align: right; font-size: 10px; color: var(--faint, var(--muted)); transform: translateY(-50%); }
+  .pa .xl { position: absolute; top: calc(100% + 8px); font-size: 10.5px; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
+  .pa .pa-g { position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--accent); opacity: 0; transform: translateX(-50%); pointer-events: none; transition: opacity .15s; }
+  .pa .pa-d { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--card); transform: translate(-50%, -50%); pointer-events: none; transition: left .12s, top .12s; }
+  .pa .pa-b { position: absolute; transform: translate(-50%, calc(-100% - 16px)); background: var(--card-2, var(--card)); border-radius: 12px; padding: 8px 12px; box-shadow: 0 6px 18px rgba(0,0,0,.08); pointer-events: none; white-space: nowrap; transition: left .12s, top .12s; }
+  .pa .pa-b b { font-size: 20px; font-weight: 500; letter-spacing: -.02em; } .pa .pa-b em { font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--accent-ink); background: color-mix(in oklab, var(--accent) 18%, transparent); border-radius: 99px; padding: 2px 7px; margin-left: 6px; vertical-align: 3px; } .pa .pa-b span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .pa-fmt { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 4px; } .pa-fmt span { font-size: 11.5px; color: var(--muted); background: var(--card-2, transparent); border: 1px solid var(--hair); border-radius: 99px; padding: 3px 10px; } .pa-fmt b { color: var(--ink); font-weight: 600; margin-left: 4px; }
   .esub { font-size: 12px; font-weight: 500; margin: 14px 0 8px; } .esub:first-child { margin-top: 0; }
   .eplot { position: relative; height: 130px; margin: 6px 26px 6px 30px; }
   .eplot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -1227,7 +1239,7 @@ function entCfg() {
       "13":"single","14":"multi","14a":"text","15":"text","16a":"text","17a":"text","18a":"text","19a":"text","20a":"text","21a":"text",
       "22":"multi","22a":"text","23":"scale","24":"multi","24a":"text","25":"scale","26":"multi","26a":"text","27":"single","28":"multi","29":"multi","29a":"text",
       "33":"text","34":"multi","34a":"text","35":"sums","36":"text","37":"scale","38":"text","39":"text","98":"hidden","99":"hidden" },
-    sums: { "7": { unit: "persones" }, "35": { unit: "€", money: true } },
+    sums: { "7": { unit: "persones", area: true }, "35": { unit: "€", money: true } },
   };
 }
 const ENT_SHEET = "1ETqqqz27cHkKMbrpfA8I6tuvJuQmKAUH7Gfof5DKeuE";
@@ -1858,6 +1870,53 @@ function renderSums(title, items, total, o) {
   return card(title, "Suma", `Suma de les xifres declarades · ${nAny} propostes amb dades`, body);
 }
 
+// públic acumulat al llarg del temps (segons la data de resposta) + desglossament per format
+function renderPublicArea(title, items, dates, total, o) {
+  const rowsN = dates.map((d, k) => ({ d, v: items.reduce((a, it) => { const n = parseNum(it.values[k]); return a + (n !== null && n > 0 ? n : 0); }, 0) }))
+    .filter(r => r.d instanceof Date && r.v > 0).sort((a, b) => a.d - b.d);
+  if (rowsN.length < 2) return renderSums(title, items, total, o);
+  const MES = ["gen.", "febr.", "març", "abr.", "maig", "juny", "jul.", "ag.", "set.", "oct.", "nov.", "des."];
+  const dd = d => `${d.getDate()} ${MES[d.getMonth()]}`;
+  let acc = 0; const pts = rowsN.map(r => ({ d: r.d, v: r.v, c: (acc += r.v) }));
+  const grand = acc, t0 = pts[0].d.getTime(), t1 = pts[pts.length - 1].d.getTime(), span = Math.max(1, t1 - t0);
+  const mag = Math.pow(10, Math.floor(Math.log10(grand))), stepY = [1, 2, 2.5, 5, 10].map(m => m * mag / 2).find(st => grand / st <= 5) || mag;
+  const top = Math.ceil(grand / stepY) * stepY;
+  const X = t => 100 * (t - t0) / span, Y = v => 100 - 100 * v / top;
+  const P = [{ x: 0, y: 100 }, ...pts.map(p => ({ x: X(p.d.getTime()), y: Y(p.c) }))];
+  const line = P.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join("");
+  const ticks = []; for (let v = 0; v <= top + 1e-9; v += stepY) ticks.push(v);
+  const F = n => Math.round(n).toLocaleString("ca-ES");
+  const fk = n => n >= 1000 ? (n / 1000).toLocaleString("ca-ES", { maximumFractionDigits: 1 }) + "k" : F(n);
+  const months = []; { const a = new Date(pts[0].d.getFullYear(), pts[0].d.getMonth() + 1, 1); for (let d = a; d.getTime() <= t1; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) months.push(d); }
+  const xl = (months.length > 8 ? months.filter((_, i) => i % 2 === 0) : months).map(d => `<span class="xl" style="left:${X(d.getTime())}%">${MES[d.getMonth()]}</span>`).join("");
+  const data = esc(JSON.stringify(pts.map(p => [+X(p.d.getTime()).toFixed(2), +Y(p.c).toFixed(2), Math.round(p.c), Math.round(p.v), dd(p.d)])));
+  const last = pts[pts.length - 1];
+  const fmts = items.map(it => ({ label: it.label, n: it.values.map(parseNum).filter(n => n !== null && n > 0).reduce((a, b) => a + b, 0) })).filter(r => r.n).sort((a, b) => b.n - a.n);
+  const body = `<div class="pa-top"><b>${F(grand)}</b><span>${esc(o.unit || "persones")} en total</span></div>
+    <div class="pa" data-pts="${data}">
+      ${ticks.map(v => `<div class="gl" style="top:${Y(v)}%"></div><span class="yl" style="top:${Y(v)}%">${fk(v)}</span>`).join("")}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="paGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".32"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".02"/></linearGradient></defs>
+        <path class="pa-area" d="${line}L100,100Z"/><path class="pa-line" d="${line}"/></svg>
+      ${xl}<div class="pa-g"></div><div class="pa-d" style="left:100%;top:${Y(last.c)}%"></div>
+      <div class="pa-b" style="left:88%;top:${Y(last.c)}%"><b>${F(grand)}</b><span>Total acumulat · ${dd(last.d)}</span></div>
+    </div>
+    <div class="pa-fmt">${fmts.map(r => `<span>${esc(r.label)}<b>${F(r.n)}</b> · ${pct(r.n, grand)}</span>`).join("")}</div>`;
+  return card(title, "Suma", `Públic acumulat segons la data de resposta · ${pts.length} propostes amb dades`, body, "w12");
+}
+document.addEventListener("pointermove", e => {
+  const pa = e.target.closest && e.target.closest(".pa"); if (!pa) return;
+  const pts = pa._pts || (pa._pts = JSON.parse(pa.dataset.pts)), r = pa.getBoundingClientRect(), x = 100 * (e.clientX - r.left) / r.width;
+  let best = pts[0]; for (const p of pts) if (Math.abs(p[0] - x) < Math.abs(best[0] - x)) best = p;
+  const [px, py, c, v, d] = best, F = n => n.toLocaleString("ca-ES");
+  pa.querySelector(".pa-g").style.cssText = `left:${px}%;opacity:.55`;
+  pa.querySelector(".pa-d").style.cssText = `left:${px}%;top:${py}%`;
+  const b = pa.querySelector(".pa-b"); b.style.cssText = `left:${Math.min(88, Math.max(12, px))}%;top:${py}%`;
+  b.innerHTML = `<b>${F(c)}</b><em>+${F(v)}</em><span>Acumulat · ${d}</span>`;
+});
+document.addEventListener("pointerout", e => { const pa = e.target.closest && e.target.closest(".pa"); if (!pa || pa.contains(e.relatedTarget)) return;
+  const pts = JSON.parse(pa.dataset.pts), [px, py, c, , d] = pts[pts.length - 1];
+  pa.querySelector(".pa-g").style.opacity = 0; pa.querySelector(".pa-d").style.cssText = `left:${px}%;top:${py}%`;
+  const b = pa.querySelector(".pa-b"); b.style.cssText = `left:${Math.min(88, px)}%;top:${py}%`; b.innerHTML = `<b>${c.toLocaleString("ca-ES")}</b><span>Total acumulat · ${d}</span>`; });
 // Gràfic de columnes per a preguntes destacades
 const COLQ = {};
 // Preguntes amb gràfic de radar
@@ -2689,7 +2748,8 @@ function renderSurveyView(m, data) {
     const kind = (WORLDQ[cfg.key] || []).includes(g.num) ? "world" : (CATQ[cfg.key] || []).includes(g.num) ? "cat" : type === "multi" ? "multi" : "eq";
     const tag = h => (isGrid || ["scale", "text", "sums"].includes(type)) ? h : h.replace('<section class="card', `<section data-pcol="${g.cols[0].i}" data-pkind="${kind}" data-pq="${esc(g.num)}" class="card`);
     const before = html.length;
-    if (type === "sums" && (RADARQ[cfg.key] || []).includes(g.num)) html += renderSumRadar(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total, (cfg.sums || {})[g.num] || {});
+    if (type === "sums" && (cfg.sums || {})[g.num] && cfg.sums[g.num].area) html += renderPublicArea(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), data.map(r => r[0]), total, cfg.sums[g.num]);
+    else if (type === "sums" && (RADARQ[cfg.key] || []).includes(g.num)) html += renderSumRadar(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total, (cfg.sums || {})[g.num] || {});
     else if (type === "sums") html += renderSums(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total, (cfg.sums || {})[g.num] || {});
     else if (isGrid) html += renderScaleGroup(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total, "w12", rangeOf(cfg, g.num));
     else if (type === "scale") html += renderScaleGroup(title, [{ label: "Valoració", values }], total, "", rangeOf(cfg, g.num));
