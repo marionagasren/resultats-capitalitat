@@ -1543,7 +1543,46 @@ const SUMS = {};
     { t: "Organització i gestió àgil", d: "Una organització professional, respostes ràpides i facilitats en la producció i la gestió.", re: /organitza|gestio|rapid|produccio|professional|flexib|eficac|facilitat|eines/ },
     { t: "Finançament", d: "El suport econòmic ha fet possibles projectes que sense ell no s'haurien pogut fer.", re: /financ|economic|injecci|inyecci/ },
   ];
-  ["EntitatsA", "EntitatsBC"].forEach(k => { THEMES[`${k}|38`] = MILL; THEMES[`${k}|15`] = MILL; THEMES[`${k}|39`] = FORTS; });
+  const ACC = [
+    { t: "Més difusió i comunicació", d: "La proposta més repetida: més publicitat, premsa, xarxes i ràdio, i una campanya conjunta entre institucions.", re: /comunica|difus|propagand|publicit|premsa|prensa|xarxes|televis|radio|campanya|mitjans|promoci|invitaci/ },
+    { t: "Calendari, horaris i durada", d: "Triar millor el dia i l'hora, evitar solapaments i allargar la durada de les exposicions.", re: /calendari|horari|divendres|setembre|durada|perllong|allarg|antelaci|solapa|boom|dies\b|data/ },
+    { t: "Espai i ubicació", d: "Un espai més cèntric, a l'aire lliure o amb horaris més amplis hauria atret més gent.", re: /espai|ubicaci|aire lliure|apartad|tancat|aforament|lloc/ },
+    { t: "Més implicació de l'organització i les entitats", d: "Es demana més suport de la Capitalitat i més acompanyament de les entitats locals col·laboradores.", re: /implica|recolz|suport|organitzaci|entitat|companyi|compañ|institucions|colaborad/ },
+    { t: "Inscrits que no hi van", d: "Moltes persones s'inscriuen i no hi van. Es proposen recordatoris, facilitar la baixa o un preu simbòlic.", re: /inscrit|apunt|baixa|cancel|anul|simbolic|pago|recordator|beques|cost/ },
+    { t: "Factors externs", d: "Pluja, calor o altres esdeveniments que van coincidir amb l'activitat.", re: /pluja|rain|calor|protest|election|lleo/ },
+  ];
+  const CANV = [
+    { t: "Sense canvis", d: "Moltes entitats indiquen que la proposta s'ha fet tal com s'havia previst.", re: /^(cap|0)$|sense canvi|no s.han produit|no hi ha hagut|cap ajust|no s.ha produ/ },
+    { t: "Dates, horaris i durada", d: "Canvis de dates, sessions més llargues o més curtes del previst i exposicions allargades.", re: /data|dates|durada|allarg|hores|estona|temps|calendari|jornada de/ },
+    { t: "Finançament", d: "Canvis en la modalitat de finançament que han obligat algunes entitats a assumir les despeses.", re: /financ|despes|subvenci|fons|euros|economic|prestec|deute/ },
+    { t: "Espais i ubicacions", d: "Canvis d'espai o de zones respecte a la idea inicial.", re: /espai|ubicaci|zones|lloc erroni|centre|penitents/ },
+    { t: "Participants i ponents", d: "Arquitectes, ponents o escoles que finalment no han pogut participar.", re: /arquitect|ponent|escoles|participat|talleristes/ },
+    { t: "Contingut, disseny i permisos", d: "Ajustos en el contingut, el disseny expositiu o la instal·lació, sovint per permisos o normativa.", re: /contingut|capitol|disseny|titol|lona|impressi|instal|permis|regulaci/ },
+  ];
+  const FMT = [
+    { t: "Bona acollida i resultat", d: "La majoria de comentaris destaquen que la proposta ha funcionat bé i ha tingut bona acceptació.", re: /molt bon|molt be|bona accept|funcionat|excel|interes|qualitat|enriquidor|aprenentatge|segons el previst/ },
+    { t: "Espai, accés i horaris", d: "L'espai i els horaris (tancament els caps de setmana, accés difícil) han condicionat l'assistència.", re: /espai|horari|caps de setmana|tancav|exterior|localitzaci|acces|seus/ },
+    { t: "Temps i calendari", d: "Poc temps per preparar-ho, dates poc favorables o durada curta.", re: /temps|dates|agost|setembre|durada|antelaci|curta|ultima hora/ },
+    { t: "Públic i assistència", d: "Menys públic del previst en alguns formats, sovint per la gran oferta d'activitats alhora.", re: /public|assistencia|grups|quantitat|oferta|inscripci/ },
+    { t: "Suport, recursos i equip", d: "Es valora l'equip i el personal dels espais, i es demana més suport i recursos de l'organització.", re: /suport|recursos|ajuda|voluntari|organitzaci|patrocini|personal|equip|museograf|coordina/ },
+  ];
+  const ACCES = [
+    { t: "Espais sense barreres", d: "Recorreguts accessibles, rampes, ascensors i espais adaptats per a cadires de rodes i cotxets.", re: /barrer|rampa|ascensor|mobilitat|cadir|accessib|accesib|recorregut|adaptat/ },
+    { t: "Diverses llengües i traducció", d: "Informació en català, castellà, anglès i altres llengües, i traducció simultània.", re: /llengu|idiom|traducci|traduc|catala|castella|angles|trilingu|multilingu/ },
+    { t: "Suport auditiu i visual", d: "Llengua de signes, bucle magnètic, subtítols, audiodescripció i radioguies.", re: /signes|bucle|subt|audiodescr|radioguia|auditiv|fotosensib/ },
+    { t: "Informació clara i senyalització", d: "Textos breus i entenedors, cartells, indicacions i informació prèvia sobre l'accessibilitat.", re: /lectura|text|llenguatge|panell|cartel|informaci|senyal|indicaci|fitxa web/ },
+    { t: "Adaptació a necessitats diverses", d: "Activitats adaptades a diferents edats, ritmes i necessitats especials.", re: /necessitats|diversitat|ritme|edats|discapacit|perfil|heterogen/ },
+    { t: "Gratuïtat", d: "Entrada gratuïta o preus reduïts per facilitar l'accés.", re: /gratu|preu|beca/ },
+  ];
+  const SOST = [
+    { t: "Reutilització de materials", d: "Estructures, panells, lones i mobiliari reutilitzats en altres exposicions o sessions.", re: /reutilitz|reaprofit|itinerant|compartir|recuper|destina|guardat|romandran/ },
+    { t: "Proveïdors de proximitat", d: "Producció i impressió amb proveïdors locals o catalans.", re: /proximitat|local|catalan|barri/ },
+    { t: "Format digital i menys paper", d: "Informació en suport digital i impressions reduïdes al mínim.", re: /digital|paper|virtual|impre/ },
+    { t: "Reciclatge i residus", d: "Materials reciclats, gestió adequada dels residus i menys plàstic.", re: /recicl|residu|cartro|plastic|baix cost/ },
+    { t: "Mínim material i eficiència", d: "Muntatges senzills, només el material necessari i energia optimitzada.", re: /minim|optimitz|eficien|energia|solar|estalvi|senzill/ },
+  ];
+  ["EntitatsA", "EntitatsBC"].forEach(k => { THEMES[`${k}|38`] = MILL; THEMES[`${k}|15`] = MILL; THEMES[`${k}|39`] = FORTS;
+    THEMES[`${k}|10`] = ACC; THEMES[`${k}|14a`] = CANV; THEMES[`${k}|16a`] = FMT; THEMES[`${k}|18a`] = FMT; THEMES[`${k}|22a`] = ACCES; THEMES[`${k}|24a`] = SOST; });
 }
 function summarize(key, title, ans) {
   const themes = THEMES[key]; if (!themes) return null;
@@ -1636,7 +1675,7 @@ function renderText(title, values, total) {
   if (!ans.length) return card(title, "Oberta", meta, `<div class="empty">Encara no hi ha respostes.</div>`);
   let html = card(title, `${ans.length}`, meta, `<ul class="answers">${ans.map(a => `<li>${esc(a)}</li>`).join("")}</ul>`);
   const num = (String(title).match(/^(\d+[a-z]?)\./) || [])[1], key = `${current}|${num}`;
-  const sum = num && ans.length >= 5 ? summarize(key, title, ans) : null;
+  const sum = num && ans.length >= (THEMES[`${current}|${num}`] && /^Entitats/.test(current) ? 2 : 5) ? summarize(key, title, ans) : null;
   if (sum && sum.res.length) {
     SUMS[key] = sum;
     const pmax = Math.max(1, ...sum.res.map(r => r.n));
@@ -1822,10 +1861,11 @@ function renderSums(title, items, total, o) {
 // Gràfic de columnes per a preguntes destacades
 const COLQ = {};
 // Preguntes amb gràfic de radar
-const RADARQ = { Ciutadania: ["1", "2"] };
-function renderRadar(title, values, total, multi, alpha) {
-  let { rows, respondents } = countValues(values, multi);
-  const meta = `${respondents} de ${total} respostes${multi ? " · el % és sobre les persones que responen" : ""}`;
+const RADARQ = { Ciutadania: ["1", "2"], EntitatsA: ["1", "2", "4", "6", "7"], EntitatsBC: ["1", "2", "4", "6", "7"] };
+function renderRadar(title, values, total, multi, alpha, pre) {
+  let { rows, respondents } = pre || countValues(values, multi);
+  const meta = pre ? pre.meta : `${respondents} de ${total} respostes${multi ? " · el % és sobre les persones que responen" : ""}`;
+  const unit = pre ? pre.unit : ["persona", "persones"];
   if (rows.length < 3) return renderCounts(title, values, multi, total, alpha);
   if (alpha) rows = rows.map(r => ({ ...r, label: r.label.replace(/\s*\([^)]*\)\s*/g, " ").trim() })).sort((a, b) => a.label.localeCompare(b.label, "ca"));
   const W = 500, H = 360, cx = W / 2, cy = H / 2 + 4, Rr = 114, n = rows.length;
@@ -1854,13 +1894,24 @@ function renderRadar(title, values, total, multi, alpha) {
     ${P.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" class="rpt"/>`).join("")}</g>
     ${rows.map((r, i) => { const [x, y] = pt(i, top), c = Math.cos(ang(i)), sn = Math.sin(ang(i));
       const lx = cx + (Rr + 16) * c, ly = cy + (Rr + 16) * sn, anc = c > 0.3 ? "start" : c < -0.3 ? "end" : "middle", dy = sn < -0.5 ? -8 : sn > 0.5 ? 12 : 0;
-      const tip = esc(`<b>${r.label}</b>${r.n} ${r.n === 1 ? "persona" : "persones"} · ${pct(r.n, respondents)}`);
+      const tip = esc(`<b>${r.label}</b>${r.n.toLocaleString("ca-ES")} ${r.n === 1 ? unit[0] : unit[1]} · ${pct(r.n, respondents)}`);
+      const lab = r.label.length > 28 ? r.label.replace(/\s*\([^)]*\)\s*/g, " ").trim() : r.label;
       return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" class="rend"/>
-        <g class="rlab" data-tip="${tip}"><text x="${lx.toFixed(1)}" y="${(ly + dy).toFixed(1)}" text-anchor="${anc}">${esc(r.label)}</text>
+        <g class="rlab" data-tip="${tip}"><text x="${lx.toFixed(1)}" y="${(ly + dy).toFixed(1)}" text-anchor="${anc}">${esc(lab)}</text>
         <text class="rv" x="${lx.toFixed(1)}" y="${(ly + dy + 13).toFixed(1)}" text-anchor="${anc}">${fv(r.n, respondents)}</text></g>
         <line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="rhit" data-tip="${tip}"/>`; }).join("")}
   </svg>`;
-  return card(title, multi ? "Múltiple" : `n = ${respondents}`, meta, `<div class="rwrap">${svg}</div>`);
+  return card(title, pre ? pre.badge : multi ? "Múltiple" : `n = ${respondents}`, meta, `<div class="rwrap">${svg}</div>`);
+}
+// radar amb les sumes d'una pregunta numèrica (p. ex. públic per format)
+function renderSumRadar(title, items, total, o) {
+  const rows = items.map(it => ({ label: it.label, n: it.values.map(parseNum).filter(n => n !== null && n > 0).reduce((a, b) => a + b, 0),
+    k: it.values.map(parseNum).filter(n => n !== null && n > 0).length })).filter(r => r.n > 0);
+  const grand = rows.reduce((a, b) => a + b.n, 0), nAny = Math.max(0, ...rows.map(r => r.k));
+  if (rows.length < 3) return renderSums(title, items, total, o);
+  const body = renderRadar(title, null, total, false, false, { rows, respondents: grand, unit: ["persona", "persones"], badge: "Suma",
+    meta: `${grand.toLocaleString("ca-ES")} ${o.unit || ""} en total · ${nAny} propostes amb dades · el % és sobre el total` });
+  return body;
 }
 
 // Preguntes amb les opcions en ordre alfabètic i sense el text entre parèntesis
@@ -1895,7 +1946,7 @@ function renderColumns(title, values, total) {
 }
 
 // Preguntes de sí/no, gènere i edat: gràfic d'anell
-const DONUTQ = { Ciutadania: ["11", "14", "15", "17", "18", "22"], Voluntariat: ["12"], Mediacio: ["10", "12", "15", "16"] };
+const DONUTQ = { Ciutadania: ["11", "14", "15", "17", "18", "22"], Voluntariat: ["12"], Mediacio: ["10", "12", "15", "16"], EntitatsA: ["3"], EntitatsBC: ["3"] };
 const DONUT_ORDER = ["si", "no", "nocap", "dona", "home"];
 const NEUTRAL = /^(prefereixonorespondre|nohose|nohosap|nsnc|altres?|nobinari)/;
 function isBinary(rows) {
@@ -2638,7 +2689,8 @@ function renderSurveyView(m, data) {
     const kind = (WORLDQ[cfg.key] || []).includes(g.num) ? "world" : (CATQ[cfg.key] || []).includes(g.num) ? "cat" : type === "multi" ? "multi" : "eq";
     const tag = h => (isGrid || ["scale", "text", "sums"].includes(type)) ? h : h.replace('<section class="card', `<section data-pcol="${g.cols[0].i}" data-pkind="${kind}" data-pq="${esc(g.num)}" class="card`);
     const before = html.length;
-    if (type === "sums") html += renderSums(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total, (cfg.sums || {})[g.num] || {});
+    if (type === "sums" && (RADARQ[cfg.key] || []).includes(g.num)) html += renderSumRadar(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total, (cfg.sums || {})[g.num] || {});
+    else if (type === "sums") html += renderSums(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total, (cfg.sums || {})[g.num] || {});
     else if (isGrid) html += renderScaleGroup(title, g.cols.map(c => ({ label: c.item, values: data.map(r => r[c.i]) })), total, "w12", rangeOf(cfg, g.num));
     else if (type === "scale") html += renderScaleGroup(title, [{ label: "Valoració", values }], total, "", rangeOf(cfg, g.num));
     else if (type === "text") html += renderText(title, values, total);
